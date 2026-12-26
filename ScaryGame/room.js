@@ -271,6 +271,14 @@ const ROOMS = {
         name: 'Schoolyard', extra: true, open: true, x0: 1610, y0: 0, w: 10, h: 12, floor: [0x4a4c4a, 0x424442], wall: 0x20283a, links: {}, candles: [{ x: 1.5, y: 1.2, h: 70 }, { x: 8.5, y: 1.2, h: 70 }, { x: 5, y: 7, h: 0 }], windows: [], pictures: [],
         furn: [{ name: 'old wall', kind: 'decor', x: 0, y: 0, w: 10, d: 1, h: 66, color: 0x5a4640 }]
     },
+    bus: {          // the bus at midnight (bonus14.js)
+        name: 'Midnight bus', extra: true, x0: 1650, y0: 0, w: 12, h: 5, floor: [0x3a4048, 0x343a42], wall: 0x2f4048, rug: [0, 2, 12, 1, 0x22262c], links: {}, candles: [{ x: 3.5, y: 0.5, h: 92 }, { x: 9.5, y: 0.5, h: 92 }], windows: [['back', 1.2, 3], ['back', 4.2, 6], ['back', 7.2, 9]], pictures: [],
+        furn: [[1, 0], [4, 0], [7, 0], [3, 4], [6, 4], [9, 4]].map(([x, y]) => ({ name: 'seat', kind: 'decor', x, y, w: 2, d: 1, h: 18, color: 0x3a5a6a }))
+    },
+    eight: {        // room number eight (bonus14.js)
+        name: 'Room 8', extra: true, x0: 1690, y0: 0, w: 12, h: 10, floor: [0x5a3a40, 0x4e3238], wall: 0x4a2430, rug: [3, 3, 6, 4, 0x3a1a26], links: {}, candles: [{ x: 5.2, y: 5.5, h: 34 }, { x: 6.6, y: 5.5, h: 34 }], windows: [], pictures: [['back', 3, 3.8], ['back', 8, 8.8], ['left', 4.6, 5.4]],
+        furn: [{ name: 'birthday table', kind: 'decor', x: 5, y: 5, w: 2, d: 1, h: 26, color: 0xc8bcb0 }, { name: 'curtain', kind: 'decor', x: 0, y: 1, w: 1, d: 1, h: 88, color: 0x5a1c28, style: 'curtain' }, { name: 'curtain', kind: 'decor', x: 0, y: 8, w: 1, d: 1, h: 88, color: 0x5a1c28, style: 'curtain' }, { name: 'tall clock', kind: 'decor', x: 6, y: 0, w: 1, d: 1, h: 92, color: 0x4a3020, style: 'clock' }, { name: 'chair', kind: 'decor', x: 3, y: 5, w: 1, d: 1, h: 14, color: 0x5a3a42 }, { name: 'chair', kind: 'decor', x: 8, y: 5, w: 1, d: 1, h: 14, color: 0x5a3a42 }]
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],
