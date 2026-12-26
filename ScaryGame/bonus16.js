@@ -12,12 +12,12 @@
 // that is why it always knew where you were, why Pluto barked three times at you, and
 // why you did not blink either. You wrote the stone yourself, as a warning. You give
 // the eye back. 😱 / 💀: it saw everything that Suzy saw. And who was in front of the
-// screen all the time? KID_NAME: a placeholder until the owner picks.
+// screen all the time? KID_NAME: the owner picked Zack.
 // Painted pictures: ART (horrorart.js). Room (room.js): corn. B.noHaunt = haunt.js waits.
 
 BONUS.push('The Missing Eye');
 BRIDGES.push('Nocturnine closed all of its eyes. One, two, three, four, five, six, seven, eight... Only eight?');
-const KID_NAME = 'the new kid';
+const KID_NAME = 'Zack';
 // One pale eye that looks at (lx, ly)
 function paleEye(g, x, y, r, open = 1, lx = x, ly = y, col = 0xf2e2d2) { if (open <= 0) return; const a = Math.atan2(ly - y, lx - x), d = Math.min(r * 0.32, Math.hypot(lx - x, ly - y) / 16), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; g.fillStyle(col, 0.12).fillCircle(x, y, r * 1.8).fillStyle(col, 1).fillEllipse(x, y, r * 2, r * 1.75 * open); if (open > 0.15) g.fillStyle(0x5a1420, 1).fillEllipse(X, Y, r, Math.min(r, r * 1.7 * open)).fillStyle(0x030204, 1).fillEllipse(X, Y, r * 0.56, Math.min(r * 0.56, r * 1.7 * open)); if (open > 0.5) g.fillStyle(0xffffff, 1).fillCircle(X + r * 0.17, Y - r * 0.17, r * 0.1); }
 
@@ -149,7 +149,7 @@ function bonusEye(scene) {
     let kidO = null;
     const kid = () => {
         next(6); pup.here = false; B.night = 0.35; appearIn(scene, 'school', 1.5, 6.5, 1200); makeTeacherTexture(scene); const mia = B.mia = addCast('Mia', 'teacherTex', { v: 'hfc_female', rate: 0.9 }, 'school', 4.5, 1.8); kidO = addCast('Kid', person('newKidTex', { skin: '#e4e6ea', hair: '#16161e', shirt: '#2e3440', pants: '#1a1c24', sex: 'boy', age: 9 }), KIDV, 'school', 3.5, 6.5);
-        talk([[mia, `Hello, ${PLAYER_NAME}. We have a new kid. Nobody ever saw them eat, or breathe, or blink.`], [kidO, 'Hello. I want to go home with you. But first, we play a game.'], [kidO, 'Look into my eyes. Who blinks first, loses.']], stare);
+        talk([[mia, `Hello, ${PLAYER_NAME}. We have a new kid. This is ${KID_NAME}. Nobody ever saw ${KID_NAME} eat, or blink.`], [kidO, 'Hello. I want to go home with you. But first, we play a game.'], [kidO, 'Look into my eyes. Who blinks first, loses.']], stare);
     };
     const stare = () => {
         hush(1); const g = back(); g.fillStyle(0x20252c, 1).fillRect(...FR); const k = cut(K.who(400, 590, 'newKidTex', 15)), e = cut(top()), lids = top(1487), w = words(400, '22px'), num = K.text(660, 66, '10', '34px'); let shut = 0, left = 600; w.setText('Do not blink! Press when your eyes close.');

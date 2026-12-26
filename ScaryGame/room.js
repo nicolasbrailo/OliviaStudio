@@ -287,6 +287,14 @@ const ROOMS = {
         name: 'Corn maze', extra: true, open: true, x0: 1770, y0: 0, w: 14, h: 11, floor: [0x4a4426, 0x433d22], wall: 0x20283a, links: {}, candles: [{ x: 0.5, y: 9.5, h: 0 }, { x: 6.5, y: 5.5, h: 0 }, { x: 12.5, y: 2.5, h: 0 }], windows: [], pictures: [],
         furn: Object.entries({ 2: [2, 7], 5: [4, 9], 8: [1, 6], 11: [3, 8] }).flatMap(([x, gaps]) => Array.from({ length: 11 }, (_, y) => y).filter(y => !gaps.includes(y)).map(y => ({ name: 'corn', kind: 'decor', x: +x, y, w: 1, d: 1, h: 3, color: 0x3a3a1c })))
     },
+    ring: {         // the empty circus (bonus17.js)
+        name: 'Circus', extra: true, x0: 1810, y0: 0, w: 12, h: 10, floor: [0x7a6040, 0x705838], wall: 0x6a2430, rug: [3, 3, 6, 5, 0x8a3038], links: {}, candles: [{ x: 1.5, y: 0.5, h: 60 }, { x: 10.5, y: 0.5, h: 60 }], windows: [], pictures: [],
+        furn: [{ name: 'empty seats', kind: 'decor', x: 0, y: 0, w: 12, d: 1, h: 30, color: 0x5a2a30 }, { name: 'circus box', kind: 'decor', x: 3, y: 4, w: 1, d: 1, h: 26, color: 0xc8a04a }, { name: 'circus box', kind: 'decor', x: 8, y: 5, w: 1, d: 1, h: 26, color: 0x4a6a9a }, { name: 'circus box', kind: 'decor', x: 5, y: 8, w: 1, d: 1, h: 26, color: 0xc8a04a }]
+    },
+    roofs: {        // over the roofs, at night (bonus17.js)
+        name: 'Roofs', extra: true, open: true, x0: 1850, y0: 0, w: 12, h: 10, floor: [0x5a5f72, 0x525768], wall: 0x20283a, links: {}, candles: [{ x: 1.5, y: 8.5, h: 0 }, { x: 10.5, y: 5.5, h: 0 }, { x: 5.5, y: 1.5, h: 0 }], windows: [], pictures: [],
+        furn: [[3, 2], [8, 2], [5, 5], [2, 6], [9, 7]].map(([x, y]) => ({ name: 'chimney', kind: 'decor', x, y, w: 1, d: 1, h: 46, color: 0x6a3a34 }))
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],
