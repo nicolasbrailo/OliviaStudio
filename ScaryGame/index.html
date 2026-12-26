@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Beyond</title>
+    <style>
+        body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center;
+               min-height: 100vh; background-color: #000000; overflow: hidden; touch-action: none; }
+        #game-container { width: 100vw; height: 100vh; touch-action: none; }
+        #game-container canvas { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); touch-action: none; }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.js"></script>
+    <!-- Classic scripts in dependency order, sharing one global scope.
+         The ?v= timestamp makes the browser fetch fresh copies on every load,
+         so edits always show up after a normal reload. game.js goes last. -->
+    <script>
+        const v = Date.now();
+        for (const file of ['iso.js', 'store.js', 'sound.js', 'music.js', 'voice.js', 'ui.js', 'room.js',
+                            'people.js', 'player.js', 'spots.js', 'dark.js', 'monster.js', 'scares.js', 'dream.js', 'song.js', 'mummies.js', 'chapters.js', 'frights.js', 'secrets.js', 'crawler.js', 'hints.js', 'bonus.js', 'bonus2.js', 'bonus3.js', 'bonus4.js', 'bonus5.js', 'bonus6.js', 'bonus7.js', 'bonus8.js', 'bonus9.js', 'bonus10.js', 'bonus11.js', 'bonus12.js', 'again.js', 'pluto.js', 'title.js', 'pause.js', 'game.js']) {
+            document.write(`<script src="${file}?v=${v}"><\/script>`);
+        }
+    </script>
+</body>
+</html>
