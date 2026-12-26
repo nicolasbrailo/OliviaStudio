@@ -12,9 +12,9 @@
 // with the Cody mask (he says strange things). Then she takes Suzy's face, and the real
 // Cody has to choose: he asks what only the player can know. Suzy draws her a face of
 // her own. 😱 / 💀: at home, the mirror is still one second late.
-// FACELESS_NAME: a placeholder until the owner picks. HFACE.blank: haunt.js.
+// She is "Nobody" until Suzy gives her a name: FACELESS_NAME, the owner picked Aya. HFACE.blank: haunt.js.
 
-const FACELESS_NAME = 'Nobody';
+const FACELESS_NAME = 'Aya';
 BONUS.push('The Girl With No Face');
 BRIDGES.push('Everybody has a shadow again. But a face can be stolen too. And somebody in this town never had one.');
 
@@ -43,7 +43,8 @@ Object.assign(ART, {
 });
 
 function bonusFaceless(scene) {
-    const B = bonus, K = picKit(scene), soft = !veryScary, FR = [110, 40, 580, 330], CREAM = '#eae4d8', INK = '#2c1a10', NOB = { name: FACELESS_NAME, voice: { v: 'amy', rate: 0.72 } }, FAKE = { name: PARTNER_NAME, voice: { ...partner.voice, rate: 0.78 } }, BOOK = { v: 'norman', rate: 0.82 };
+    const B = bonus, K = picKit(scene), soft = !veryScary, FR = [110, 40, 580, 330], CREAM = '#eae4d8', INK = '#2c1a10', NOB = { name: 'Nobody', voice: { v: 'amy', rate: 0.72 } }, FAKE = { name: PARTNER_NAME, voice: { ...partner.voice, rate: 0.78 } }, BOOK = { v: 'norman', rate: 0.82 };
+    const AYA = { name: FACELESS_NAME, voice: { v: 'amy', rate: 0.95 } };
     const dread = () => { if (!soft) Sounds.dread(); }, next = n => { B.no = n; B.step = 0; B.noHaunt = false; updateHud(); goal(''); }, hush = on => { music.hush = on && Sounds.ctx ? Sounds.ctx.currentTime + 90 : 0; };
     const art = (key, x, y, z = 1, d = 1483) => K.add(scene.add.image(x, y, key).setScale(z), d), back = key => { const g = K.open(); if (key) art(key, 400, 205); return g; }, top = (d = 1485) => K.add(scene.add.graphics(), d), words = (y = 430, size = '24px') => K.text(400, y, '', size, CREAM);
     const cut = o => { const m = scene.make.graphics().setScrollFactor(0); m.fillStyle(0xffffff, 1).fillRect(...FR); bonusBits.push(m); return o.setMask(m.createGeometryMask()); };
@@ -166,10 +167,10 @@ function bonusFaceless(scene) {
     };
     const face = () => {
         hush(1); const g = back(); g.fillStyle(0x3a3038, 1).fillRect(...FR); const s = cut(K.who(400, 560, 'blankTex', 11)), d = cut(top()), w = words(), z = 11, X = 400 - 16 * z, Y = 560 - 45.6 * z, L = [[[15, 12.5], [15, 15]], [[19.5, 12.5], [19.5, 15]], [[14, 17], [16, 18.6], [18.6, 18.6], [20.6, 17]]]; w.setText('Suzy takes the crayon from the lost box.');
-        K.wait(520, () => { K.wipe(); hush(0); talk([[NOB, 'Is that... me?'], [player, 'Yes. This face is only yours. You do not have to be somebody else.'], [NOB, 'Nobody ever gave me something before. Thank you, Suzy.']], fin); }, t => { d.clear(); L.forEach((P, i) => { const k = K.ramp(t, 90 + i * 80, 150 + i * 80); for (let q = 0; q < P.length - 1; q++) { const u = Phaser.Math.Clamp(k * (P.length - 1) - q, 0, 1); if (u) d.lineStyle(12, i < 2 ? 0x3a6ad8 : 0xd84a5a, 1).lineBetween(X + P[q][0] * z, Y + P[q][1] * z, X + (P[q][0] + (P[q + 1][0] - P[q][0]) * u) * z, Y + (P[q][1] + (P[q + 1][1] - P[q][1]) * u) * z); } }); if ([90, 170, 250].includes(t)) Sounds.scrape(); if (t === 90) w.setText('One eye. Two eyes.'); if (t === 250) w.setText('And a smile.'); if (t === 350) Sounds.keyFound(); });
+        K.wait(520, () => { K.wipe(); hush(0); talk([[NOB, 'Is that... me?'], [player, 'Yes. This face is only yours. You do not have to be somebody else.'], [player, `And you need a name too. I will call you ${FACELESS_NAME}.`], [AYA, `${FACELESS_NAME}... I am ${FACELESS_NAME}! Thank you, Suzy.`]], fin); }, t => { d.clear(); L.forEach((P, i) => { const k = K.ramp(t, 90 + i * 80, 150 + i * 80); for (let q = 0; q < P.length - 1; q++) { const u = Phaser.Math.Clamp(k * (P.length - 1) - q, 0, 1); if (u) d.lineStyle(12, i < 2 ? 0x3a6ad8 : 0xd84a5a, 1).lineBetween(X + P[q][0] * z, Y + P[q][1] * z, X + (P[q][0] + (P[q + 1][0] - P[q][0]) * u) * z, Y + (P[q][1] + (P[q + 1][1] - P[q][1]) * u) * z); } }); if ([90, 170, 250].includes(t)) Sounds.scrape(); if (t === 90) w.setText('One eye. Two eyes.'); if (t === 250) w.setText('And a smile.'); if (t === 350) Sounds.keyFound(); });
     };
     const fin = () => {
-        const end = () => bonusEnd(scene, soft ? 'SOMEBODY' : 'ONE SECOND LATE', soft ? 'She has her own face now, and she needs her own name.\nWhat a nice smile! 🖍️' : `She has her own face now, and ${PLAYER_NAME} is home.\nIt IS ${PLAYER_NAME}. Cody was almost sure. 🪞`); if (B.nob) B.nob.here = false; if (soft) { B.night = 0.1; appearIn(scene, 'office', 4.5, 4.5, 1200); partner.here = true; standNear(partner); talk([[partner, 'Good morning! Is it really you?'], [player, 'Yes! Ask me something. I took the lost box back to school.']], end); return; }
+        const end = () => bonusEnd(scene, soft ? 'SOMEBODY' : 'ONE SECOND LATE', soft ? `She has her own face now, and her own name.\nHello, ${FACELESS_NAME}! What a nice smile! 🖍️` : `${FACELESS_NAME} has her own face now, and ${PLAYER_NAME} is home.\nIt IS ${PLAYER_NAME}. Cody was almost sure. 🪞`); if (B.nob) B.nob.here = false; if (soft) { B.night = 0.1; appearIn(scene, 'office', 4.5, 4.5, 1200); partner.here = true; standNear(partner); talk([[partner, 'Good morning! Is it really you?'], [player, 'Yes! Ask me something. I took the lost box back to school.']], end); return; }
         partner.here = false; B.night = 0.5; appearIn(scene, 'flat', 4.5, 4.5, 900); hush(1); const g = back(); g.fillStyle(0x3a3440, 1).fillRect(...FR).fillStyle(0x8a744a, 1).fillRect(424, 52, 232, 306).fillStyle(0x56707c, 1).fillRect(434, 62, 212, 286); const me = cut(K.who(250, 372, 'playerTex', 5.4, 1486)), she = cut(K.who(540, 372, 'playerTex', 5.4, 1484)).setTint(0xb8c8d8).setFlipX(true), w = words(), wv = t => t > 120 && t < 230 ? 3 : 0, N = ultra() ? 900 : 560;
         K.wait(N, () => { hush(0); end(); }, t => { me.setFrame(wv(t)); she.setFrame(wv(t - 60)); if (t === 20) w.setText('Home again. Suzy brushes her teeth.'); if (t === 120) w.setText('She waves to the mirror.'); if (t === 300) { w.setText('The mirror waves back.'); } if (t === 400) { dread(); w.setText('One second late.'); } if (t === 580) { w.setText('So who did Cody bring home?'); } if (t === 730) { she.setTexture('blankTex', 0); Sounds.breath(); w.setText(''); } });
     };
