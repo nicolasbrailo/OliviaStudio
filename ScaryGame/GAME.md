@@ -1,7 +1,7 @@
 # Making a new game: handoff for the next agent
 
 This is everything learned while building **Give A Home, Rehome**
-(`~/src/GiveAHomeRehome`: an isometric pet-shelter life game, about 75
+(`../GiveAHomeRehome`: an isometric pet-shelter life game, about 75
 script files and 40k+ lines, built over many sessions). It is meant for
 an agent starting a **new** game on the same tech stack.
 
@@ -35,10 +35,9 @@ This file holds the lessons.
   "save on main and push to git hub". Finish the current change, then do
   both.
 - **Git:**
-  - Commit and push **only when asked**. The usual phrase is "save on
-    main and push to git hub".
-  - After each finished feature, ask: "Do you want me to save it on main
-    and push it to GitHub?"
+  - A grown-up said (2026-12-26): commit and push as needed, no need to
+    ask. Do it after each finished and tested change. The rules are in
+    `CLAUDE.md`, "Git".
   - End commit messages with the `Co-Authored-By:` line the harness
     gives you.
 - **Their own server runs on port 8000.** Never stop or restart it.
@@ -143,7 +142,7 @@ This file holds the lessons.
 
 ## 4. Features the owner loved (likely to be asked for again)
 
-What worked, and how. All of these are in `~/src/GiveAHomeRehome` to
+What worked, and how. All of these are in `../GiveAHomeRehome` to
 copy from.
 
 | Feature | How it was done | Old file |

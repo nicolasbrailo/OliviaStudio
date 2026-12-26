@@ -3,7 +3,7 @@
 (The owner chose the name: "the game is called beyond". It was "The Dark House" before.)
 
 **Read `GAME.md` first.** It has everything learned on the previous game,
-Give A Home, Rehome (`~/src/GiveAHomeRehome`): who the owner is (a
+Give A Home, Rehome (`../GiveAHomeRehome`): who the owner is (a
 nine-year-old: short, simple replies, big buttons, a grown-up OKs
 anything online), how they like to work, and the technical lessons.
 This file describes **this** game's code. Keep it current after every
@@ -114,5 +114,23 @@ an earlier file's global functions to extend them.
   Graphics: see `cull.js` in the old game.
 - Timers in frames, whole numbers, `<= 0` checks.
 - Big buttons, few words, emojis. Show results as screenshots.
-- Ask before committing or pushing ("save on main and push to git hub"
-  is the usual go-ahead).
+
+## Git: commit and push yourself
+
+A grown-up moved the game here (2026-12-26): the parent folder is one git
+repo (branch `main`, remote `origin` on GitHub) with `ScaryGame/` and
+`GiveAHomeRehome/` in it. They asked for commit + push "as needed", so
+**no need to ask first**:
+
+- After each finished change (a feature, a fix, a new name): test it (`make test`
+  prints PASS, plus a robot for the new part), then commit and push. Never push
+  something half finished or broken: the repo's `index.html` links to the games
+  as web pages, so a push may change what people play online.
+- Only add this folder: `git add -A .` from `ScaryGame/`, look at
+  `git status`, then `git commit` with a short plain message and `git push`.
+  Leave `../GiveAHomeRehome` alone unless the task is about it.
+- Push refused? `git pull --rebase`, test again, push. Never force-push, never
+  rewrite history. If there is a conflict you cannot safely solve, stop and ask.
+- Never commit names, email addresses, passwords or other private things
+  about the family. `test-shots/` is ignored: keep it that way.
+- Tell the owner in a few words ("Saved on GitHub! ✅").
