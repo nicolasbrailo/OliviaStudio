@@ -1,0 +1,172 @@
+// ===========================
+// HAUNT: the whole game is scary, from the first minute (😱 / 💀 only)
+// ===========================
+// Owner: "make it super scary because some friends played the game and didnt find
+// it scary". Before, the frights only began deep inside the house, and the big face
+// was silly. Now, in EVERY chapter (story and bonus):
+//  - real jump scares: silence first, then a big painted face and a loud hit (HFACE,
+//    bigJump). Also when a monster catches you (jumpScare, tryAgain).
+//    Options 👻 Jump scares: Off = none of them.
+//  - Nocturnine (bonus15.js) follows you: it stands in the dark, and each time you see
+//    it more of its eyes are open (STAGES). With nine open, it jumps.
+//  - little things between (CREEPS): steps behind you, long fingers round the edge of
+//    the screen, whispers, the lights die, a scare that does not come... or does it?
+//  - darker rooms (dark.js), IT says creepier things, a scary face on the title.
+// One picture that appears at once and fades slowly: NEVER fast flashing. No blood.
+// 🙂 has none of this. New ones: add to CREEPS. The sound of a jump has a limit, it
+// must not hurt anybody's ears (friends play with headphones): keep `jolt` as it is.
+
+const STAGES = [2, 5, 9], HAUNT_NUM = { 2: 'Seven...', 5: 'Four...', 9: 'Zero.' };
+const SCARY_LINES = ['I can hear your heart. It is so loud.', 'You are breathing too fast, little one.', 'I looked under the bed. You were not there yet.', 'I know this house better than you do.', 'Ready or not, I am already behind you.', 'Keep hiding. I love it when they hide.'], SILLY_LINES = IT_LINES.slice();
+let haunt = null, hauntFace = null;
+
+Sounds.jolt = function () {
+    if (!this.ready('jolt', 900)) return;
+    this.noise(0.75, 0.5, 'bandpass', 1500, 380, 0.006); this.tone(82, 0.8, 'sine', 0.55, 0, 34);
+    for (const [f, to] of [[622, 540], [659, 700], [933, 820], [988, 1090]]) this.tone(f, 0.85, 'sawtooth', 0.075, 0, to);
+};
+
+// ---- The big faces (460 x 560) ----
+const facePaint = (s, key, draw) => paintArt(s, key, 460, 560, (c, w, h) => { draw(c, w, h); });
+const HFACE = {
+    it: s => facePaint(s, 'hfIt', c => {
+        for (let i = 0; i < 170; i++) { const a = artR(-1, 1); artLine(c, [[230 + a * 70, 20], [230 + a * 170, 150], [230 + a * artR(120, 215), artR(340, 540)]], artR(1, 5), i % 3 ? '#070509' : '#17121c'); }
+        const g = c.createRadialGradient(205, 170, 20, 230, 260, 290); g.addColorStop(0, '#e6dfd0'); g.addColorStop(0.45, '#a89f92'); g.addColorStop(0.8, '#4c444c'); g.addColorStop(1, '#120e15'); c.fillStyle = g;
+        c.beginPath(); c.moveTo(230, 14); c.bezierCurveTo(360, 14, 372, 150, 346, 250); c.bezierCurveTo(332, 330, 330, 540, 230, 546); c.bezierCurveTo(130, 540, 128, 330, 114, 250); c.bezierCurveTo(88, 150, 100, 14, 230, 14); c.fill();
+        for (const k of [-1, 1]) { artGlow(c, 230 + k * 84, 340, 74, '14,9,16', 0.85); artGlow(c, 230 + k * 58, 190, 84, '8,4,10', 0.95); artOval(c, 230 + k * 58, 192, 42, 58, '#020103'); artGlow(c, 230 + k * 58, 200, 22, '255,235,210', 0.9); artOval(c, 230 + k * 58, 200, 6, 6, '#fff6e6'); for (let i = 0; i < 5; i++) artLine(c, [[230 + k * (36 + i * 11), 240], [230 + k * (38 + i * 11), artR(280, 400)]], artR(2, 5), 'rgba(6,3,8,.75)'); }
+        artGlow(c, 230, 420, 120, '6,3,8', 0.9); c.fillStyle = '#020103'; c.beginPath(); c.moveTo(230, 300); c.bezierCurveTo(296, 306, 300, 470, 230, 522); c.bezierCurveTo(160, 470, 164, 306, 230, 300); c.fill();
+        for (let i = 0; i < 9; i++) { const x = 182 + i * 12, d = Math.sin((i + 1) / 10 * Math.PI) * 26; artLine(c, [[x, 334 - d * 0.7], [x + artR(-3, 3), 376 + d * 0.9]], 2.4, 'rgba(176,164,152,.6)'); } artOval(c, 219, 262, 5, 11, '#060307'); artOval(c, 241, 262, 5, 11, '#060307'); artOld(c, 460, 560, 90);
+    }),
+    lady: s => facePaint(s, 'hfLady', c => { for (const k of [ART.face(s), ART.eyes(s, false), ART.mouth(s, false)]) c.drawImage(s.textures.get(k).getSourceImage(), -160, 10, 774, 560); }),
+    rattle: s => facePaint(s, 'hfRattle', c => { c.translate(0, 560); c.scale(1, -1); c.drawImage(s.textures.get(ART.rattle(s)).getSourceImage(), -160, 0, 774, 560); }),
+    nine: s => facePaint(s, 'hfNine', c => {
+        for (let i = 0; i < 900; i++) { const a = Math.random() * 6.3, r = artR(10, 215); artLine(c, [[230 + Math.cos(a) * r, 280 + Math.sin(a) * r * 1.2], [230 + Math.cos(a) * (r + artR(8, 28)), 280 + Math.sin(a) * (r * 1.2 + artR(8, 28))]], artR(2, 7), ['#030204', '#0a0710', '#191322'][i % 3]); }
+        for (const [x, y, r] of NINE_EYES) { const X = 230 + (x - 100) * 4.2, Y = 262 + (y - 105) * 3.7, z = r * 5; artGlow(c, X, Y, z * 1.8, '255,226,206', 0.2); artOval(c, X, Y, z, z * 0.84, '#f0dccc'); for (let i = 0; i < 9; i++) { const a = artR(0, 6.3); artLine(c, [[X + Math.cos(a) * z * 0.95, Y + Math.sin(a) * z * 0.78], [X + Math.cos(a + 0.2) * z * 0.6, Y + Math.sin(a + 0.2) * z * 0.5]], 1, 'rgba(140,40,40,.6)'); } artOval(c, X, Y, z * 0.46, z * 0.46, '#5a1420'); artOval(c, X, Y, z * 0.25, z * 0.25, '#020102'); artOval(c, X + z * 0.17, Y - z * 0.17, z * 0.09, z * 0.09, '#fff'); }
+    })
+};
+const anyFace = () => { const L = Object.keys(HFACE).filter(k => k !== haunt.lastFace && (k !== 'rattle' || phase === 'bonus' || storyDone()) && (k !== 'lady' || (phase === 'bonus' && bonus.n > 27) || storyDone())); return haunt.lastFace = Phaser.Utils.Array.GetRandom(L); };
+const showFace = (scene, key, depth) => { dropFace(); return hauntFace = scene.add.image(400, 300, HFACE[key](scene)).setScrollFactor(0).setDepth(depth); }, dropFace = () => { if (hauntFace) hauntFace.destroy(); hauntFace = null; };
+// t = frames since it appeared: it is there at once, comes at you, and fades slowly
+const moveFace = t => { const f = hauntFace; if (!f) return; const k = Math.min(1, t / 9); f.setScale(0.75 + 0.6 * (1 - Math.pow(1 - k, 3)) + t * 0.0035).setPosition(400 + Math.sin(t * 0.9) * Math.max(0, 9 - t * 0.2), 300 + Math.cos(t * 0.7) * Math.max(0, 7 - t * 0.16)).setAlpha(Phaser.Math.Clamp((74 - t) / 28, 0, 1)); };
+const FACE_T = 74;
+
+function createHaunt(scene) {
+    haunt = { t: 0, creep: 0, stalkT: 0, stage: 0, sinceJump: 0, see: null, lights: 0, fingers: 0, fake: 0, bag: [], lastFace: null, first: true,
+        g: scene.add.graphics().setDepth(1312), top: scene.add.graphics().setScrollFactor(0).setDepth(1466), black: scene.add.rectangle(400, 300, 800, 600, 0x000000).setScrollFactor(0).setDepth(1494).setVisible(false),
+        body: scene.add.image(0, 0, ART.nine(scene)).setOrigin(0.5, 0.96).setScale(0.5).setVisible(false) };
+    hauntReset(); hauntLines();
+}
+function hauntReset() { if (!haunt) return; const H = haunt, q = ultra() ? 0.6 : 1; Object.assign(H, { creep: 60 * 14 * q, stalkT: 60 * 28 * q, stage: 0, see: null, lights: 0, fingers: 0, fake: 0, sinceJump: 0 }); H.g.clear(); H.top.clear(); H.body.setVisible(false); H.black.setVisible(false); dropFace(); }
+function hauntLines() { IT_LINES.splice(0, IT_LINES.length, ...(veryScary ? SCARY_LINES : SILLY_LINES)); IT_VOICE.voice.rate = veryScary ? 0.8 : 0.92; }
+
+const hauntCalm = () => veryScary && canPlay() && !talkQueue.length && !finale && !winT && !player.hidden && !player.search && !visitBusy()
+    && (phase === 'bonus' ? !(bonus && bonus.n === 30 && bonus.step === 3) : ['locked', 'away', 'idle', 'walk'].includes(monster.state) && monsterDistance() > 0);      // (the toilet paper monsters may be there: chapter 1 is full of them)
+const visitBusy = () => !!copy;
+
+function updateHaunt(scene) {
+    const H = haunt;
+    if (!H || !veryScary) return;
+    updateSeen(scene); updateFingers(); updateLights();
+    if (!hauntCalm()) return;
+    H.t++; H.sinceJump++;
+    if (H.fake > 0 && --H.fake === 0) { bigJump(scene, null, 30); return; }
+    if (H.see) return;
+    if (--H.stalkT <= 0) { stalk(); return; }
+    if (--H.creep <= 0) {
+        if (!H.bag.length) H.bag = Phaser.Utils.Array.Shuffle(Object.keys(CREEPS));
+        H.creep = Phaser.Math.Between(13, 26) * 60 * (ultra() ? 0.6 : 1); const k = H.first ? 'fake' : H.bag.pop(); H.first = false; H.last = k; CREEPS[k](scene);
+    }
+}
+
+// ---- Jump scares ----
+// quiet = how long it is silent and dark before it comes
+function bigJump(scene, key = null, quiet = 50) {
+    const H = haunt; H.sinceJump = 0; H.jumps = (H.jumps || 0) + 1; H.see = null; H.lights = 0; H.fingers = 0;
+    if (!jumpScaresOn) { Sounds.dread(); return; }
+    if (Sounds.ctx) music.hush = Sounds.ctx.currentTime + quiet / 60 + 3;
+    beginFright('haunt', t => {
+        H.black.setVisible(true).setAlpha(t < quiet ? Math.min(0.9, t / 22) : Phaser.Math.Clamp((quiet + FACE_T + 26 - t) / 40, 0, 1) * 0.97);
+        if (t === quiet) { showFace(scene, key || anyFace(), 1495); Sounds.jolt(); }
+        if (t >= quiet) moveFace(t - quiet);
+        if (t > quiet + FACE_T + 26) { dropFace(); H.black.setVisible(false); endFright(); }
+    });
+}
+// The old silly face becomes a real one, and it does not wait
+const sillyFace = makeFace, sillyJump = jumpScare;
+makeFace = (scene, depth) => !veryScary ? sillyFace(scene, depth) : scene.add.image(400, 300, HFACE.it(scene)).setScrollFactor(0).setDepth(depth);
+jumpScare = (scene, then) => {
+    if (!veryScary || !jumpScaresOn) { sillyJump(scene, then); return; }
+    const black = dimScreen(scene, 4400, 1); if (Sounds.ctx) music.hush = Sounds.ctx.currentTime + 3; haunt.sinceJump = 0;
+    scene.time.delayedCall(320, () => { showFace(scene, 'it', 4401); Sounds.jolt(); const o = { t: 0 }; scene.tweens.add({ targets: o, t: FACE_T, duration: 1230, onUpdate: () => moveFace(o.t), onComplete: () => { dropFace(); black.destroy(); then(); } }); });
+};
+// Caught in a bonus chapter (not where you play the monster, or for a wrong answer)
+const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine' };
+tryAgain = (scene, words, back) => {
+    if (!veryScary || !jumpScaresOn || !bonus || NO_JUMP.includes(bonus.n)) { calmTry(scene, words, back); return; }
+    haunt.sinceJump = 0;
+    beginFright('hauntCatch', t => { haunt.black.setVisible(true).setAlpha(t < 12 ? 1 : 0.97); if (t === 12) { showFace(scene, CATCH_FACE[bonus.n] || 'it', 1495); Sounds.jolt(); } if (t >= 12) moveFace(t - 12); if (t > 12 + FACE_T) { dropFace(); haunt.black.setVisible(false); endFright(); calmTry(scene, words, back); } });
+};
+
+// ---- Nocturnine follows you ----
+function stalk() {
+    const H = haunt, f = randomFreeTile(player.room, 3.4) || randomFreeTile(player.room, 2.6);
+    H.stalkT = Phaser.Math.Between(26, 44) * 60 * (ultra() ? 0.6 : 1); if (!f) return;
+    const p = gridToWorld(f.gx, f.gy); H.see = { room: player.room, gx: f.gx, gy: f.gy, x: p.x, y: p.y, t: 0, gone: 0, eyes: STAGES[H.stage] }; H.body.setPosition(p.x, p.y).setDepth(f.d + 0.4);
+    if (Sounds.ctx) music.hush = Sounds.ctx.currentTime + 5; Sounds.breath();
+}
+function updateSeen(scene) {
+    const H = haunt, S = H.see; H.g.clear();
+    if (!S || player.room !== S.room || titleOpen || runOver) { H.body.setVisible(false); if (S) H.see = null; return; }
+    if (fright || talking.on) S.gone = S.gone || 1;
+    S.t++; if (S.gone) S.gone++;
+    const near = Math.hypot(player.gx - S.gx, player.gy - S.gy) < 2.1, a = Math.min(1, S.t / 40) * (S.gone ? Math.max(0, 1 - S.gone / 22) : 1), z = 0.5;
+    H.body.setVisible(true).setAlpha(a * 0.92);
+    NINE_EYES.forEach(([x, y, r], i) => { if (i >= S.eyes) return; const o = Phaser.Math.Clamp((S.t - 40 - i * 16) / 9, 0, 1) * a * ((S.t + i * 53) % 240 < 8 ? 0.1 : 1); if (o <= 0) return; const X = S.x + (x - 100) * z, Y = S.y - (288 - y) * z, q = Math.max(2.6, r * 0.62), b = Math.atan2(player.sprite.y - 30 - Y, player.sprite.x - X); H.g.fillStyle(0xf2e2d2, 0.14).fillCircle(X, Y, q * 2.1).fillStyle(0xf2e2d2, 1).fillEllipse(X, Y, q * 2, q * 1.8 * o).fillStyle(0x2a0810, 1).fillCircle(X + Math.cos(b) * q * 0.35, Y + Math.sin(b) * q * 0.3, q * 0.48); });
+    if (S.t % 55 === 0) Sounds.heartbeat(0.32);
+    if (S.t === 60) { Sounds.dread(); if (!speechBusy) speak(DARK_VOICE, { 2: 'Seven... I can see you now...', 5: 'Four... I am much closer now...', 9: 'Zero. Now all of my eyes are open.' }[S.eyes]); caption(`"${HAUNT_NUM[S.eyes]}"`, 130); }
+    if (!S.gone && (S.t > 60 * 6 || near && S.t > 50)) { S.gone = 1; Sounds.breath(); }
+    if (S.gone > 24) { H.see = null; H.body.setVisible(false); H.stage++; if (H.stage >= STAGES.length) { H.stage = 0; if (hauntCalm()) bigJump(scene, 'nine', 80); else H.fake = 60; } }
+}
+
+// ---- Little things ----
+const CREEPS = {
+    // Somebody walks behind you, faster and faster, and stops
+    steps() { const at = [0, 520, 980, 1370, 1700, 1970, 2190, 2370], s = player.sprite.scene; at.forEach((ms, i) => s.time.delayedCall(ms, () => { if (!gamePaused && !titleOpen && !runOver) Sounds.step(0.18 + i * 0.07); })); s.time.delayedCall(2700, () => { if (hauntCalm()) { Sounds.breath(); caption('Do not turn around.', 130); } }); },
+    fingers() { haunt.fingers = 1; Sounds.scrape(); },
+    whisper() { if (speechBusy) return; const l = Phaser.Utils.Array.GetRandom(['I am standing right behind you.', 'Your friends said that this is not scary.', 'You should look at the door behind you.', 'Do you know who is breathing next to you?', 'Play a bit longer. We are nearly there.']); speak(DARK_VOICE, l); caption(`"${l}"`, 190); blackDip(130, 0.4); },
+    lights() { haunt.lights = 1; Sounds.click(); if (Sounds.ctx) music.hush = Sounds.ctx.currentTime + 6; },
+    // It gets very quiet, your heart beats faster... nothing. You breathe out. And THEN
+    fake(scene) {
+        if (haunt.jumps && haunt.sinceJump < 60 * (ultra() ? 45 : 80)) { CREEPS.lights(); return; }
+        if (Sounds.ctx) music.hush = Sounds.ctx.currentTime + 9; let gap = 44, n = 0;
+        beginFright('haunt', t => { blackWant = Math.min(0.94, t / 240); if (t === 1) caption('Shhh. Did you hear that?', 130); if (--n <= 0 && t < 270) { Sounds.heartbeat(0.45); gap = Math.max(17, gap * 0.88); n = gap; } if (t === 300) blackWant = 0; if (t > 300) blackWant = 0; if (t === 330) { caption('...no. It was nothing.', 130); } if (t > 370) { endFright(); haunt.fake = Phaser.Math.Between(70, 150); } });
+    }
+};
+let dipT = 0, dipA = 0;
+function blackDip(frames, a) { dipT = frames; dipA = a; }
+function updateLights() {
+    const H = haunt;
+    if (fright) { H.lights = 0; dipT = 0; return; }
+    if (dipT > 0) blackWant = --dipT ? dipA : 0;
+    if (!H.lights) return;
+    const t = ++H.lights, p = player.sprite; blackWant = t < 300 ? 0.95 : 0;
+    if (t === 60) Sounds.step(0.35); if (t === 110) Sounds.step(0.45); if (t === 150) Sounds.breath();
+    const o = Phaser.Math.Clamp((t - 170) / 26, 0, 1) * Phaser.Math.Clamp((292 - t) / 8, 0, 1); if (o > 0) for (const k of [-1, 1]) H.g.fillStyle(0xf2e2d2, 0.12).fillCircle(p.x + 34 + k * 9, p.y - 104, 12).fillStyle(0xf2e2d2, 1).fillEllipse(p.x + 34 + k * 9, p.y - 104, 11, 12 * o).fillStyle(0x060204, 1).fillCircle(p.x + 33 + k * 9, p.y - 102, 2.6);
+    if (t === 172) Sounds.dread(); if (t > 320) { H.lights = 0; blackWant = 0; }
+}
+// Long black fingers come round the edge of your screen
+function updateFingers() {
+    const H = haunt, g = H.top; g.clear(); if (!H.fingers) return;
+    const t = ++H.fingers, k = Math.pow(Phaser.Math.Clamp(t / 230, 0, 1), 1.5) * Phaser.Math.Clamp((292 - t) / 12, 0, 1);
+    if (t > 292 || runOver || titleOpen) { H.fingers = 0; g.clear(); return; }
+    if (t === 90 || t === 170) Sounds.scrape(); if (t === 286) Sounds.slam();
+    for (const side of [0, 1]) for (let i = 0; i < 4; i++) { const X = x => side ? 800 - x : x, y = 150 + i * 62 + side * 70, L = (235 - Math.abs(i - 1.4) * 40) * k + Math.sin(t / 16 + i) * 3 * k, P = [[-10, y + 26], [L * 0.5, y - 20 * k], [L, y + 8], [L + 34 * k, y + 44 * k]]; for (const [w, c] of [[38, 0x000000], [31, 0x110d18]]) for (let j = 0; j < 3; j++) g.lineStyle(w - j * 7, c, 1).lineBetween(X(P[j][0]), P[j][1], X(P[j + 1][0]), P[j + 1][1]).fillStyle(c, 1).fillCircle(X(P[j][0]), P[j][1], (w - j * 7) / 2); g.lineStyle(3, 0x5a4e6e, 0.8).lineBetween(X(P[0][0]), P[0][1] - 13, X(P[1][0]), P[1][1] - 11).lineBetween(X(P[1][0]), P[1][1] - 10, X(P[2][0]), P[2][1] - 6); }
+}
+
+// ---- Hooks ----
+const hauntFrights = updateFrights, hauntStory = resetStory, hauntNext = nextScary;
+updateFrights = scene => { hauntFrights(scene); updateHaunt(scene); };
+resetStory = scene => { hauntReset(); hauntStory(scene); };
+nextScary = () => { hauntNext(); hauntReset(); hauntLines(); const s = player.sprite.scene; if (titleOpen && titleBits[1]) { titleBits[1].destroy(); titleBits[1] = titleFace(s); } };
+const titleFace = s => { const f = makeFace(s, 5000).setPosition(400, 330).setAlpha(veryScary ? 0.3 : 0.22); if (veryScary) { f.setScale(1.05); s.tweens.add({ targets: f, scale: 1.16, alpha: 0.5, duration: 5200, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); } return f; };
+const hauntTitle = openTitle; openTitle = scene => { hauntTitle(scene); titleBits[1].destroy(); titleBits[1] = titleFace(scene); };

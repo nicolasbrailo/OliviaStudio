@@ -19,7 +19,7 @@ function createHorror(scene) {
     paintArt(scene, 'artGrain', 256, 256, c => { const d = c.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); });
     H.edge = scene.add.image(400, 300, 'artEdge').setScale(2).setScrollFactor(0).setDepth(1464);
     H.grain = scene.add.tileSprite(400, 300, 800, 600, 'artGrain').setScrollFactor(0).setDepth(1465);
-    for (const k of ['itTex', 'crawlTex']) { const t = tex.get(k), im = t.getSourceImage(); H.old[k] = t.getContext().getImageData(0, 0, im.width, im.height); }
+    for (const k of ['itTex', 'crawlTex', 'mummyTex']) { const t = tex.get(k), im = t.getSourceImage(); H.old[k] = t.getContext().getImageData(0, 0, im.width, im.height); }
     for (const [key, R] of Object.entries(ROOMS)) if (!R.day && !R.open && !(R.city && !R.indoor)) drawGrime(R);
     horrorLook(scene);
 }
@@ -29,9 +29,9 @@ function horrorLook(scene) {
     if (!H) return;
     for (const o of [H.grime, H.floor, H.faces, H.edge, H.grain]) o.setVisible(on);
     H.grain.setAlpha(ultra() ? 0.075 : 0.05);
-    for (const k of ['itTex', 'crawlTex']) T(k).getContext().putImageData(H.old[k], 0, 0);
-    if (on) { const c = T('itTex').getContext(); c.clearRect(0, 0, 192, 104); for (let f = 0; f < 3; f++) paintScaryIt(c, f); darken(T('crawlTex')); }
-    for (const k of ['itTex', 'crawlTex']) T(k).refresh();
+    for (const k of ['itTex', 'crawlTex', 'mummyTex']) T(k).getContext().putImageData(H.old[k], 0, 0);
+    if (on) { const c = T('itTex').getContext(); c.clearRect(0, 0, 192, 104); for (let f = 0; f < 3; f++) paintScaryIt(c, f); darken(T('crawlTex')); darken(T('mummyTex')); scaryPaper(T('mummyTex').getContext()); }
+    for (const k of ['itTex', 'crawlTex', 'mummyTex']) T(k).refresh();
 }
 function updateHorror() {
     const H = horror;
@@ -65,6 +65,10 @@ function paintScaryIt(c, f) {
     c.fillStyle = '#060407'; c.beginPath(); c.ellipse(34.5, 25.5, 2.7, 5.4, 0, 0, 7); c.fill();       // a long open mouth
     for (const h of [[26, 3, 21, 24], [29, 1, 24, 17], [42, 2, 47, 22], [44, 6, 48, 30]]) line([[h[0], h[1]], [h[2], h[3]]], 0.8, '#17131c');        // thin hair
     c.restore();
+}
+// The toilet paper monsters: old, dirty, and nobody looks out of the holes
+function scaryPaper(c) {
+    for (let f = 0; f < 3; f++) { const x = f * 36; c.fillStyle = '#8d8474'; c.fillRect(x + 11, 9, 14, 4); for (const e of [14.4, 21.6]) { artOval(c, x + e, 10.5, 2.9, 3.7, '#020103'); artOval(c, x + e, 11, 0.8, 0.8, '#ffe2c0'); } artOval(c, x + 18, 17, 2.4, 3.2, '#050305'); }
 }
 function darken(t) {
     const c = t.getContext(), im = t.getSourceImage(), g = c.createLinearGradient(0, 0, 0, im.height);

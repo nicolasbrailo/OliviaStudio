@@ -47,7 +47,7 @@ function openOptions(scene, depth, closed = () => {}) {
     const s = bigButton(scene, 400, 125, soundLabel(), () => { Sounds.setMuted(!Sounds.muted); s.label.setText(soundLabel()); }, { depth: depth + 1, w: 280 });
     const m = bigButton(scene, 400, 197, musicLabel(), () => { setMusic(!music.on); m.label.setText(musicLabel()); }, { depth: depth + 1, w: 280 });
     const f = bigButton(scene, 400, 269, '⛶ Full screen', () => scene.scale.toggleFullscreen(), { depth: depth + 1, w: 280, color: 0x4a90d9 });
-    const jumpLabel = () => jumpScaresOn ? '👻 Boo face: On' : '🙂 Boo face: Off';
+    const jumpLabel = () => jumpScaresOn ? '👻 Jump scares: On' : '🙂 Jump scares: Off';
     const j = bigButton(scene, 400, 341, jumpLabel(), () => { jumpScaresOn = !jumpScaresOn; store.set('jumpScares', jumpScaresOn); j.label.setText(jumpLabel()); }, { depth: depth + 1, w: 280, color: 0x7a2432 });
     const v = bigButton(scene, 400, 413, scaryLabel(), () => { nextScary(); v.label.setText(scaryLabel()); }, { depth: depth + 1, w: 280, color: 0x5a2a7a });
     bits.push(s, m, f, j, v, bigButton(scene, 400, 500, '⬅ Back', close, { depth: depth + 1, w: 280, color: 0x6a6a78 }));

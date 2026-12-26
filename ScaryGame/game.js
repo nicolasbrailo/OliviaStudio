@@ -35,6 +35,7 @@ function create() {
     createBonus(scene);
     createPluto(scene);
     createHorror(scene);
+    createHaunt(scene);
     createPause(scene);
     iconButton(scene, 720, 30, Sounds.muted ? '🔇' : '🔊', b => { Sounds.setMuted(!Sounds.muted); b.setText(Sounds.muted ? '🔇' : '🔊'); });
     lookAtRoom(scene, currentRoomKey);

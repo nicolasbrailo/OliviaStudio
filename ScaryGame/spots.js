@@ -116,6 +116,6 @@ function caught(scene) {
     if (runOver) return;
     runOver = true; stopSpeech();
     player.search = null; useBtn.setVisible(false);
-    jumpScare(scene, () => endScreen(scene, 'BOO! FOUND YOU!', '#ffb35c', phase === 'city' ? 'Good try! Back to the Street.' : 'Good try! Back to the front door.', '👻 Try again',
+    jumpScare(scene, () => endScreen(scene, veryScary ? 'IT FOUND YOU' : 'BOO! FOUND YOU!', veryScary ? '#ff5a4a' : '#ffb35c', phase === 'city' ? (veryScary ? 'Run faster. Back to the Street.' : 'Good try! Back to the Street.') : veryScary ? 'It is still in the house. And so are you.' : 'Good try! Back to the front door.', '👻 Try again',
         () => finale === 5 ? startChapter(scene, 20) : phase === 'city' ? startCity(scene) : backToHall(scene)));
 }
