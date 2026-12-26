@@ -279,6 +279,10 @@ const ROOMS = {
         name: 'Room 8', extra: true, x0: 1690, y0: 0, w: 12, h: 10, floor: [0x5a3a40, 0x4e3238], wall: 0x4a2430, rug: [3, 3, 6, 4, 0x3a1a26], links: {}, candles: [{ x: 5.2, y: 5.5, h: 34 }, { x: 6.6, y: 5.5, h: 34 }], windows: [], pictures: [['back', 3, 3.8], ['back', 8, 8.8], ['left', 4.6, 5.4]],
         furn: [{ name: 'birthday table', kind: 'decor', x: 5, y: 5, w: 2, d: 1, h: 26, color: 0xc8bcb0 }, { name: 'curtain', kind: 'decor', x: 0, y: 1, w: 1, d: 1, h: 88, color: 0x5a1c28, style: 'curtain' }, { name: 'curtain', kind: 'decor', x: 0, y: 8, w: 1, d: 1, h: 88, color: 0x5a1c28, style: 'curtain' }, { name: 'tall clock', kind: 'decor', x: 6, y: 0, w: 1, d: 1, h: 92, color: 0x4a3020, style: 'clock' }, { name: 'chair', kind: 'decor', x: 3, y: 5, w: 1, d: 1, h: 14, color: 0x5a3a42 }, { name: 'chair', kind: 'decor', x: 8, y: 5, w: 1, d: 1, h: 14, color: 0x5a3a42 }]
     },
+    nine: {         // behind door number nine (bonus15.js)
+        name: 'Number 9', extra: true, open: true, x0: 1730, y0: 0, w: 13, h: 11, floor: [0x24222c, 0x1f1d27], wall: 0x101018, links: {}, candles: [{ x: 3.5, y: 6.5, h: 30 }, { x: 9.5, y: 4.5, h: 30 }], windows: [], pictures: [],
+        furn: [[3, 6], [9, 4], [3, 2], [9, 8], [6, 4]].map(([x, y]) => ({ name: 'black stone', kind: 'decor', x, y, w: 1, d: 1, h: 26, color: 0x2a2734 }))
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],
