@@ -9,13 +9,13 @@
 //  Follow Pluto's woof in the dark   6 Rattlegrim at the door
 // The secret: Rattlegrim always stops at "eight" because something else counts the
 // rest, and she is afraid of it too (she stays bad: she wants to lock you in with it).
-// It has nine eyes. NINE_NAME: a placeholder until the owner picks.
+// It has nine eyes. NINE_NAME 'Nocturnine' (nocturnal + nine; owner: "you think of a scary name").
 // 😱 / 💀: a photo at home: three friends, six eyes. And then you count nine more.
 // Painted pictures: ART (horrorart.js). Room (room.js): nine.
 
 BONUS.push('Door Number Nine');
 BRIDGES.push(`${PARTNER_NAME} sat at work. Everything was normal. So why were there two chairs?`);
-const NINE_NAME = 'It';
+const NINE_NAME = 'Nocturnine';
 // Its nine eyes, in the picture (200 x 300)
 const NINE_EYES = [[100, 52, 9], [80, 76, 6], [121, 74, 7], [100, 98, 6], [70, 108, 5], [131, 106, 5], [88, 130, 5], [115, 134, 6], [100, 162, 5]];
 
@@ -116,7 +116,7 @@ function bonusNine(scene) {
     // ---- 6. Rattlegrim at the door ----
     const atDoor = () => {
         next(6); B.scr = null; B.night = 0.6; appearIn(scene, 'hall', 5.5, 5.5, 1000); put(suzy, 6.5, 5.5); Object.assign(pup, { here: true, room: 'hall', gx: ROOMS.hall.x0 + 4.5, gy: 5.5, path: [] }); const big = B.big = addRattlegrim('hall', 8.5, 3.5); if (soft) big.sprite.setScale(1.6);
-        talk([[big, 'Stop! Nobody leaves door number nine. Go back in there!'], [suzy, 'You are afraid of it. That is why you always stop at eight!'], [big, 'Be quiet! When it is busy with you, it does not look for ME.'], [player, `So you gave it ${PLAYER_NAME}? You are the worst monster in the world!`], [big, 'Yes. Thank you. And now I will push you back in. Ten, nine, eight...']], () => choose('What do you say?', '7️⃣ "SEVEN!"', seven, '🤫 Nothing', () => { Sounds.pop(); talk([[suzy, `She stopped again. ${PARTNER_NAME}, say the next number!`]], () => choose('What do you say?', '7️⃣ "SEVEN!"', seven, '7️⃣ "SEVEN!!!"', seven)); }));
+        talk([[big, 'Stop! Nobody leaves door number nine. Go back in there!'], [suzy, 'You are afraid of it. That is why you always stop at eight!'], [big, `Be quiet, or you will wake it up! Its name is ${NINE_NAME}.`], [big, `When ${NINE_NAME} is busy with you, it does not look for ME.`], [player, `So you gave it ${PLAYER_NAME}? You are the worst monster in the world!`], [big, 'Yes. Thank you! And now I will push you back in. Ten, nine, eight...']], () => choose('What do you say?', '7️⃣ "SEVEN!"', seven, '🤫 Nothing', () => { Sounds.pop(); talk([[suzy, `She stopped again. ${PARTNER_NAME}, say the next number!`]], () => choose('What do you say?', '7️⃣ "SEVEN!"', seven, '7️⃣ "SEVEN!!!"', seven)); }));
     };
     const put = (o, x, y) => { Object.assign(o, { room: 'hall', gx: ROOMS.hall.x0 + x, gy: y, path: [], here: true }); placeSprite(o); };
     const seven = () => {
@@ -125,13 +125,13 @@ function bonusNine(scene) {
     };
     const home = () => {
         B.night = 0.12; appearIn(scene, 'office', 4.5, 4.5, 1200); Object.assign(suzy, { room: 'office', gx: ROOMS.office.x0 + 6.5, gy: 4.5, path: [] }); Object.assign(pup, { room: 'office', gx: ROOMS.office.x0 + 5.5, gy: 5.5, path: [], follow: true }); suzy.dance = true; Sounds.cheer(); Sounds.woof(1.2);
-        talk([[suzy, 'My cup! My jacket! And my chair! It is so good to be back.'], [player, 'I will never forget you again. I promise.'], [suzy, 'Let us take a new photo. All three of us. Smile!']], () => { if (soft) { bonusEnd(scene, 'FOUND YOU, SUZY!', `Two cups, two chairs, one good dog. ☕☕🐶\nAnd nobody ever says "seven" near that door.`); return; } last(); });
+        talk([[suzy, 'My cup! My jacket! And my chair! It is so good to be back.'], [player, 'I will never forget you again. I promise.'], [suzy, 'Let us take a new photo. All three of us. Smile!']], () => { if (soft) { bonusEnd(scene, 'FOUND YOU, SUZY!', `Two cups, two chairs, one good dog. ☕☕🐶\nAnd nobody ever wakes up ${NINE_NAME} again. 🤫`); return; } last(); });
     };
     // 😱 / 💀: count the eyes in the new photo
     const last = () => {
         hush(1); const g = back(); g.fillStyle(0xe8dcc0, 1).fillRect(150, 30, 500, 350).fillStyle(0x2a2c38, 1).fillRect(168, 46, 464, 290).fillStyle(0x1b1a22, 1).fillRect(168, 286, 464, 50); const bk = art(ART.zero(scene), 400, 191, 0.8).setDisplaySize(464, 290).setAlpha(0); K.who(290, 332, 'partnerTex', 4.6, 1486).setTint(0xb8b0a8); K.who(430, 332, 'playerTex', 4.6, 1486).setTint(0xb8b0a8); K.who(552, 334, 'dogGolden', 2.6, 1486).setOrigin(0.5, 0.9).setFrame(5).setTint(0xb8b0a8); const e = top(1484), w = words(425, '26px'), lid = K.add(scene.add.rectangle(400, 300, 800, 600, 0x000000, 1), 1486).setDepth(1488).setAlpha(0), v = K.text(400, 300, '', '30px', CREAM).setDepth(1489);
         const AT = [[200, 80], [250, 120], [350, 70], [372, 130], [494, 84], [520, 150], [596, 70], [604, 140], [440, 64]];
-        K.wait(ultra() ? 1090 : 900, () => { hush(0); bonusEnd(scene, 'ZERO', 'You can open your eyes now. 🙈\nOr maybe not yet. 👁️'); }, t => {
+        K.wait(ultra() ? 1090 : 900, () => { hush(0); bonusEnd(scene, 'ZERO', `You can open your eyes now. 🙈\nBut ${NINE_NAME} never closes them. 👁️`); }, t => {
             e.clear(); if (t === 30) w.setText('Three friends. That makes six eyes.'); if (t === 200) { w.setText('Count them again.'); Sounds.breath(); } bk.setAlpha(K.ramp(t, 220, 420) * 0.9); AT.forEach(([x, y], i) => eye(e, x, y, 8 + (i * 5) % 7, K.ramp(t, 260 + i * 28, 276 + i * 28) * ((t + i * 61) % 260 < 9 ? 0.1 : 1), 400, 600)); if (t >= 260 && t < 512 && (t - 260) % 28 === 0) Sounds.heartbeat(0.3);
             if (t === 530) { dread(); w.setText('Nine more.'); } if (t === 650) w.setText('Quick! Close your eyes!'); lid.setAlpha(K.ramp(t, 720, 750)); if (t === 770) v.setText('Is it gone?'); if (t === 860) { v.setText('"Seven."'); speak(COUNT, 'Seven. Here is number seven again.'); }
             if (ultra() && t > 950) { v.setText(''); lid.setDepth(1488); if (!B.fin) { B.fin = top(1490); dread(); } B.fin.clear(); nineEyes(B.fin, t, 950, 9, 2.3); }
