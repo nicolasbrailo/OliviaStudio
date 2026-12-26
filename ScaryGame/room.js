@@ -303,6 +303,10 @@ const ROOMS = {
         name: 'Foggy town', extra: true, open: true, x0: 1930, y0: 0, w: 14, h: 11, floor: [0x4c525a, 0x464c54], wall: 0x20283a, links: {}, candles: [{ x: 6.5, y: 5.5, h: 0 }, { x: 2.5, y: 3.6, h: 0 }, { x: 11.5, y: 3.6, h: 0 }, { x: 2.5, y: 9.5, h: 0 }, { x: 11.5, y: 9.5, h: 0 }], windows: [], pictures: [],
         furn: [...[[1, 1], [10, 1], [1, 7], [10, 7]].map(([x, y], i) => ({ name: 'house', kind: 'decor', x, y, w: 2, d: 2, h: 62, color: [0x6a4a44, 0x4a5a6a, 0x5a5a48, 0x5a4a62][i] })), { name: 'bell tower', kind: 'decor', x: 6, y: 1, w: 2, d: 2, h: 96, color: 0x5a5048 }]
     },
+    theatre: {      // the floor that has no number (bonus22.js)
+        name: 'The floor with no number', extra: true, open: true, x0: 1970, y0: 0, w: 12, h: 10, floor: [0x4a2a30, 0x42252b], wall: 0x3a1a26, links: {}, candles: [{ x: 1.5, y: 0.5, h: 0 }, { x: 10.5, y: 0.5, h: 0 }, { x: 5.5, y: 6.5, h: 0 }], windows: [], pictures: [],
+        furn: [{ name: 'stage', kind: 'decor', x: 3, y: 0, w: 6, d: 2, h: 26, color: 0x6a4428 }, ...[[2, 6], [4, 6], [7, 6], [9, 6], [3, 8], [6, 8], [9, 9]].map(([x, y]) => ({ name: 'seat', kind: 'decor', x, y, w: 1, d: 1, h: 20, color: 0x7a2430 }))]
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],
