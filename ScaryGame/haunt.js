@@ -45,12 +45,19 @@ const HFACE = {
         for (const k of [-1, 1]) { const x = 230 + k * 60; artGlow(c, x, 262, 80, '8,4,10', 0.9); artOval(c, x, 262, 42, 42, '#050305'); artOval(c, x, 262, 34, 34, '#2c2630'); artOval(c, x, 262, 24, 24, '#1a161e'); for (const [a, b] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) artOval(c, x + a, 262 + b, 4, 4, '#000'); artLine(c, [[x - 8, 254], [x + 8, 270]], 3, '#d8d0c0'); artLine(c, [[x + 8, 254], [x - 8, 270]], 3, '#d8d0c0'); artGlow(c, 230 + k * 96, 390, 46, '20,10,18', 0.8); }
         artLine(c, [[230, 290], [218, 350], [236, 356]], 5, '#5a5048'); artLine(c, [[124, 392], [176, 436], [230, 448], [284, 436], [336, 392]], 9, '#16080c'); for (let i = 0; i < 13; i++) { const x = 132 + i * 16.3, y = 398 + Math.sin(i / 12 * Math.PI) * 48; artLine(c, [[x + artR(-3, 3), y - 20], [x + artR(-3, 3), y + 20]], 4, '#16080c'); } artOld(c, 460, 560, 80);
     }),
+    // The girl with no face (bonus18.js)
+    blank: s => facePaint(s, 'hfBlank', c => {
+        for (let i = 0; i < 190; i++) { const a = artR(-1, 1); artLine(c, [[230 + a * 60, 24], [230 + a * 178, 170], [230 + a * artR(150, 220), artR(380, 556)]], artR(2, 6), ['#1c100a', '#33200f', '#0d0704'][i % 3]); }
+        artOval(c, 230, 280, 136, 202, '#0a0608'); const g = c.createRadialGradient(195, 210, 20, 230, 280, 215); g.addColorStop(0, '#efe6da'); g.addColorStop(0.6, '#b9aa9b'); g.addColorStop(1, '#2f262a'); c.fillStyle = g; c.beginPath(); c.ellipse(230, 280, 130, 196, 0, 0, 7); c.fill();
+        for (const k of [-1, 1]) { artGlow(c, 230 + k * 54, 232, 50, '60,40,44', 0.5); artGlow(c, 230 + k * 92, 350, 60, '20,12,18', 0.6); } artGlow(c, 230, 380, 60, '50,30,36', 0.5); artLine(c, [[230, 262], [224, 318], [238, 322]], 5, 'rgba(90,70,66,.45)'); for (let i = 0; i < 9; i++) { const y = 366 + i * 5; artLine(c, [[186 + i, y], [230, y + 10], [274 - i, y]], 1.5, 'rgba(70,46,48,.35)'); }
+        for (let i = 0; i < 90; i++) artLine(c, [[230 + artR(-70, 70), 84], [230 + artR(-116, 116), artR(110, 176)]], artR(2, 5), ['#1c100a', '#33200f'][i % 2]); artOld(c, 460, 560, 70);
+    }),
     nine: s => facePaint(s, 'hfNine', c => {
         for (let i = 0; i < 900; i++) { const a = Math.random() * 6.3, r = artR(10, 215); artLine(c, [[230 + Math.cos(a) * r, 280 + Math.sin(a) * r * 1.2], [230 + Math.cos(a) * (r + artR(8, 28)), 280 + Math.sin(a) * (r * 1.2 + artR(8, 28))]], artR(2, 7), ['#030204', '#0a0710', '#191322'][i % 3]); }
         for (const [x, y, r] of NINE_EYES) { const X = 230 + (x - 100) * 4.2, Y = 262 + (y - 105) * 3.7, z = r * 5; artGlow(c, X, Y, z * 1.8, '255,226,206', 0.2); artOval(c, X, Y, z, z * 0.84, '#f0dccc'); for (let i = 0; i < 9; i++) { const a = artR(0, 6.3); artLine(c, [[X + Math.cos(a) * z * 0.95, Y + Math.sin(a) * z * 0.78], [X + Math.cos(a + 0.2) * z * 0.6, Y + Math.sin(a + 0.2) * z * 0.5]], 1, 'rgba(140,40,40,.6)'); } artOval(c, X, Y, z * 0.46, z * 0.46, '#5a1420'); artOval(c, X, Y, z * 0.25, z * 0.25, '#020102'); artOval(c, X + z * 0.17, Y - z * 0.17, z * 0.09, z * 0.09, '#fff'); }
     })
 };
-const anyFace = () => { const L = Object.keys(HFACE).filter(k => k !== haunt.lastFace && (k !== 'rattle' || phase === 'bonus' || storyDone()) && (k !== 'tailor' || phase === 'bonus' && bonus.n > 31) && (k !== 'lady' || (phase === 'bonus' && bonus.n > 27) || storyDone())); return haunt.lastFace = Phaser.Utils.Array.GetRandom(L); };
+const anyFace = () => { const L = Object.keys(HFACE).filter(k => k !== haunt.lastFace && (k !== 'rattle' || phase === 'bonus' || storyDone()) && (k !== 'blank' || phase === 'bonus' && bonus.n > 32) && (k !== 'tailor' || phase === 'bonus' && bonus.n > 31) && (k !== 'lady' || (phase === 'bonus' && bonus.n > 27) || storyDone())); return haunt.lastFace = Phaser.Utils.Array.GetRandom(L); };
 const showFace = (scene, key, depth) => { dropFace(); return hauntFace = scene.add.image(400, 300, HFACE[key](scene)).setScrollFactor(0).setDepth(depth); }, dropFace = () => { if (hauntFace) hauntFace.destroy(); hauntFace = null; };
 // t = frames since it appeared: it is there at once, comes at you, and fades slowly
 const moveFace = t => { const f = hauntFace; if (!f) return; const k = Math.min(1, t / 9); f.setScale(0.75 + 0.6 * (1 - Math.pow(1 - k, 3)) + t * 0.0035).setPosition(400 + Math.sin(t * 0.9) * Math.max(0, 9 - t * 0.2), 300 + Math.cos(t * 0.7) * Math.max(0, 7 - t * 0.16)).setAlpha(Phaser.Math.Clamp((74 - t) / 28, 0, 1)); };
@@ -106,7 +113,7 @@ jumpScare = (scene, then) => {
     scene.time.delayedCall(320, () => { showFace(scene, 'it', 4401); Sounds.jolt(); const o = { t: 0 }; scene.tweens.add({ targets: o, t: FACE_T, duration: 1230, onUpdate: () => moveFace(o.t), onComplete: () => { dropFace(); black.destroy(); then(); } }); });
 };
 // Caught in a bonus chapter (not where you play the monster, or for a wrong answer)
-const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine', 31: 'nine', 32: 'tailor' };
+const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine', 31: 'nine', 32: 'tailor', 33: 'blank' };
 tryAgain = (scene, words, back) => {
     if (!veryScary || !jumpScaresOn || !bonus || NO_JUMP.includes(bonus.n)) { calmTry(scene, words, back); return; }
     haunt.sinceJump = 0;

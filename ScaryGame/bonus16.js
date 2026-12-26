@@ -65,7 +65,7 @@ function bonusEye(scene) {
     // A big button for one part of the chapter
     const mkBtn = (label, f) => { const b = bigButton(scene, 400, 535, label, () => { if (!gamePaused) f(); }, { depth: 1500, w: 340, h: 76 }).setVisible(false); bonusBits.push(b); return b; };
     const smileB = mkBtn('😁 Keep smiling', () => { if (B.step === 2 && !fright && !talking.on) { B.smile = Math.min(1, B.smile + 0.4); Sounds.click(); } }), photoB = mkBtn('📸 Take a photo', () => { if (B.step === 4 && !fright && !talking.on && B.cool <= 0) { B.flash = 70; B.cool = 95; Sounds.click(); Sounds.tone(2400, 0.05, 'triangle', 0.12); } });
-    B.btns = { smileB, photoB }; partner.here = false; B.no = 1; B.night = 0.55; B.quiet = true; B.got = 0; B.smile = 1; B.flash = 0; B.cool = 0;
+    const stopB = mkBtn('✋ STOP!', () => { if (B.step === 7) Object.assign(player, { path: [], goal: null }); }); B.btns = { smileB, photoB, stopB }; partner.here = false; B.no = 1; B.night = 0.55; B.quiet = true; B.got = 0; B.smile = 1; B.flash = 0; B.cool = 0;
     B.hud = () => `👁️ ${B.no}/8${B.step === 2 ? `   📰 ${B.got}/3` : B.step === 4 ? `   🧩 ${B.got}/4` : B.step === 7 ? `   🏮 ${B.got}/3` : ''}`;
     const pup = addCast('Pup', 'dogGolden', { v: 'amy', rate: 1 }, 'hall', 4.5, 5.5, { here: false, speed: 0.05 }); pup.sprite.setOrigin(0.5, 0.9);
 
@@ -205,7 +205,7 @@ function bonusEye(scene) {
     B.label = () => null; B.use = () => {}; B.shut = to => B.step === 1 && ['hall', 'nursery'].includes(to) ? null : 'Not now!';
     B.start = { doll1, smile1, bath, tug, cam, photos, barks, sniff, three, kid, stare, corn, stone, hand, mirror, give, fin, saw };       // for the tests
     B.draw = () => {
-        const free = !fright && !talking.on; dollS.setVisible(!!B.dollOn && player.room === 'nursery'); smileB.setVisible(B.step === 2 && free); photoB.setVisible(B.step === 4 && free).setAlpha(B.cool > 0 ? 0.45 : 1);
+        const free = !fright && !talking.on; dollS.setVisible(!!B.dollOn && player.room === 'nursery'); smileB.setVisible(B.step === 2 && free); stopB.setVisible(B.step === 7 && free); photoB.setVisible(B.step === 4 && free).setAlpha(B.cool > 0 ? 0.45 : 1);
         if (pup.here) pup.sprite.setFrame(pup.path.length ? 2 + Math.floor(B.t / 7) % 3 : 5);
         if (player.room === 'street') for (const o of folk) if (o.here) { const s = o.sprite, k = s.flipX ? -1 : 1; bonusG.lineStyle(2.4, 0xfff4e0, 1).beginPath().arc(s.x + k * 6, s.y - 43, 7, 0.25, Math.PI - 0.25).strokePath(); }
         if (B.step === 2) { const x = player.sprite.x, y = player.sprite.y - 84; bonusG.fillStyle(0x100c14, 0.9).fillRect(x - 32, y, 64, 9).fillStyle(B.smile < 0.35 ? 0xff5a4a : 0xffd76a, 1).fillRect(x - 30, y + 2, 60 * Math.max(0, B.smile), 5); }
