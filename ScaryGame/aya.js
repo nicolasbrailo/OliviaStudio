@@ -16,7 +16,7 @@ function ayaTexture(scene) {
     for (let f = 0; f < 4; f++) { const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(f * 32 + x, y, w, h); }; R(12, 11, 9, 9, '#d9cfc2'); R(21, 12, 2, 6, '#d9cfc2'); R(14, 12, 1, 3, '#3a6ad8'); R(19, 12, 1, 3, '#3a6ad8'); R(13, 16, 1, 1, '#d84a5a'); R(14, 17, 6, 1, '#d84a5a'); R(20, 16, 1, 1, '#d84a5a'); t.add(f, 0, f * 32, 0, 32, 48); }
     t.refresh(); return 'ayaTex';
 }
-const ayaFree = () => store.get('aya', 0) && !(bonus && bonus.n === 33);
+const ayaFree = () => store.get('aya', 0) && !(bonus && [33, 34].includes(bonus.n));
 CREEPS.aya = scene => {
     const f = ayaFree() && (randomFreeTile(player.room, 3) || randomFreeTile(player.room, 2)); if (!f) { CREEPS.whisper(scene); return; }
     if (!aya) aya = { s: scene.add.sprite(0, 0, ayaTexture(scene), 0).setOrigin(0.5, 0.95).setScale(1.5), g: scene.add.graphics().setDepth(1312), lines: [] };

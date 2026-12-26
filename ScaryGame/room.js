@@ -295,6 +295,10 @@ const ROOMS = {
         name: 'Roofs', extra: true, open: true, x0: 1850, y0: 0, w: 12, h: 10, floor: [0x5a5f72, 0x525768], wall: 0x20283a, links: {}, candles: [{ x: 1.5, y: 8.5, h: 0 }, { x: 10.5, y: 5.5, h: 0 }, { x: 5.5, y: 1.5, h: 0 }], windows: [], pictures: [],
         furn: [[3, 2], [8, 2], [5, 5], [2, 6], [9, 7]].map(([x, y]) => ({ name: 'chimney', kind: 'decor', x, y, w: 1, d: 1, h: 46, color: 0x6a3a34 }))
     },
+    paper: {        // inside Aya's drawing (bonus19.js)
+        name: 'The drawing', extra: true, open: true, x0: 1890, y0: 0, w: 14, h: 11, floor: [0xb8ab90, 0xb1a489], wall: 0x20283a, links: {}, candles: [{ x: 1.5, y: 9.5, h: 0 }, { x: 7.5, y: 5.5, h: 0 }, { x: 12.5, y: 1.5, h: 0 }, { x: 12.5, y: 9.5, h: 0 }], windows: [], pictures: [],
+        furn: [[3, 2, 0x3a6ad8], [8, 2, 0xd84a5a], [5, 5, 0xe0a020], [2, 7, 0x3a8a3a], [8, 7, 0x3a6ad8], [11, 6, 0xd84a5a], [10, 3, 0x3a8a3a], [5, 8, 0xd84a5a]].map(([x, y, color]) => ({ name: 'drawn box', kind: 'decor', x, y, w: 1, d: 1, h: 34, color }))
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],
