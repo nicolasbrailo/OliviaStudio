@@ -10,12 +10,12 @@
 // The secret: Rattlegrim hides people in room 8, and when she hides you, everybody
 // FORGETS you. "Found you!" breaks it. She stays bad (owner: "make rattlegrim always
 // bad"): you lock her in, she can wait. 😱 / 💀: next year the cake says SUZY, and
-// Cody asks who that is. BDAY_NAME: the girl, a placeholder until the owner picks.
+// Cody asks who that is. BDAY_NAME: the girl, 'Stella', the owner's choice.
 // Painted pictures: ART (horrorart.js). Rooms (room.js): bus, eight.
 
 BONUS.push('Room Number Eight');
 BRIDGES.push('The painting was quiet now. But something small still lived in the house. Something with a lot of legs...');
-const BDAY_NAME = 'the birthday girl';
+const BDAY_NAME = 'Stella';
 
 const artBox = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
 const artPoly = (c, P, col) => { c.fillStyle = col; c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill(); };
@@ -239,13 +239,13 @@ function bonusRoom8(scene) {
         HID.forEach(([x, y], i) => addItem('eight', '👀', () => { B.found++; updateHud(); Sounds.coin(); floatText(scene, player.sprite.x, player.sprite.y - 90, 'FOUND YOU!', '#ffd76a'); if (i < 4) put(folk[i], 'eight', x, y); if (B.found === 5) { B.step = 0; goal(''); lock(); } }, [x, y]));
     };
     const lock = () => {
-        big.path = []; Sounds.cheer(); talk([[girl, 'You said it! And now I can remember everything. Even my mum and my dad.'], [big, 'NO! Do not remember! Stay hidden! Ten! Nine! Eight!'], [player, 'Everybody out of the door, quickly! And now... I turn the key.']], () => {
+        big.path = []; Sounds.cheer(); talk([[girl, 'You said it! And now I can remember everything. Even my own name!'], [girl, `My name is ${BDAY_NAME}. I am ${BDAY_NAME}!`], [big, 'NO! Do not remember! Stay hidden! Ten! Nine! Eight!'], [player, 'Everybody out of the door, quickly! And now... I turn the key.']], () => {
             K.open(); const g = top(1484), g2 = top(1486), w = words(); Sounds.slam(); K.wait(430, () => { K.wipe(); over(); }, t => { g.clear().fillStyle(0x14080a, 1).fillRect(...FR).fillStyle(0x3a0f14, 1).fillRect(230, 40, 340, 330).fillStyle(0x24090d, 1).fillRect(256, 60, 288, 130).fillRect(256, 214, 288, 130).fillStyle(0xc8a04a, 1).fillCircle(540, 204, 13).fillStyle(0x050203, 1).fillEllipse(400, 204, 30, 38).fillRect(393, 212, 14, 30); g2.clear(); if (t === 10) w.setText('Click. The door is locked.'); if (t === 40) Sounds.click(); if (t === 150) { w.setText('"I can wait. I am very good at counting."'); speak(SISTER, 'I can wait. I am very good at counting.'); } if (t > 120) g2.fillStyle(eyeCol, K.ramp(t, 120, 170)).fillEllipse(400, 203, 17, 21).fillStyle(0x080204, 1).fillEllipse(400 + Math.sin(t / 30) * 3, 203, 4, 17); });
         });
     };
     const over = () => {
         big.here = false; B.night = 0.1; appearIn(scene, 'party', 4.5, 6.5, 1300); girl.here = true; put(girl, 'party', 7.5, 3.5); folk.forEach((o, i) => { put(o, 'party', [1.5, 7.5, 1.5, 7.5][i], [2.5, 5.5, 6.5, 1.5][i]); o.dance = true; }); partner.here = true; standNear(partner); girl.dance = true; Sounds.cheer();
-        talk([[partner, 'Happy birthday! We have a hundred years of cake to eat.'], [girl, 'Thank you for finding me. This is the best birthday ever!'], ...(soft ? [[player, 'And I will come again next year. I promise!']] : [[player, 'And next year, I will come again. Do not forget me!'], [girl, 'Forget you? That is a funny thing to say...']])], () => { if (soft) { bonusEnd(scene, 'FOUND YOU!', 'Everybody is home, and nobody is forgotten. 🎂\nAnd Rattlegrim is still counting in room eight. 🕷️'); return; } year(); });
+        talk([[partner, `Happy birthday, ${BDAY_NAME}! We have a hundred years of cake to eat.`], [girl, 'Thank you for finding me. This is the best birthday ever!'], ...(soft ? [[player, 'And I will come again next year. I promise!']] : [[player, 'And next year, I will come again. Do not forget me!'], [girl, 'Forget you? That is a funny thing to say...']])], () => { if (soft) { bonusEnd(scene, 'FOUND YOU!', `Everybody is home, and nobody forgets ${BDAY_NAME} again. 🎂\nAnd Rattlegrim is still counting in room eight. 🕷️`); return; } year(); });
     };
     // 😱 / 💀: next year
     const year = () => {
