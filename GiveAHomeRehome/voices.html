@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick the voices · Give A Home, Rehome</title>
+<!-- Owner asked: "make a page so that I can hear all of the voice options".
+     Listen to every voice (devserver.py /tts?v=…) at three speeds and pick one
+     for Stella and one for Leo: saved in localStorage giveAHomeRehome.voices,
+     which voice.js (serverSpeak) uses in the game. -->
+<style>
+  body { font-family: sans-serif; background: #fdf1f6; color: #2e2b27; margin: 0; padding: 24px; }
+  h1 { margin: 0 0 6px; font-size: 32px; }
+  .top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0 20px; }
+  input { font-size: 20px; padding: 10px; width: 520px; max-width: 90vw; border: 3px solid #e87ab8; border-radius: 12px; }
+  .card { background: #fff; border: 3px solid #e8b0cc; border-radius: 16px; padding: 14px 18px; margin: 0 0 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 24px; }
+  .card p { margin: 0 0 10px; color: #6a6a78; }
+  button { font-size: 18px; padding: 10px 16px; border: none; border-radius: 12px; cursor: pointer; margin: 4px 6px 4px 0; color: #fff; }
+  .play { background: #3a9a6a; }
+  .stella { background: #e87ab8; }
+  .leo { background: #4a7ad8; }
+  .chosen { outline: 4px solid #f2c83a; }
+  .picked { font-size: 20px; background: #fff4c0; border-radius: 12px; padding: 10px 14px; }
+  a { font-size: 20px; }
+</style>
+</head>
+<body>
+<h1>🗣️ Pick the voices</h1>
+<div>Press ▶ to listen. Then press 👧 or 👦 to pick that voice for Stella or Leo.</div>
+<div class="top">
+  <input id="say" value="Hello! I love all the cats and dogs at the adoption centre!">
+</div>
+<div class="picked" id="picked"></div>
+<p></p>
+<div id="list"></div>
+<p><a href="/">⬅ Back to the game</a> (then press Ctrl+Shift+R)</p>
+<script>
+// Names for every voice the server has (GET /tts/options); g = girl/boy
+const INFO = {
+  jenny: ['Jenny', 'g', 'British'], joe: ['Joe', 'b', 'American'],
+  alan: ['Alan', 'b', 'Scottish'], alba: ['Alba', 'g', 'Scottish'], cori: ['Cori', 'g', 'British'],
+  northern_english_male: ['Northern boy', 'b', 'from the north of England'], southern_english_female: ['Southern girl', 'g', 'from the south of England'],
+  amy: ['Amy', 'g', 'American'], bryce: ['Bryce', 'b', 'American'], danny: ['Danny', 'b', 'American'],
+  hfc_female: ['Hannah', 'g', 'American'], hfc_male: ['Henry', 'b', 'American'], john: ['John', 'b', 'American'],
+  kathleen: ['Kathleen', 'g', 'American'], kristin: ['Kristin', 'g', 'American'], kusal: ['Kusal', 'b', 'American'],
+  lessac: ['Lessac', 'g', 'American'], ljspeech: ['Linda', 'g', 'American'], norman: ['Norman', 'b', 'American'],
+  reza_ibrahim: ['Reza', 'b', 'American'], ryan: ['Ryan', 'b', 'American'], sam: ['Sam', 'b', 'American'],
+  'robot-girl': ['Robot girl', 'g', 'the old computer voice'], 'robot-girl-2': ['Robot girl 2', 'g', 'a computer voice'],
+  'robot-boy': ['Robot boy', 'b', 'the old computer voice'], 'robot-boy-2': ['Robot boy 2', 'b', 'a computer voice']
+};
+let VOICES = [];
+const SPEEDS = [['Normal', 1], ['Higher', 1.15], ['Highest', 1.3]];
+const KEY = 'giveAHomeRehome.voices';
+let ctx = null, playing = null;
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+
+async function play(v, rate, who) {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') await ctx.resume();
+  const text = document.getElementById('say').value.slice(0, 160) || 'Hello!';
+  const r = await fetch(`tts?who=${who}&v=${v}&t=${encodeURIComponent(text)}`);
+  if (!r.ok) { alert('That voice is not working. Is make localserve running (restarted)?'); return; }
+  const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+  if (playing) { try { playing.stop(); } catch (e) {} }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+  src.connect(ctx.destination); src.start(); playing = src;
+}
+function pickFor(who, v, rate, label) {
+  const all = load(); all[who] = { v, rate, label }; localStorage.setItem(KEY, JSON.stringify(all)); draw();
+}
+function draw() {
+  const all = load();
+  document.getElementById('picked').textContent =
+    `👧 Stella: ${all.k ? all.k.label : 'Jenny, Higher (normal)'}    ·    👦 Leo: ${all.p ? all.p.label : 'Joe, Higher (normal)'}`;
+  const list = document.getElementById('list'); list.innerHTML = '';
+  if (!VOICES.length) return;
+  const head = t => { const h = document.createElement('h2'); h.textContent = t; h.style.margin = '22px 0 10px'; list.append(h); };
+  let last = null;
+  for (const V of [...VOICES].sort((a, b) => (a.v.startsWith('robot') - b.v.startsWith('robot')) || (a.boy - b.boy))) {
+    const grp = V.v.startsWith('robot') ? '🤖 Computer voices' : V.boy ? '👦 Boy voices' : '👧 Girl voices';
+    if (grp !== last) { head(grp); last = grp; }
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<h2>${V.name}</h2><p>${V.about}</p>`;
+    for (const [sname, rate] of SPEEDS) {
+      const label = `${V.name.replace(/^\S+ /, '')}, ${sname}`;
+      const row = document.createElement('div');
+      const b = document.createElement('button'); b.className = 'play'; b.textContent = `▶ ${sname}`;
+      b.onclick = () => play(V.v, rate, V.boy ? 'p' : 'k');
+      const s = document.createElement('button'); s.className = 'stella' + (all.k && all.k.v === V.v && all.k.rate === rate ? ' chosen' : ''); s.textContent = '👧 For Stella';
+      s.onclick = () => pickFor('k', V.v, rate, label);
+      const l = document.createElement('button'); l.className = 'leo' + (all.p && all.p.v === V.v && all.p.rate === rate ? ' chosen' : ''); l.textContent = '👦 For Leo';
+      l.onclick = () => pickFor('p', V.v, rate, label);
+      row.append(b, s, l); c.append(row);
+    }
+    list.append(c);
+  }
+}
+fetch('tts/options').then(r => r.json()).then(d => {
+  VOICES = d.options.map(v => {
+    const [nm, g, from] = INFO[v] || [v, 'g', ''];
+    const robot = v.startsWith('robot');
+    return { v, name: `${robot ? '🤖' : g === 'g' ? '👩' : '👨'} ${nm}`, about: robot ? `Sounds like ${from}` : `A real-person ${g === 'g' ? 'girl' : 'boy'} voice, ${from}`, boy: g === 'b' };
+  });
+  draw();
+}).catch(() => { document.getElementById('list').textContent = 'Start make localserve (restart it) to hear the voices.'; });
+</script>
+</body>
+</html>

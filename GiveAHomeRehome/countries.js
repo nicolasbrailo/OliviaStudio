@@ -1,0 +1,140 @@
+// ===========================
+// EVERY COUNTRY (for world travel, world.js)
+// ===========================
+// [flag, country, capital, continent, language, landmark key, food]
+// Continents: EU Europe, AS Asia, AF Africa, NA North America (with Central
+// America + the Caribbean), SA South America, OC Oceania, AN Antarctica.
+// Landmarks are drawn in world.js (LANDMARKS); the rest get their
+// continent's scenery.
+
+const CONTINENTS = {
+    EU: { name: 'Europe', emoji: '🏰' }, AS: { name: 'Asia', emoji: '🏯' }, AF: { name: 'Africa', emoji: '🦒' },
+    NA: { name: 'North America', emoji: '🗽' }, SA: { name: 'South America', emoji: '🦜' }, OC: { name: 'Oceania', emoji: '🦘' },
+    AN: { name: 'Antarctica', emoji: '🐧' }
+};
+
+const GREETINGS = {
+    en: 'Hello!', fr: 'Bonjour !', es: '¡Hola!', pt: 'Olá!', de: 'Hallo!', it: 'Ciao!', nl: 'Hallo!', ru: 'Привет! (Privet!)',
+    ar: 'مرحبا (Marhaba)!', zh: '你好 (Nǐ hǎo)!', ja: 'こんにちは (Konnichiwa)!', ko: '안녕하세요 (Annyeonghaseyo)!', hi: 'नमस्ते (Namaste)!',
+    sw: 'Jambo!', el: 'Γειά σου (Yia sou)!', tr: 'Merhaba!', pl: 'Cześć!', sv: 'Hej!', no: 'Hei!', da: 'Hej!', fi: 'Hei!',
+    is: 'Halló!', ga: 'Dia duit!', cy: 'Helo!', cs: 'Ahoj!', sk: 'Ahoj!', hu: 'Szia!', ro: 'Bună!', bg: 'Здравей (Zdravey)!',
+    sr: 'Zdravo!', hr: 'Bok!', sl: 'Živjo!', uk: 'Привіт (Pryvit)!', be: 'Прывітанне (Pryvitannie)!', lt: 'Labas!', lv: 'Sveiki!',
+    et: 'Tere!', sq: 'Përshëndetje!', mk: 'Здраво (Zdravo)!', mt: 'Bonġu!', fa: 'سلام (Salaam)!', he: 'שלום (Shalom)!',
+    ur: 'السلام علیکم (Assalam-o-alaikum)!', bn: 'নমস্কার (Nomoshkar)!', th: 'สวัสดี (Sawasdee)!', vi: 'Xin chào!', id: 'Halo!', ms: 'Selamat datang!',
+    tl: 'Kumusta!', km: 'សួស្តី (Suostei)!', lo: 'ສະບາຍດີ (Sabaidee)!', my: 'မင်္ဂလာပါ (Mingalaba)!', ne: 'नमस्ते (Namaste)!',
+    si: 'ආයුබෝවන් (Ayubowan)!', mn: 'Сайн байна уу (Sain baina uu)!', ka: 'გამარჯობა (Gamarjoba)!', hy: 'Բարեւ (Barev)!', az: 'Salam!',
+    kk: 'Сәлем (Sälem)!', uz: 'Salom!', tk: 'Salam!', ky: 'Салам (Salam)!', tg: 'Салом (Salom)!', ps: 'سلام (Salaam)!', dv: 'Assalaamu alaikum!',
+    dz: 'Kuzuzangpo!', am: 'ሰላም (Selam)!', so: 'Salaan!', ha: 'Sannu!', yo: 'Báwo!', zu: 'Sawubona!', af: 'Hallo!', mg: 'Salama!',
+    rw: 'Muraho!', ht: 'Bonjou!', sm: 'Talofa!', to: 'Mālō e lelei!', fj: 'Bula!', mi: 'Kia ora!', bi: 'Halo!', mh: 'Iakwe!',
+    tvl: 'Talofa!', na: 'Mogethin!', gil: 'Mauri!', ch: 'Håfa adai!', lb: 'Moien!', rm: 'Allegra!', ca: 'Hola!', eu: 'Kaixo!'
+};
+
+const COUNTRIES = [
+    // ---- Europe
+    ['🇬🇧', 'United Kingdom', 'London', 'EU', 'en', 'bigben', '🫖'], ['🇮🇪', 'Ireland', 'Dublin', 'EU', 'ga', null, '🍀'],
+    ['🇫🇷', 'France', 'Paris', 'EU', 'fr', 'eiffel', '🥐'], ['🇪🇸', 'Spain', 'Madrid', 'EU', 'es', null, '🥘'],
+    ['🇵🇹', 'Portugal', 'Lisbon', 'EU', 'pt', null, '🥮'], ['🇩🇪', 'Germany', 'Berlin', 'EU', 'de', 'brandenburg', '🥨'],
+    ['🇮🇹', 'Italy', 'Rome', 'EU', 'it', 'colosseum', '🍕'], ['🇳🇱', 'Netherlands', 'Amsterdam', 'EU', 'nl', 'windmill', '🧇'],
+    ['🇧🇪', 'Belgium', 'Brussels', 'EU', 'fr', null, '🍫'], ['🇱🇺', 'Luxembourg', 'Luxembourg', 'EU', 'lb', null, '🥐'],
+    ['🇨🇭', 'Switzerland', 'Bern', 'EU', 'de', 'alps', '🧀'], ['🇦🇹', 'Austria', 'Vienna', 'EU', 'de', null, '🍰'],
+    ['🇱🇮', 'Liechtenstein', 'Vaduz', 'EU', 'de', 'alps', '🧀'], ['🇲🇨', 'Monaco', 'Monaco', 'EU', 'fr', null, '🦐'],
+    ['🇦🇩', 'Andorra', 'Andorra la Vella', 'EU', 'ca', 'alps', '🥘'], ['🇸🇲', 'San Marino', 'San Marino', 'EU', 'it', null, '🍝'],
+    ['🇻🇦', 'Vatican City', 'Vatican City', 'EU', 'it', null, '🍝'], ['🇲🇹', 'Malta', 'Valletta', 'EU', 'mt', null, '🥧'],
+    ['🇬🇷', 'Greece', 'Athens', 'EU', 'el', 'parthenon', '🫒'], ['🇨🇾', 'Cyprus', 'Nicosia', 'EU', 'el', null, '🧀'],
+    ['🇮🇸', 'Iceland', 'Reykjavík', 'EU', 'is', null, '🐟'], ['🇳🇴', 'Norway', 'Oslo', 'EU', 'no', null, '🐟'],
+    ['🇸🇪', 'Sweden', 'Stockholm', 'EU', 'sv', null, '🧆'], ['🇫🇮', 'Finland', 'Helsinki', 'EU', 'fi', null, '🫐'],
+    ['🇩🇰', 'Denmark', 'Copenhagen', 'EU', 'da', null, '🥐'], ['🇪🇪', 'Estonia', 'Tallinn', 'EU', 'et', null, '🍞'],
+    ['🇱🇻', 'Latvia', 'Riga', 'EU', 'lv', null, '🍞'], ['🇱🇹', 'Lithuania', 'Vilnius', 'EU', 'lt', null, '🥟'],
+    ['🇵🇱', 'Poland', 'Warsaw', 'EU', 'pl', null, '🥟'], ['🇨🇿', 'Czechia', 'Prague', 'EU', 'cs', null, '🥯'],
+    ['🇸🇰', 'Slovakia', 'Bratislava', 'EU', 'sk', null, '🥟'], ['🇭🇺', 'Hungary', 'Budapest', 'EU', 'hu', null, '🍲'],
+    ['🇷🇴', 'Romania', 'Bucharest', 'EU', 'ro', null, '🍲'], ['🇧🇬', 'Bulgaria', 'Sofia', 'EU', 'bg', null, '🥗'],
+    ['🇷🇸', 'Serbia', 'Belgrade', 'EU', 'sr', null, '🍖'], ['🇭🇷', 'Croatia', 'Zagreb', 'EU', 'hr', null, '🐟'],
+    ['🇸🇮', 'Slovenia', 'Ljubljana', 'EU', 'sl', 'alps', '🍰'], ['🇧🇦', 'Bosnia and Herzegovina', 'Sarajevo', 'EU', 'sr', null, '🥙'],
+    ['🇲🇪', 'Montenegro', 'Podgorica', 'EU', 'sr', null, '🐟'], ['🇦🇱', 'Albania', 'Tirana', 'EU', 'sq', null, '🥧'],
+    ['🇲🇰', 'North Macedonia', 'Skopje', 'EU', 'mk', null, '🫑'], ['🇽🇰', 'Kosovo', 'Pristina', 'EU', 'sq', null, '🥧'],
+    ['🇲🇩', 'Moldova', 'Chișinău', 'EU', 'ro', null, '🍇'], ['🇺🇦', 'Ukraine', 'Kyiv', 'EU', 'uk', null, '🥟'],
+    ['🇧🇾', 'Belarus', 'Minsk', 'EU', 'be', null, '🥔'], ['🇷🇺', 'Russia', 'Moscow', 'EU', 'ru', 'kremlin', '🥞'],
+    // ---- Asia
+    ['🇨🇳', 'China', 'Beijing', 'AS', 'zh', 'greatwall', '🥟'], ['🇯🇵', 'Japan', 'Tokyo', 'AS', 'ja', 'fuji', '🍣'],
+    ['🇰🇷', 'South Korea', 'Seoul', 'AS', 'ko', null, '🍜'], ['🇰🇵', 'North Korea', 'Pyongyang', 'AS', 'ko', null, '🍜'],
+    ['🇲🇳', 'Mongolia', 'Ulaanbaatar', 'AS', 'mn', null, '🥟'], ['🇮🇳', 'India', 'New Delhi', 'AS', 'hi', 'tajmahal', '🍛'],
+    ['🇵🇰', 'Pakistan', 'Islamabad', 'AS', 'ur', null, '🍛'], ['🇧🇩', 'Bangladesh', 'Dhaka', 'AS', 'bn', null, '🍛'],
+    ['🇳🇵', 'Nepal', 'Kathmandu', 'AS', 'ne', 'everest', '🥟'], ['🇧🇹', 'Bhutan', 'Thimphu', 'AS', 'dz', null, '🌶️'],
+    ['🇱🇰', 'Sri Lanka', 'Sri Jayawardenepura Kotte', 'AS', 'si', null, '🍛'], ['🇲🇻', 'Maldives', 'Malé', 'AS', 'dv', null, '🐟'],
+    ['🇦🇫', 'Afghanistan', 'Kabul', 'AS', 'ps', null, '🍚'], ['🇮🇷', 'Iran', 'Tehran', 'AS', 'fa', null, '🍚'],
+    ['🇮🇶', 'Iraq', 'Baghdad', 'AS', 'ar', null, '🥙'], ['🇸🇾', 'Syria', 'Damascus', 'AS', 'ar', null, '🥙'],
+    ['🇱🇧', 'Lebanon', 'Beirut', 'AS', 'ar', null, '🧆'], ['🇯🇴', 'Jordan', 'Amman', 'AS', 'ar', 'petra', '🧆'],
+    ['🇮🇱', 'Israel', 'Jerusalem', 'AS', 'he', null, '🧆'], ['🇵🇸', 'Palestine', 'Ramallah', 'AS', 'ar', null, '🧆'],
+    ['🇸🇦', 'Saudi Arabia', 'Riyadh', 'AS', 'ar', null, '🍚'], ['🇾🇪', 'Yemen', 'Sanaa', 'AS', 'ar', null, '🍲'],
+    ['🇴🇲', 'Oman', 'Muscat', 'AS', 'ar', null, '🍚'], ['🇦🇪', 'United Arab Emirates', 'Abu Dhabi', 'AS', 'ar', 'burj', '🌯'],
+    ['🇶🇦', 'Qatar', 'Doha', 'AS', 'ar', null, '🍚'], ['🇧🇭', 'Bahrain', 'Manama', 'AS', 'ar', null, '🍚'],
+    ['🇰🇼', 'Kuwait', 'Kuwait City', 'AS', 'ar', null, '🍚'], ['🇹🇷', 'Turkey', 'Ankara', 'AS', 'tr', null, '🥙'],
+    ['🇬🇪', 'Georgia', 'Tbilisi', 'AS', 'ka', null, '🥟'], ['🇦🇲', 'Armenia', 'Yerevan', 'AS', 'hy', null, '🍖'],
+    ['🇦🇿', 'Azerbaijan', 'Baku', 'AS', 'az', null, '🍚'], ['🇰🇿', 'Kazakhstan', 'Astana', 'AS', 'kk', null, '🍖'],
+    ['🇺🇿', 'Uzbekistan', 'Tashkent', 'AS', 'uz', null, '🍚'], ['🇹🇲', 'Turkmenistan', 'Ashgabat', 'AS', 'tk', null, '🍚'],
+    ['🇰🇬', 'Kyrgyzstan', 'Bishkek', 'AS', 'ky', null, '🍖'], ['🇹🇯', 'Tajikistan', 'Dushanbe', 'AS', 'tg', null, '🍚'],
+    ['🇹🇭', 'Thailand', 'Bangkok', 'AS', 'th', null, '🍜'], ['🇻🇳', 'Vietnam', 'Hanoi', 'AS', 'vi', null, '🍜'],
+    ['🇰🇭', 'Cambodia', 'Phnom Penh', 'AS', 'km', 'angkor', '🍜'], ['🇱🇦', 'Laos', 'Vientiane', 'AS', 'lo', null, '🍜'],
+    ['🇲🇲', 'Myanmar', 'Naypyidaw', 'AS', 'my', null, '🍜'], ['🇲🇾', 'Malaysia', 'Kuala Lumpur', 'AS', 'ms', null, '🍛'],
+    ['🇸🇬', 'Singapore', 'Singapore', 'AS', 'en', null, '🦀'], ['🇮🇩', 'Indonesia', 'Jakarta', 'AS', 'id', null, '🍛'],
+    ['🇧🇳', 'Brunei', 'Bandar Seri Begawan', 'AS', 'ms', null, '🍚'], ['🇵🇭', 'Philippines', 'Manila', 'AS', 'tl', null, '🍚'],
+    ['🇹🇱', 'Timor-Leste', 'Dili', 'AS', 'pt', null, '🍚'], ['🇹🇼', 'Taiwan', 'Taipei', 'AS', 'zh', null, '🧋'],
+    // ---- Africa
+    ['🇪🇬', 'Egypt', 'Cairo', 'AF', 'ar', 'pyramids', '🧆'], ['🇱🇾', 'Libya', 'Tripoli', 'AF', 'ar', null, '🍲'],
+    ['🇹🇳', 'Tunisia', 'Tunis', 'AF', 'ar', null, '🍲'], ['🇩🇿', 'Algeria', 'Algiers', 'AF', 'ar', null, '🍲'],
+    ['🇲🇦', 'Morocco', 'Rabat', 'AF', 'ar', null, '🍲'], ['🇸🇩', 'Sudan', 'Khartoum', 'AF', 'ar', null, '🍲'],
+    ['🇸🇸', 'South Sudan', 'Juba', 'AF', 'en', null, '🍲'], ['🇪🇹', 'Ethiopia', 'Addis Ababa', 'AF', 'am', null, '🫓'],
+    ['🇪🇷', 'Eritrea', 'Asmara', 'AF', 'ar', null, '🫓'], ['🇩🇯', 'Djibouti', 'Djibouti', 'AF', 'fr', null, '🍲'],
+    ['🇸🇴', 'Somalia', 'Mogadishu', 'AF', 'so', null, '🍚'], ['🇰🇪', 'Kenya', 'Nairobi', 'AF', 'sw', 'savanna', '🌽'],
+    ['🇺🇬', 'Uganda', 'Kampala', 'AF', 'sw', null, '🍌'], ['🇹🇿', 'Tanzania', 'Dodoma', 'AF', 'sw', 'kilimanjaro', '🌽'],
+    ['🇷🇼', 'Rwanda', 'Kigali', 'AF', 'rw', null, '🍌'], ['🇧🇮', 'Burundi', 'Gitega', 'AF', 'fr', null, '🍌'],
+    ['🇨🇩', 'DR Congo', 'Kinshasa', 'AF', 'fr', null, '🍌'], ['🇨🇬', 'Republic of the Congo', 'Brazzaville', 'AF', 'fr', null, '🍌'],
+    ['🇬🇦', 'Gabon', 'Libreville', 'AF', 'fr', null, '🍌'], ['🇬🇶', 'Equatorial Guinea', 'Malabo', 'AF', 'es', null, '🍌'],
+    ['🇨🇲', 'Cameroon', 'Yaoundé', 'AF', 'fr', null, '🍌'], ['🇨🇫', 'Central African Republic', 'Bangui', 'AF', 'fr', null, '🍌'],
+    ['🇹🇩', 'Chad', 'N\'Djamena', 'AF', 'fr', null, '🍲'], ['🇳🇪', 'Niger', 'Niamey', 'AF', 'ha', null, '🍲'],
+    ['🇳🇬', 'Nigeria', 'Abuja', 'AF', 'yo', null, '🍛'], ['🇧🇯', 'Benin', 'Porto-Novo', 'AF', 'fr', null, '🍲'],
+    ['🇹🇬', 'Togo', 'Lomé', 'AF', 'fr', null, '🍲'], ['🇬🇭', 'Ghana', 'Accra', 'AF', 'en', null, '🍛'],
+    ['🇨🇮', 'Côte d\'Ivoire', 'Yamoussoukro', 'AF', 'fr', null, '🍫'], ['🇧🇫', 'Burkina Faso', 'Ouagadougou', 'AF', 'fr', null, '🍲'],
+    ['🇲🇱', 'Mali', 'Bamako', 'AF', 'fr', null, '🍲'], ['🇸🇳', 'Senegal', 'Dakar', 'AF', 'fr', null, '🐟'],
+    ['🇬🇲', 'Gambia', 'Banjul', 'AF', 'en', null, '🐟'], ['🇬🇼', 'Guinea-Bissau', 'Bissau', 'AF', 'pt', null, '🐟'],
+    ['🇬🇳', 'Guinea', 'Conakry', 'AF', 'fr', null, '🍲'], ['🇸🇱', 'Sierra Leone', 'Freetown', 'AF', 'en', null, '🍲'],
+    ['🇱🇷', 'Liberia', 'Monrovia', 'AF', 'en', null, '🍲'], ['🇲🇷', 'Mauritania', 'Nouakchott', 'AF', 'ar', null, '🍲'],
+    ['🇨🇻', 'Cape Verde', 'Praia', 'AF', 'pt', null, '🐟'], ['🇸🇹', 'São Tomé and Príncipe', 'São Tomé', 'AF', 'pt', null, '🍫'],
+    ['🇦🇴', 'Angola', 'Luanda', 'AF', 'pt', null, '🍲'], ['🇿🇲', 'Zambia', 'Lusaka', 'AF', 'en', 'savanna', '🌽'],
+    ['🇿🇼', 'Zimbabwe', 'Harare', 'AF', 'en', 'savanna', '🌽'], ['🇲🇼', 'Malawi', 'Lilongwe', 'AF', 'en', null, '🐟'],
+    ['🇲🇿', 'Mozambique', 'Maputo', 'AF', 'pt', null, '🦐'], ['🇳🇦', 'Namibia', 'Windhoek', 'AF', 'en', 'savanna', '🍖'],
+    ['🇧🇼', 'Botswana', 'Gaborone', 'AF', 'en', 'savanna', '🍖'], ['🇿🇦', 'South Africa', 'Pretoria', 'AF', 'zu', 'tablemountain', '🍖'],
+    ['🇱🇸', 'Lesotho', 'Maseru', 'AF', 'en', null, '🌽'], ['🇸🇿', 'Eswatini', 'Mbabane', 'AF', 'en', null, '🌽'],
+    ['🇲🇬', 'Madagascar', 'Antananarivo', 'AF', 'mg', 'baobab', '🍚'], ['🇲🇺', 'Mauritius', 'Port Louis', 'AF', 'fr', null, '🍛'],
+    ['🇸🇨', 'Seychelles', 'Victoria', 'AF', 'fr', null, '🐟'], ['🇰🇲', 'Comoros', 'Moroni', 'AF', 'fr', null, '🐟'],
+    // ---- North America, Central America and the Caribbean
+    ['🇺🇸', 'United States', 'Washington, D.C.', 'NA', 'en', 'liberty', '🍔'], ['🇨🇦', 'Canada', 'Ottawa', 'NA', 'en', 'cntower', '🥞'],
+    ['🇲🇽', 'Mexico', 'Mexico City', 'NA', 'es', 'chichenitza', '🌮'], ['🇬🇹', 'Guatemala', 'Guatemala City', 'NA', 'es', null, '🌮'],
+    ['🇧🇿', 'Belize', 'Belmopan', 'NA', 'en', null, '🌮'], ['🇭🇳', 'Honduras', 'Tegucigalpa', 'NA', 'es', null, '🌮'],
+    ['🇸🇻', 'El Salvador', 'San Salvador', 'NA', 'es', null, '🫓'], ['🇳🇮', 'Nicaragua', 'Managua', 'NA', 'es', null, '🌮'],
+    ['🇨🇷', 'Costa Rica', 'San José', 'NA', 'es', null, '🍚'], ['🇵🇦', 'Panama', 'Panama City', 'NA', 'es', null, '🍚'],
+    ['🇨🇺', 'Cuba', 'Havana', 'NA', 'es', null, '🍚'], ['🇯🇲', 'Jamaica', 'Kingston', 'NA', 'en', null, '🍗'],
+    ['🇭🇹', 'Haiti', 'Port-au-Prince', 'NA', 'ht', null, '🍚'], ['🇩🇴', 'Dominican Republic', 'Santo Domingo', 'NA', 'es', null, '🍚'],
+    ['🇧🇸', 'Bahamas', 'Nassau', 'NA', 'en', null, '🐚'], ['🇧🇧', 'Barbados', 'Bridgetown', 'NA', 'en', null, '🐟'],
+    ['🇹🇹', 'Trinidad and Tobago', 'Port of Spain', 'NA', 'en', null, '🍛'], ['🇬🇩', 'Grenada', 'St. George\'s', 'NA', 'en', null, '🍫'],
+    ['🇱🇨', 'Saint Lucia', 'Castries', 'NA', 'en', null, '🍌'], ['🇻🇨', 'Saint Vincent and the Grenadines', 'Kingstown', 'NA', 'en', null, '🍌'],
+    ['🇦🇬', 'Antigua and Barbuda', 'St. John\'s', 'NA', 'en', null, '🍍'], ['🇩🇲', 'Dominica', 'Roseau', 'NA', 'en', null, '🍌'],
+    ['🇰🇳', 'Saint Kitts and Nevis', 'Basseterre', 'NA', 'en', null, '🐟'],
+    // ---- South America
+    ['🇧🇷', 'Brazil', 'Brasília', 'SA', 'pt', 'christ', '🥩'], ['🇦🇷', 'Argentina', 'Buenos Aires', 'SA', 'es', null, '🥩'],
+    ['🇨🇱', 'Chile', 'Santiago', 'SA', 'es', null, '🥟'], ['🇵🇪', 'Peru', 'Lima', 'SA', 'es', 'machupicchu', '🐟'],
+    ['🇨🇴', 'Colombia', 'Bogotá', 'SA', 'es', null, '☕'], ['🇻🇪', 'Venezuela', 'Caracas', 'SA', 'es', null, '🫓'],
+    ['🇪🇨', 'Ecuador', 'Quito', 'SA', 'es', null, '🍌'], ['🇧🇴', 'Bolivia', 'Sucre', 'SA', 'es', null, '🥟'],
+    ['🇵🇾', 'Paraguay', 'Asunción', 'SA', 'es', null, '🧀'], ['🇺🇾', 'Uruguay', 'Montevideo', 'SA', 'es', null, '🥩'],
+    ['🇬🇾', 'Guyana', 'Georgetown', 'SA', 'en', null, '🍛'], ['🇸🇷', 'Suriname', 'Paramaribo', 'SA', 'nl', null, '🍛'],
+    // ---- Oceania
+    ['🇦🇺', 'Australia', 'Canberra', 'OC', 'en', 'opera', '🦐'], ['🇳🇿', 'New Zealand', 'Wellington', 'OC', 'mi', 'hills', '🥝'],
+    ['🇵🇬', 'Papua New Guinea', 'Port Moresby', 'OC', 'en', null, '🍠'], ['🇫🇯', 'Fiji', 'Suva', 'OC', 'fj', null, '🥥'],
+    ['🇸🇧', 'Solomon Islands', 'Honiara', 'OC', 'en', null, '🥥'], ['🇻🇺', 'Vanuatu', 'Port Vila', 'OC', 'bi', null, '🥥'],
+    ['🇼🇸', 'Samoa', 'Apia', 'OC', 'sm', null, '🥥'], ['🇹🇴', 'Tonga', 'Nukuʻalofa', 'OC', 'to', null, '🥥'],
+    ['🇰🇮', 'Kiribati', 'Tarawa', 'OC', 'gil', null, '🐟'], ['🇹🇻', 'Tuvalu', 'Funafuti', 'OC', 'tvl', null, '🐟'],
+    ['🇳🇷', 'Nauru', 'Yaren', 'OC', 'na', null, '🐟'], ['🇲🇭', 'Marshall Islands', 'Majuro', 'OC', 'mh', null, '🐟'],
+    ['🇫🇲', 'Micronesia', 'Palikir', 'OC', 'en', null, '🐟'], ['🇵🇼', 'Palau', 'Ngerulmud', 'OC', 'en', null, '🐟'],
+    // ---- Antarctica (no countries: a research station)
+    ['🇦🇶', 'Antarctica', 'Research Station', 'AN', 'en', 'penguins', '☕']
+];
