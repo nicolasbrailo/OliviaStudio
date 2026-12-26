@@ -283,6 +283,10 @@ const ROOMS = {
         name: 'Number 9', extra: true, open: true, x0: 1730, y0: 0, w: 13, h: 11, floor: [0x24222c, 0x1f1d27], wall: 0x101018, links: {}, candles: [{ x: 3.5, y: 6.5, h: 30 }, { x: 9.5, y: 4.5, h: 30 }], windows: [], pictures: [],
         furn: [[3, 6], [9, 4], [3, 2], [9, 8], [6, 4]].map(([x, y]) => ({ name: 'black stone', kind: 'decor', x, y, w: 1, d: 1, h: 26, color: 0x2a2734 }))
     },
+    corn: {         // the corn maze (bonus16.js draws the plants)
+        name: 'Corn maze', extra: true, open: true, x0: 1770, y0: 0, w: 14, h: 11, floor: [0x4a4426, 0x433d22], wall: 0x20283a, links: {}, candles: [{ x: 0.5, y: 9.5, h: 0 }, { x: 6.5, y: 5.5, h: 0 }, { x: 12.5, y: 2.5, h: 0 }], windows: [], pictures: [],
+        furn: Object.entries({ 2: [2, 7], 5: [4, 9], 8: [1, 6], 11: [3, 8] }).flatMap(([x, gaps]) => Array.from({ length: 11 }, (_, y) => y).filter(y => !gaps.includes(y)).map(y => ({ name: 'corn', kind: 'decor', x: +x, y, w: 1, d: 1, h: 3, color: 0x3a3a1c })))
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],

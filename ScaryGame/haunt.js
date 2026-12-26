@@ -60,7 +60,7 @@ function hauntReset() { if (!haunt) return; const H = haunt, q = ultra() ? 0.6 :
 function hauntLines() { IT_LINES.splice(0, IT_LINES.length, ...(veryScary ? SCARY_LINES : SILLY_LINES)); IT_VOICE.voice.rate = veryScary ? 0.8 : 0.92; }
 
 const hauntCalm = () => veryScary && canPlay() && !talkQueue.length && !finale && !winT && !player.hidden && !player.search && !visitBusy()
-    && (phase === 'bonus' ? !(bonus && bonus.n === 30 && bonus.step === 3) : ['locked', 'away', 'idle', 'walk'].includes(monster.state) && monsterDistance() > 0);      // (the toilet paper monsters may be there: chapter 1 is full of them)
+    && (phase === 'bonus' ? !(bonus && (bonus.noHaunt || bonus.n === 30 && bonus.step === 3)) : ['locked', 'away', 'idle', 'walk'].includes(monster.state) && monsterDistance() > 0);      // (the toilet paper monsters may be there: chapter 1 is full of them)
 const visitBusy = () => !!copy;
 
 function updateHaunt(scene) {
@@ -100,7 +100,7 @@ jumpScare = (scene, then) => {
     scene.time.delayedCall(320, () => { showFace(scene, 'it', 4401); Sounds.jolt(); const o = { t: 0 }; scene.tweens.add({ targets: o, t: FACE_T, duration: 1230, onUpdate: () => moveFace(o.t), onComplete: () => { dropFace(); black.destroy(); then(); } }); });
 };
 // Caught in a bonus chapter (not where you play the monster, or for a wrong answer)
-const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine' };
+const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine', 31: 'nine' };
 tryAgain = (scene, words, back) => {
     if (!veryScary || !jumpScaresOn || !bonus || NO_JUMP.includes(bonus.n)) { calmTry(scene, words, back); return; }
     haunt.sinceJump = 0;
@@ -121,7 +121,7 @@ function updateSeen(scene) {
     S.t++; if (S.gone) S.gone++;
     const near = Math.hypot(player.gx - S.gx, player.gy - S.gy) < 2.1, a = Math.min(1, S.t / 40) * (S.gone ? Math.max(0, 1 - S.gone / 22) : 1), z = 0.5;
     H.body.setVisible(true).setAlpha(a * 0.92);
-    NINE_EYES.forEach(([x, y, r], i) => { if (i >= S.eyes) return; const o = Phaser.Math.Clamp((S.t - 40 - i * 16) / 9, 0, 1) * a * ((S.t + i * 53) % 240 < 8 ? 0.1 : 1); if (o <= 0) return; const X = S.x + (x - 100) * z, Y = S.y - (288 - y) * z, q = Math.max(2.6, r * 0.62), b = Math.atan2(player.sprite.y - 30 - Y, player.sprite.x - X); H.g.fillStyle(0xf2e2d2, 0.14).fillCircle(X, Y, q * 2.1).fillStyle(0xf2e2d2, 1).fillEllipse(X, Y, q * 2, q * 1.8 * o).fillStyle(0x2a0810, 1).fillCircle(X + Math.cos(b) * q * 0.35, Y + Math.sin(b) * q * 0.3, q * 0.48); });
+    NINE_EYES.forEach(([x, y, r], i) => { if (i >= S.eyes || i === 3 && bonus && bonus.n === 31) return; const o = Phaser.Math.Clamp((S.t - 40 - i * 16) / 9, 0, 1) * a * ((S.t + i * 53) % 240 < 8 ? 0.1 : 1); if (o <= 0) return; const X = S.x + (x - 100) * z, Y = S.y - (288 - y) * z, q = Math.max(2.6, r * 0.62), b = Math.atan2(player.sprite.y - 30 - Y, player.sprite.x - X); H.g.fillStyle(0xf2e2d2, 0.14).fillCircle(X, Y, q * 2.1).fillStyle(0xf2e2d2, 1).fillEllipse(X, Y, q * 2, q * 1.8 * o).fillStyle(0x2a0810, 1).fillCircle(X + Math.cos(b) * q * 0.35, Y + Math.sin(b) * q * 0.3, q * 0.48); });
     if (S.t % 55 === 0) Sounds.heartbeat(0.32);
     if (S.t === 60) { Sounds.dread(); if (!speechBusy) speak(DARK_VOICE, { 2: 'Seven... I can see you now...', 5: 'Four... I am much closer now...', 9: 'Zero. Now all of my eyes are open.' }[S.eyes]); caption(`"${HAUNT_NUM[S.eyes]}"`, 130); }
     if (!S.gone && (S.t > 60 * 6 || near && S.t > 50)) { S.gone = 1; Sounds.breath(); }
