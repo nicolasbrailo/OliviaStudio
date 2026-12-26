@@ -9,6 +9,7 @@
 //  16 the night school: get under a desk before it is dark -> Daisy's voice
 //  17 the ghost train: something strange? go back. Else on -> Ivy's dream
 //  18 the other you takes your place, and the last lullaby for Rattlegrim
+//     (owner, later: "make rattlegrim always bad": she only PRETENDS to sleep)
 // Same engine as bonus.js / bonus2.js. Rooms (room.js): fair, school, train.
 
 BONUS.push('Rattlegrim', 'The Three Dolls', 'The Empty Fair', 'The Night School', 'The Ghost Train', 'The Other Me');
@@ -303,8 +304,23 @@ function bonusMirror(scene) {
             if (t === 20) caption('Rattlegrim is getting smaller... and sleepier...', 180);
             if (t < 220) return;
             endFright(); B.night = 0.08; big.sprite.clearTint().setAngle(0);
-            talk([[big, 'What a beautiful song... I am so tired... Good night, little brother.'], [skit, 'Good night, Rattlegrim. Sweet dreams.'], [IVY, 'Now we can go home too. Thank you, detectives!'], [her, 'Look at the window. The sun is coming up!'], [pal, 'Two of you? Now I have to buy breakfast for three!']],
-                () => bonusEnd(scene, 'GOOD NIGHT, RATTLEGRIM', 'Everybody is home, and nobody is counting.\nBut who is this letter from? 💌🏨'));
+            talk([[big, 'What a beautiful song... I am so tired... Good night, little brother.'], [skit, 'Good night, Rattlegrim. Sweet dreams.'], [IVY, 'Now we can go home too. Thank you, detectives!'], [pal, 'Two of you? Now I have to buy breakfast for three!']], pretends);
+        });
+    };
+    // She is never nice. She only pretended
+    const pretends = () => {
+        const { big, skit } = B, x = big.sprite.x, soft = !veryScary; B.night = 0.5; music.hush = Sounds.ctx ? Sounds.ctx.currentTime + 8 : 0;
+        beginFright('bonusPretend', t => {
+            blackWant = t < 300 ? 0.75 : 0.3; frightEyes.clear();
+            if (t === 1) caption('Rattlegrim is asleep. It is very quiet...', 170);
+            const o = Phaser.Math.Clamp((t - 190) / 40, 0, 1), k = big.sprite.flipX ? -1 : 1, z = big.sprite.scaleX;       // one eye opens, then the other
+            if (o) [[65, 20, o], [71, 22, Phaser.Math.Clamp((t - 260) / 30, 0, 1)]].forEach(([ex, ey, a]) => { if (a) frightEyes.fillStyle(0xff2a2a, 0.3 * a).fillCircle(x + k * (ex - 42) * z, big.sprite.y - (43.7 - ey) * z, 9).fillStyle(0xff4a3a, 1).fillEllipse(x + k * (ex - 42) * z, big.sprite.y - (43.7 - ey) * z, 7, 7 * a); });
+            if (t === 190 && !soft) Sounds.dread(); if (t === 190) caption('One eye opens.', 120);
+            if (t < 340) return;
+            endFright(); blackWant = 0;
+            talk([[big, 'Hee hee. Did you really think that I can sleep?'], [big, 'I never sleep. I only wanted to be SMALL. Now I fit into every hiding place.'], [skit, 'She tricked us! Quick, close the door!'], [big, 'Too late, little brother. Now you count, and I hide.']], () => {
+                big.here = false; Sounds.scrape(); Sounds.click(); bonusEnd(scene, 'GOOD NIGHT?', soft ? 'Rattlegrim only pretended to sleep. What a cheater! 🕷️\nAnd who is this letter from? 💌🏨' : `Rattlegrim is small now. She is hiding somewhere. 🕷️\nDid ${PLAYER_NAME} look under the bed? 🛏️👁️`);
+            });
         });
     };
     talk([[player, 'I am so tired. But my mirror looks strange tonight...'], [player, 'I am standing still. So why is she waving at me?']], () => { addItem('flat', '🪞', swap, [5.5, 2.5]); goal('🪞 Look in the mirror'); });

@@ -214,7 +214,7 @@ const ROOMS = {
     // Beyond (bonus5.js)
     beyond: {
         name: 'Beyond', extra: true, x0: 1080, y0: 0, w: 12, h: 9, floor: [0x2c3160, 0x262a54], wall: 0x1a1c3c, links: {}, candles: [{ x: 0.5, y: 0.5, h: 50 }, { x: 11.5, y: 0.5, h: 50 }], windows: [], pictures: [], furn: [],
-        doors: [{ name: 'red door', kind: 'redback', x: 1, label: '🎵 KATE' }, { name: 'blue door', kind: 'blueback', x: 4, label: '🕷️ SKITTERBONE' }, { name: 'green door', kind: 'greenback', x: 7, label: '👦 MAX' }, { name: 'purple door', kind: 'purpleback', x: 10, label: '💤 RATTLEGRIM' }]
+        doors: [{ name: 'red door', kind: 'redback', x: 1, label: '🎵 KATE' }, { name: 'blue door', kind: 'blueback', x: 4, label: '🕷️ SKITTERBONE' }, { name: 'green door', kind: 'greenback', x: 7, label: '👦 MAX' }, { name: 'purple door', kind: 'purpleback', x: 10, label: '❓ HELP ME' }]
     },
     // The countdown doll (bonus6.js)
     longhall: {
@@ -266,6 +266,10 @@ const ROOMS = {
     archive: {      // all the old cases (bonus12.js)
         name: 'The archive', extra: true, x0: 1570, y0: 0, w: 13, h: 10, floor: [0x6a6258, 0x5e574e], wall: 0x4a4a52, links: {}, candles: [{ x: 0.5, y: 8.5, h: 0 }], windows: [], pictures: [],
         furn: [[2, 2], [6, 2], [9, 2], [2, 6], [7, 6]].map(([x, y]) => ({ name: 'old cases', kind: 'decor', x, y, w: 2, d: 1, h: 62, color: 0x6a5a48, style: 'drawers' }))
+    },
+    yard: {         // the old schoolyard (bonus13.js)
+        name: 'Schoolyard', extra: true, open: true, x0: 1610, y0: 0, w: 10, h: 12, floor: [0x4a4c4a, 0x424442], wall: 0x20283a, links: {}, candles: [{ x: 1.5, y: 1.2, h: 70 }, { x: 8.5, y: 1.2, h: 70 }, { x: 5, y: 7, h: 0 }], windows: [], pictures: [],
+        furn: [{ name: 'old wall', kind: 'decor', x: 0, y: 0, w: 10, d: 1, h: 66, color: 0x5a4640 }]
     },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
