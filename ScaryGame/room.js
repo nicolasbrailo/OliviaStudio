@@ -325,6 +325,15 @@ const ROOMS = {
         name: 'The village', extra: true, open: true, x0: 2130, y0: 0, w: 12, h: 10, floor: [0x5e6048, 0x565842], wall: 0x20283a, links: {}, candles: [{ x: 2.5, y: 3.6, h: 0 }, { x: 8.5, y: 4.5, h: 0 }, { x: 5.5, y: 8.5, h: 0 }], windows: [], pictures: [],
         furn: [...[[1, 1], [5, 0], [9, 0]].map(([x, y], i) => ({ name: 'house', kind: 'decor', x, y, w: 2, d: 2, h: 60, color: [0x6a5a48, 0x5a4a52, 0x4a5a5a][i] })), { name: 'sign', kind: 'decor', x: 2, y: 7, w: 1, d: 1, h: 30, color: 0x7a5a3c, style: 'letter' }]
     },
+    // The hospital that closed in 1962 (bonus26.js)
+    oldhall: {
+        name: 'The old hospital', extra: true, x0: 2170, y0: 0, w: 11, h: 7, floor: [0x59625a, 0x505a52], wall: 0x42554e, links: {}, candles: [{ x: 3.5, y: 0.5, h: 70 }, { x: 8.5, y: 0.5, h: 70 }], windows: [['left', 2, 3.4]], pictures: [['back', 5.2, 6]],
+        furn: [{ name: 'desk', kind: 'decor', x: 6, y: 0, w: 3, d: 1, h: 34, color: 0x6a5a48, style: 'drawers' }, { name: 'bench', kind: 'decor', x: 0, y: 4, w: 1, d: 2, h: 18, color: 0x5a6a62 }]
+    },
+    oldward: {
+        name: 'Ward 1962', extra: true, x0: 2210, y0: 0, w: 11, h: 8, floor: [0x68746a, 0x5e6a60], wall: 0x4a6058, links: {}, candles: [{ x: 2.5, y: 0.5, h: 70 }, { x: 8.5, y: 0.5, h: 70 }], windows: [['left', 3, 4.4], ['left', 5.4, 6.6]], pictures: [],
+        furn: [0, 2, 4, 6, 8].map((x, i) => ({ name: 'hospital bed', kind: 'decor', x: x + 0.5, y: 0, w: 1, d: 3, h: 20, color: [0x7a9a92, 0x8a9a7a, 0x7a8a9a, 0x9a8a7a, 0x7a9a92][i], style: 'hbed' }))
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],
