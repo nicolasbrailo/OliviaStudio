@@ -6,7 +6,7 @@
 // comes only after you lost once (tell()). The big faces come when you think you have WON (jumpThen).
 //  1 something walks behind you (the buttons change places!)   2 the dying flashlight (what moved?)
 //  3 the attic ladder (the dry side)   4 the face at the window (curtains, 5th floor)
-//  5 the wardrobe (push)   6 the breathing (when the third one stops, it listens)
+//  5 the wardrobe (push; owner: 5 seconds)   6 the breathing (when the third one stops, it listens)
 //  7 the cameras (shut the door where it stands), then your own chair   8 the long crawl (kick)
 //  9 both of them: step BACK
 // The secret: the one behind you, BEHIND_NAME, is good. It hides you from the one in FRONT of you,
@@ -109,7 +109,7 @@ function bonusBehind(scene) {
 
     // ---- 5. The wardrobe ----
     const wardrobe = () => {
-        next(5); hush(1); back(ART.nightRoom(scene)); const g = cut(top()), w = words(), cnt = K.text(400, 24, '', '22px'), LEN = 600; let gap = 0.08, sur = 0, end = 0, sh = 0; w.setText(tell('Close it.', 'Push the door shut! Tap, tap, tap!')); B.gap = () => gap; B.push5 = () => { if (end) return; gap = Math.max(0.03, gap - 0.075); sh = 5; Sounds.creak(0.12); }; btn('🚪 PUSH', 400, 500, () => B.push5(), 300); tap(400, 205, 580, 330, () => B.push5());
+        next(5); hush(1); back(ART.nightRoom(scene)); const g = cut(top()), w = words(), cnt = K.text(400, 24, '', '22px'), LEN = 300; let gap = 0.08, sur = 0, end = 0, sh = 0; w.setText(tell('Close it.', 'Push the door shut! Tap, tap, tap!')); B.gap = () => gap; B.push5 = () => { if (end) return; gap = Math.max(0.03, gap - 0.075); sh = 5; Sounds.creak(0.12); }; btn('🚪 PUSH', 400, 500, () => B.push5(), 300); tap(400, 205, 580, 330, () => B.push5());
         beginFright('bonusWardrobe', t => {
             if (sh) sh--; cnt.setText(end ? '' : `🚪 ${Math.max(0, Math.ceil((LEN - t) / 60))}`); if (!end) { if (sur > 0) sur--; else if (sur > -1 && Math.random() < 0.014) sur = 60; gap += hard(0.0036, 0.0052, 0.0064) * (sur ? 2.3 : 1) * (0.7 + t / LEN * 0.6); if (sur === 59) Sounds.slam(); if (t % 24 === 0 && gap > 0.55) Sounds.heartbeat(0.55); }
             g.clear(); const x = 292 + (sur ? Math.sin(t * 1.3) * 2 : 0) - sh * 0.4, W = 216, G = gap * 122; g.fillStyle(0x2c1a10, 1).fillRect(x - 10, 62, W + 20, 290).fillStyle(0x3c2416, 1).fillRect(x, 74, W / 2, 268).fillStyle(0x000000, 1).fillRect(x + W / 2, 74, W / 2, 268); if (gap > 0.45) { const o = ease(gap, 0.45, 0.95), q = x + W / 2 + G * 0.5; g.fillStyle(0xffe2a0, o).fillCircle(q - 6, 132, 3.4).fillCircle(q + 7, 132, 3.4); } g.fillStyle(0x4a2e1c, 1).fillPoints([{ x: x + W / 2 + G, y: 74 + G * 0.1 }, { x: x + W, y: 74 }, { x: x + W, y: 342 }, { x: x + W / 2 + G, y: 342 + G * 0.1 }], true).fillStyle(0xc8a040, 1).fillCircle(x + W / 2 - 12, 212, 5).fillCircle(x + W / 2 + G + 12, 212, 5); if (gap > 0.16) fingers(g, x + W / 2 + G, 168, 0.9, 1, ease(gap, 0.16, 0.3)); if (gap > 0.6) fingers(g, x + W / 2 + G, 262, 0.9, 1, ease(gap, 0.6, 0.72));
