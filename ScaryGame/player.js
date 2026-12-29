@@ -35,7 +35,7 @@ function createPlayer(scene) {
 function goToPointer(scene, p) {
     const w = scene.cameras.main.getWorldPoint(p.x, p.y), g = worldToGrid(w.x, w.y), R = ROOMS[player.room];
     const x = Phaser.Math.Clamp(g.x - R.x0, 0, R.w - 0.01), y = Phaser.Math.Clamp(g.y - R.y0, 0, R.h - 0.01);
-    if (!blocked(player.room, x, y)) { playerGoTo(Math.floor(x), Math.floor(y)); if (player.path.length) return; }
+    if (!blockedFor(player, player.room, x, y)) { playerGoTo(Math.floor(x), Math.floor(y)); if (player.path.length) return; }
     // a wall or furniture: the nearest floor you can reach (never a door by accident)
     const near = [], mats = Object.values(R.links);
     for (let a = 0; a < R.w; a++) for (let b = 0; b < R.h; b++) if (!blocked(player.room, a, b) && !mats.some(m => m.x === a && m.y === b)) near.push([Math.hypot(a + 0.5 - x, b + 0.5 - y), a, b]);
@@ -46,7 +46,7 @@ function goToPointer(scene, p) {
 // a corner (less than half a tile off)? Then step towards the opening.
 function walkKeys(kx, ky, speed) {
     const P = player, R = ROOMS[P.room], was = [P.gx, P.gy], v = kx && ky ? speed * 0.75 : speed;
-    const free = (x, y) => !blocked(P.room, x - R.x0, y - R.y0);
+    const free = (x, y) => !blockedFor(P, P.room, x - R.x0, y - R.y0);
     const go = (a, b, k) => {               // a = the way you walk, b = the other way
         if (!k) return false;
         const at = (m, n) => a === 'gx' ? free(m, n) : free(n, m), next = P[a] + k * (v + 0.25);
@@ -83,7 +83,7 @@ function playerUse(spot) {
 
 function updatePlayer(scene) {
     const P = player, s = P.sprite, R = ROOMS[P.room];
-    const speed = sandT > 0 ? PLAYER_SPEED * 0.6 : PLAYER_SPEED;       // sand in your eyes (mummies.js)
+    const speed = (sandT > 0 ? PLAYER_SPEED * 0.6 : PLAYER_SPEED) * powerSpeed();       // sand in your eyes (mummies.js)
     let kx = 0, ky = 0;
     if (talking.on || bomb || fright) { /* listening, or looking up */ }
     else if (keys.RIGHT.isDown || keys.D.isDown) kx = 1; else if (keys.LEFT.isDown || keys.A.isDown) kx = -1;

@@ -46,7 +46,7 @@ function updateDark(scene) {
     // the dream is purple and half light; when the tower wins, the sun comes up
     const dream = phase === 'dream' || !!(bonus && bonus.purple), day = phase === 'morning';
     D.night += ((bonus ? (veryScary && bonus.night > 0.1 ? Math.max(bonus.night, Math.min(0.9, bonus.night + (ultra() ? 0.2 : 0.13))) : bonus.night) : winT ? 0.05 : ending ? 0.55 : dream ? (ultra() ? 0.84 : veryScary ? 0.76 : 0.62) : day ? 0.06 : hiding ? 0.8 : ultra() ? 0.95 : 0.87) - D.night) * (winT ? 0.02 : 0.08);
-    c.fillStyle = `rgba(${dream ? '34,16,58' : '3,4,12'},${Math.max(0, D.night - D.flash * 0.25)})`;
+    c.fillStyle = `rgba(${dream ? '34,16,58' : '3,4,12'},${Math.max(0, D.night - D.flash * 0.25) * (1 - powerLight())})`;
     c.fillRect(0, 0, 400, 300);
     c.globalCompositeOperation = 'destination-out';
     const glow = (x, y, r, a) => {

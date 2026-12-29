@@ -587,6 +587,9 @@ function blocked(key, x, y) {         // x, y in room tiles
     return R.furn.some(F => x >= F.x && y >= F.y && x < F.x + F.w && y < F.y + F.d);
 }
 
+// The same for one person: with Luna's power (powers.js) you float over the furniture
+function blockedFor(who, key, x, y) { const R = ROOMS[key]; return who === player && floating() ? x < 0 || y < 0 || x >= R.w || y >= R.h : blocked(key, x, y); }
+
 // Shortest tile path inside a room to any tile where isGoal(x, y); a list of
 // absolute tile centres, or null. Door mats are only stepped on as the goal.
 function findPath(who, isGoal) {
@@ -603,7 +606,7 @@ function findPath(who, isGoal) {
         }
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
             const nx = x + dx, ny = y + dy;
-            if (blocked(key, nx, ny) || id(nx, ny) in from || (mat(nx, ny) && !isGoal(nx, ny))) continue;
+            if (blockedFor(who, key, nx, ny) || id(nx, ny) in from || (mat(nx, ny) && !isGoal(nx, ny))) continue;
             from[id(nx, ny)] = id(x, y); q.push([nx, ny]);
         }
     }

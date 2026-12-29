@@ -56,7 +56,7 @@ function openSkins(scene, closed = () => {}) {
     // one picture a frame: painting them all at once takes long
     const paint = scene.time.addEvent({ delay: 16, loop: true, callback: () => { if (at >= PLAY_AS.length) { paint.remove(); return; } const i = at++, [n] = PLAY_AS[i], on = open.includes(n), [k] = skinTex(scene, n), o = put(scene.add.image(X(i), Y(i) - 8, k, 0)); o.setScale(Math.min(68 / o.width, 70 / o.height)); if (!on) { o.setTint(0x000000).setAlpha(0.75); text(X(i), Y(i) - 6, '🔒', '22px', '#fff'); } text(X(i), Y(i) + 40, on ? n : '???', n.length > 9 ? '10px' : '12px', on ? '#eae4d8' : '#6a6474'); if (fresh.includes(n)) text(X(i) + 18, Y(i) - 40, 'NEW', '12px', '#ffd76a'); } });
     const close = () => { paint.remove(); bits.forEach(b => b.destroy()); closed(); }; store.set('skinsSeen', open.concat(PLAYER_NAME));
-    PLAY_AS.forEach(([n, , how], i) => { const z = put(scene.add.rectangle(X(i), Y(i), 80, 100, 0xffffff, 0.001).setInteractive({ useHandCursor: true }), 4); z.on('pointerdown', () => { if (!open.includes(n)) { Sounds.pop(); note.setText(`🔒 ${how}`); return; } Sounds.coin(); store.set('skin', n); boxes(); note.setText(n === PLAYER_NAME ? 'You are Suzy again.' : `You are ${n} now! Press Back, and play.`); }); });
+    PLAY_AS.forEach(([n, , how], i) => { const z = put(scene.add.rectangle(X(i), Y(i), 80, 100, 0xffffff, 0.001).setInteractive({ useHandCursor: true }), 4); z.on('pointerdown', () => { if (!open.includes(n)) { Sounds.pop(); note.setText(`🔒 ${how}\n⚡ ${POWERS[n].what}`); return; } Sounds.coin(); store.set('skin', n); boxes(); note.setText(`You are ${n} now!\n⚡ ${POWERS[n].what}`); }); });
     bits.push(bigButton(scene, 660, 552, '⬅ Back', close, { depth: D + 5, w: 220, h: 62, color: 0x6a6a78 }));
 }
 

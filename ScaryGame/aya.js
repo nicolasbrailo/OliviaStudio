@@ -51,7 +51,7 @@ function updateAya() {
         if (ok(x, y)) { A.gx = x; A.gy = y; } A.s.setFrame(a[2]).setFlipX(a[3]);
     }
     const d = Math.hypot(A.gx - player.gx, A.gy - player.gy); if (A.bye) A.bye++;
-    if (!A.said && A.t > 60 && d < 1.7) { A.said = true; if (!A.lines.length) A.lines = Phaser.Utils.Array.Shuffle(AYA_LINES.slice()); const l = A.lines.pop(); if (!speechBusy) speak({ v: 'amy', rate: 0.86 }, l); caption(`${FACELESS_NAME}: "${l}"`, 260); A.bye = 1; }
+    if (!A.said && A.t > 60 && d < 1.7) { A.said = true; if (!A.lines.length) A.lines = Phaser.Utils.Array.Shuffle(AYA_LINES.slice()); const l = realNames(A.lines.pop()); if (!speechBusy) speak({ v: 'amy', rate: 0.86 }, l); caption(`${FACELESS_NAME}: "${l}"`, 260); A.bye = 1; }
     if (!A.bye && A.t > 60 * 16) A.bye = 240;
     updateLuna();
     const see = Math.min(1, A.t / 60) * (A.bye > 250 ? Math.max(0, 1 - (A.bye - 250) / 30) : 1); placeSprite({ room: A.room, gx: A.gx, gy: A.gy, sprite: A.s }); A.s.setVisible(true).setAlpha(see * Phaser.Math.Clamp((A.t - 50) / 60, 0, 1));
