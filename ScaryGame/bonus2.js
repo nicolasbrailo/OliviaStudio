@@ -28,11 +28,11 @@ function startBig(scene, n = store.get('bigPart', 1)) { bigChapter = true; start
 // Black screen with one line of story, then the next part
 function bridgeTo(scene, n) {
     crawler.room = null; goal('');
-    store.set('bigPart', n);
+    if (bigChapter) store.set('bigPart', n); else setBonusAt(bonusBigOf(n), n);
     beginFright('bridge', t => {
         blackWant = 1;
         if (t === 30) caption(BRIDGES[n - 1], 230);
-        if (t > 250) startBonus(scene, n);
+        if (t > 250) startBonus(scene, n, true);
     });
 }
 

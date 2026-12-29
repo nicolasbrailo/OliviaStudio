@@ -41,26 +41,53 @@ function createBonus(scene) {
     }
 }
 
+// ---- The 3 bonus chapters ----
+// Owner: "make the bonus chapters bundled into 3 chapters as well". The 38
+// stories are the parts inside; one leads into the next with its BRIDGES line,
+// an end screen comes only after the last part of a chapter. store 'bonusAt' =
+// { chapter: part where it goes on }. New stories land in chapter 3 by themselves.
+const BONUS_BIG = [
+    { from: 1, icon: '🕷️', name: 'Something Is Still Counting', color: 0x7a5a1a },     // Skitterbone ... the phone call
+    { from: 13, icon: '🚪', name: 'She Rattles at Your Door', color: 0x6a2432 },        // Rattlegrim ... the fourth friend
+    { from: 25, icon: '🪞', name: 'You Are Not the Real One', color: 0x3a2a66 }];       // the wrong Suzy ...
+const bonusBigOf = n => BONUS_BIG.filter(C => n >= C.from).length;      // part -> chapter 1-3
+const bonusLast = k => k < BONUS_BIG.length ? BONUS_BIG[k].from - 1 : BONUS.length;      // last part of chapter k
+function bonusAt(k) {               // where chapter k goes on
+    const open = bonusOpen(), from = BONUS_BIG[k - 1].from;
+    return Math.min(open, store.get('bonusAt', {})[k] || (open <= bonusLast(k) ? open : from));
+}
+const setBonusAt = (k, n) => store.set('bonusAt', { ...store.get('bonusAt', {}), [k]: n });
+
 // ---- The menu ----
-// 12 on a page; it opens on the page with your newest chapter
-function openBonus(scene, page = Math.max(0, Math.floor((bonusOpen() - 1) / 12))) {
-    const pages = Math.ceil(BONUS.length / 12), open = bonusOpen(), bits = [dimScreen(scene, 5400, 0.96)], close = () => bits.forEach(b => b.destroy());
-    const T = (y, s, size, col) => scene.add.text(400, y, s, { fontSize: size, color: col, fontStyle: 'bold', align: 'center' }).setOrigin(0.5).setScrollFactor(0).setDepth(5401);
-    bits.push(T(44, '⭐ Bonus Chapters', '32px', '#ffd76a'), T(84, open ? 'You finished the story! These are for you.' : '🔒 Finish the story first!', '18px', '#d6cfe4'));
-    if (open) bits.push(bigButton(scene, 400, 134, `🎬 THE BIG CHAPTER${store.get('bigPart', 1) > 1 ? `: part ${store.get('bigPart', 1)}` : ': all in one!'}`, () => { bits.forEach(x => x.destroy()); closeTitle(); startBig(scene); }, { depth: 5401, w: 620, h: 58, color: 0x7a2432 }));
-    BONUS.forEach((name, i) => {
-        if (Math.floor(i / 12) !== page) return;
-        const k = i % 12, ok = i < open, b = bigButton(scene, k < 6 ? 206 : 594, 198 + (k % 6) * 54, ok ? `⭐ ${i + 1}: ${name}` : `🔒 ${i + 1}: ???`, () => { if (ok) { bits.forEach(x => x.destroy()); closeTitle(); bigChapter = false; startBonus(scene, i + 1); } },
-            { depth: 5401, w: 376, h: 46, fontSize: '17px', color: ok ? 0x8a6a1e : 0x2a2a32 });
-        b.label.setAlpha(ok ? 1 : 0.5); bits.push(b);
+const bonusTitle = (scene, y, s, size, col) => scene.add.text(400, y, s, { fontSize: size, color: col, fontStyle: 'bold', align: 'center' }).setOrigin(0.5).setScrollFactor(0).setDepth(5401);
+function openBonus(scene) {
+    const open = bonusOpen(), bits = [dimScreen(scene, 5400, 0.96)], close = () => bits.forEach(b => b.destroy());
+    const go = f => { close(); closeTitle(); f(); };
+    bits.push(bonusTitle(scene, 40, '⭐ Bonus Chapters', '32px', '#ffd76a'), bonusTitle(scene, 78, open ? 'You finished the story! These are for you.' : '🔒 Finish the story first!', '18px', '#d6cfe4'));
+    BONUS_BIG.forEach((C, i) => {
+        const ok = open >= C.from, at = ok ? bonusAt(i + 1) : 0, y = 152 + i * 108;
+        const b = bigButton(scene, ok ? 350 : 400, y, ok ? `${C.icon} Bonus Chapter ${i + 1}\n${C.name}${at > C.from ? `\n▶ ${BONUS[at - 1]}` : ''}` : `🔒 Bonus Chapter ${i + 1}\n???`, () => { if (ok) go(() => { bigChapter = false; startBonus(scene, at); }); },
+            { depth: 5401, w: ok ? 560 : 660, h: 96, fontSize: ok && at > C.from ? '22px' : '26px', color: ok ? C.color : 0x2a2a32 });
+        b.label.setAlign('center').setAlpha(ok ? 1 : 0.5); bits.push(b);
+        if (ok) { const l = bigButton(scene, 690, y, '📜\nParts', () => { close(); openBonusParts(scene, i + 1); }, { depth: 5401, w: 100, h: 96, fontSize: '20px', color: 0x3a6a9a }); l.label.setAlign('center'); bits.push(l); }
     });
-    if (page > 0) bits.push(bigButton(scene, 140, 555, `◀ 1-${page * 12}`, () => { close(); openBonus(scene, page - 1); }, { depth: 5401, w: 200, h: 50, color: 0x3a6a9a }));
-    if (page < pages - 1) bits.push(bigButton(scene, 660, 555, `${(page + 1) * 12 + 1}-${Math.min(BONUS.length, (page + 2) * 12)} ▶`, () => { close(); openBonus(scene, page + 1); }, { depth: 5401, w: 200, h: 50, color: 0x3a6a9a }));
-    bits.push(bigButton(scene, 400, 555, '⬅ Back', close, { depth: 5401, w: 220, h: 50, color: 0x6a6a78 }));
+    if (open) bits.push(bigButton(scene, 400, 470, `🎬 THE BIG CHAPTER${store.get('bigPart', 1) > 1 ? `: part ${store.get('bigPart', 1)}` : ': all in one!'}`, () => go(() => startBig(scene)), { depth: 5401, w: 660, h: 58, color: 0x7a2432 }));
+    bits.push(bigButton(scene, 400, 550, '⬅ Back', close, { depth: 5401, w: 220, h: 50, color: 0x6a6a78 }));
+}
+// 📜 All the parts of one chapter, to play a favourite again
+function openBonusParts(scene, k) {
+    const from = BONUS_BIG[k - 1].from, last = bonusLast(k), rows = Math.ceil((last - from + 1) / 2), gap = Math.min(56, 400 / rows), open = bonusOpen();
+    const bits = [dimScreen(scene, 5400, 0.96), bonusTitle(scene, 50, `📜 ${BONUS_BIG[k - 1].name}`, '28px', '#ffd76a')], close = () => bits.forEach(b => b.destroy());
+    for (let n = from; n <= last; n++) {
+        const i = n - from, ok = n <= open, b = bigButton(scene, i < rows ? 206 : 594, 118 + (i % rows) * gap, ok ? BONUS[n - 1] : '🔒 ???', () => { if (ok) { close(); closeTitle(); bigChapter = false; startBonus(scene, n); } },
+            { depth: 5401, w: 376, h: gap - 8, fontSize: '18px', color: ok ? BONUS_BIG[k - 1].color : 0x2a2a32 });
+        b.label.setAlpha(ok ? 1 : 0.5); bits.push(b);
+    }
+    bits.push(bigButton(scene, 400, 555, '⬅ Back', () => { close(); openBonus(scene); }, { depth: 5401, w: 220, h: 50, color: 0x6a6a78 }));
 }
 
 // ---- Starting and stopping ----
-function startBonus(scene, n) {
+function startBonus(scene, n, goesOn = false) {      // goesOn: from the part before (small name card)
     resetStory(scene);                       // calls clearBonus
     phase = 'bonus'; partner.here = false; partner.sprite.setVisible(false);
     doll.g.setVisible(false);
@@ -69,7 +96,11 @@ function startBonus(scene, n) {
     [bonusCrawler, bonusKate, bonusBoss, bonusParty, bonusDream, bonusLetters, bonusToymaker, bonusName, bonusSecret, bonusKing, bonusUnder, bonusPhone, bonusRattle, bonusDolls, bonusFair, bonusSchool, bonusTrain, bonusMirror, bonusHotel, bonusBeyond, bonusEight, bonusCrow, bonusTiny, bonusFriend, bonusWrong, bonusDog, bonusOther, bonusLady, bonusRoom8, bonusNine, bonusEye, bonusHome, bonusFaceless, bonusAya, bonusWord, bonusVan, bonusStrings, bonusHour][n - 1](scene);
     updateHud();
     if (card) card.destroy();
-    const c = card = scene.add.text(400, 480, `${bigChapter ? '🎬 Part' : '⭐ Bonus'} ${n}\n${BONUS[n - 1]}`, { fontSize: '30px', color: '#ffd76a', fontStyle: 'bold', align: 'center', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setScrollFactor(0).setDepth(1490).setAlpha(0);
+    const k = bonusBigOf(n), T = (y, s, size, col) => scene.add.text(0, y, s, { fontSize: size, color: col, fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setScrollFactor(0);
+    if (!bigChapter) setBonusAt(k, n);
+    const c = card = scene.add.container(400, 480, bigChapter ? [T(-18, `🎬 Part ${n}`, '22px', '#d6cfe4'), T(14, BONUS[n - 1], '30px', '#ffd76a')]
+        : goesOn ? [T(14, BONUS[n - 1], '22px', '#ffd76a')]
+        : [T(-24, `⭐ Bonus Chapter ${k}`, '22px', '#d6cfe4'), T(12, BONUS_BIG[k - 1].name, '34px', '#ff6a5a'), T(46, BONUS[n - 1], '18px', '#ffd76a')]).setScrollFactor(0).setDepth(1490).setAlpha(0);
     scene.tweens.add({ targets: c, alpha: 1, duration: 350, hold: 2300, yoyo: true, onComplete: () => { if (card === c) card = null; c.destroy(); } });
 }
 function clearBonus() {
@@ -216,10 +247,12 @@ function bonusEnd(scene, title, words) {
     goal(''); runOver = true; useBtn.setVisible(false); Sounds.cheer();
     crawler.room = null; music.near = 1;
     store.set('bonusMax', Math.max(store.get('bonusMax', 1), Math.min(BONUS.length, n + 1)));
-    if (bigChapter && n < BONUS.length) { runOver = false; bridgeTo(scene, n + 1); return; }
+    const k = bonusBigOf(n), more = n < BONUS.length;
+    if (more && (bigChapter || n < bonusLast(k))) { runOver = false; bridgeTo(scene, n + 1); return; }
     if (bigChapter) { store.set('bigPart', 1); title = 'THE BIG END?'; }
-    endScreen(scene, title, '#ffd76a', words, n < BONUS.length ? `⭐ Bonus ${n + 1}` : '🏠 Title', () => { if (n < BONUS.length) startBonus(scene, n + 1); else location.reload(); });
-    if (n < BONUS.length) endBits.push(bigButton(scene, 400, 490, '🏠 Title', () => location.reload(), { depth: 4501, w: 280, color: 0x6a6a78 }));
+    else setBonusAt(k, BONUS_BIG[k - 1].from);         // done: next time from its beginning
+    endScreen(scene, title, '#ffd76a', words, more ? `⭐ Bonus Chapter ${k + 1}` : '🏠 Title', () => { if (more) startBonus(scene, n + 1); else location.reload(); });
+    if (more) endBits.push(bigButton(scene, 400, 490, '🏠 Title', () => location.reload(), { depth: 4501, w: 280, color: 0x6a6a78 }));
 }
 
 // ---- 1. Play as Skitterbone ----

@@ -22,7 +22,7 @@ const store = {
         try { localStorage.removeItem(SAVE_PREFIX + key); } catch (e) { /* ignore */ }
     },
     // Wipes the game but keeps settings (sound, music)
-    wipeGame(keep = ['muted', 'music', 'jumpScares', 'veryScary', 'ultraScary', 'storyDone', 'bonusMax', 'bigPart', 'pluto', 'times', 'oldSteps', 'againBag', 'aya', 'luna']) {
+    wipeGame(keep = ['muted', 'music', 'jumpScares', 'veryScary', 'ultraScary', 'storyDone', 'bonusMax', 'bonusAt', 'bigPart', 'pluto', 'times', 'oldSteps', 'againBag', 'aya', 'luna']) {
         try {
             for (const k of Object.keys(localStorage)) {
                 if (k.startsWith(SAVE_PREFIX) && !keep.includes(k.slice(SAVE_PREFIX.length))) localStorage.removeItem(k);
