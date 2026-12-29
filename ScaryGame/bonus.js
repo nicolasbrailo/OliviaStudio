@@ -21,7 +21,7 @@ const BONUS = ['Play as Skitterbone', `${DOLL_NAME}'s Story`, 'The Boss as a Kid
 const KATE_VOICE = { v: 'amy', rate: 1.3 }, BOY_VOICE = { v: 'amy', rate: 1.15 }, KID_BOSS = { v: 'lessac', rate: 1.25 }, MY_VOICE = { v: 'amy', rate: 1.05 };
 let bonus = null, cast = [], bonusG = null, bonusBits = [], partyG = null, sleeper = null;
 const storyDone = () => store.get('storyDone', false) || store.get('endNormal', false) || store.get('endSecret', false);
-const bonusOpen = () => { const m = store.get('bonusMax', 1); return !storyDone() ? 0 : [5, 12, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37].includes(m) ? m + 1 : m; };      // (5, 12 and 18-37 used to be the last ones)
+const bonusOpen = () => { const m = store.get('bonusMax', 1); return !storyDone() ? 0 : [5, 12, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38].includes(m) ? m + 1 : m; };      // (5, 12 and 18-38 used to be the last ones)
 
 function createBonus(scene) {
     bonusG = scene.add.graphics().setDepth(1310);
@@ -93,7 +93,7 @@ function startBonus(scene, n, goesOn = false) {      // goesOn: from the part be
     doll.g.setVisible(false);
     monster.timer = 1e9;
     bonus = { n, t: 0, step: 0, night: 0.6, torch: false, quiet: false, items: [], hintT: 0, hud: () => '', shut: () => null, label: () => null, use: () => {}, run: () => {} };
-    [bonusCrawler, bonusKate, bonusBoss, bonusParty, bonusDream, bonusLetters, bonusToymaker, bonusName, bonusSecret, bonusKing, bonusUnder, bonusPhone, bonusRattle, bonusDolls, bonusFair, bonusSchool, bonusTrain, bonusMirror, bonusHotel, bonusBeyond, bonusEight, bonusCrow, bonusTiny, bonusFriend, bonusWrong, bonusDog, bonusOther, bonusLady, bonusRoom8, bonusNine, bonusEye, bonusHome, bonusFaceless, bonusAya, bonusWord, bonusVan, bonusStrings, bonusHour][n - 1](scene);
+    [bonusCrawler, bonusKate, bonusBoss, bonusParty, bonusDream, bonusLetters, bonusToymaker, bonusName, bonusSecret, bonusKing, bonusUnder, bonusPhone, bonusRattle, bonusDolls, bonusFair, bonusSchool, bonusTrain, bonusMirror, bonusHotel, bonusBeyond, bonusEight, bonusCrow, bonusTiny, bonusFriend, bonusWrong, bonusDog, bonusOther, bonusLady, bonusRoom8, bonusNine, bonusEye, bonusHome, bonusFaceless, bonusAya, bonusWord, bonusVan, bonusStrings, bonusHour, bonusHungry][n - 1](scene);
     updateHud();
     if (card) card.destroy();
     const k = bonusBigOf(n), T = (y, s, size, col) => scene.add.text(0, y, s, { fontSize: size, color: col, fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setScrollFactor(0);

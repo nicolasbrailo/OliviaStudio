@@ -307,6 +307,15 @@ const ROOMS = {
         name: 'The floor with no number', extra: true, open: true, x0: 1970, y0: 0, w: 12, h: 10, floor: [0x4a2a30, 0x42252b], wall: 0x3a1a26, links: {}, candles: [{ x: 1.5, y: 0.5, h: 0 }, { x: 10.5, y: 0.5, h: 0 }, { x: 5.5, y: 6.5, h: 0 }], windows: [], pictures: [],
         furn: [{ name: 'stage', kind: 'decor', x: 3, y: 0, w: 6, d: 2, h: 26, color: 0x6a4428 }, ...[[2, 6], [4, 6], [7, 6], [9, 6], [3, 8], [6, 8], [9, 9]].map(([x, y]) => ({ name: 'seat', kind: 'decor', x, y, w: 1, d: 1, h: 20, color: 0x7a2430 }))]
     },
+    // The house that is hungry (bonus24.js): its garden, and Suzy's bedroom in it
+    garden: {
+        name: 'The garden', extra: true, open: true, x0: 2010, y0: 0, w: 10, h: 9, floor: [0x3c5238, 0x364a32], wall: 0x20283a, links: {}, candles: [{ x: 4.5, y: 3.5, h: 0 }, { x: 7.5, y: 6.5, h: 0 }, { x: 1.5, y: 6.5, h: 0 }], windows: [], pictures: [],
+        furn: [{ name: 'the house', kind: 'decor', x: 2, y: 0, w: 5, d: 2, h: 96, color: 0x5a4652 }, { name: 'letter box', kind: 'decor', x: 8, y: 7, w: 1, d: 1, h: 30, color: 0x8a3a3a }, { name: 'bush', kind: 'decor', x: 0, y: 4, w: 1, d: 1, h: 20, color: 0x2f5a34 }]
+    },
+    hungry: {
+        name: 'Your new bedroom', extra: true, x0: 2050, y0: 0, w: 9, h: 8, floor: [0x5e4238, 0x543a32], wall: 0x5a3644, rug: [3, 3, 3, 2, 0x7a2a34], links: {}, candles: [{ x: 3.5, y: 0.5, h: 34 }, { x: 7.5, y: 6.5, h: 0 }], windows: [['left', 5, 6.4]], pictures: [['back', 5.2, 6]],
+        furn: [{ name: 'bed', kind: 'decor', x: 0, y: 0, w: 3, d: 1, h: 20, color: 0x6a3a5a, style: 'bed' }, { name: 'night table', kind: 'decor', x: 3, y: 0, w: 1, d: 1, h: 34, color: 0x6a4a34, style: 'drawers' }, { name: 'radio table', kind: 'decor', x: 7, y: 0, w: 1, d: 1, h: 30, color: 0x7a5a3c, style: 'box' }]
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],
