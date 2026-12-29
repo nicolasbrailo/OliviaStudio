@@ -6,7 +6,8 @@
 // you think you have won).
 //  1 the counting stairs (13 down, 14 up: which one BREATHES?)   2 the drawings (stand where the
 //  drawing says)   3 the strings with bells (crawl when the gap is free)   4 the laundry room (feet)
-//  5 the keyhole (turn the key while the eye is shut)   6 the wrong echo (say what it did NOT say)
+//  5 the keyhole (turn the key while the eye is shut)   6 the wrong echo (say what it did NOT say;
+//  owner: "make the echo easier": more time, at most 2 words, one mistake is free)
 //  7 the jars (find SUZY: it has no lid)   8 the last door (43 locks, on YOUR side)
 //  9 upstairs (do not run; then shut the lid)
 // The secret: KID_BELOW, Pim, hides down there and keeps children's fears in jars. The jar SUZY is
@@ -100,8 +101,8 @@ function bonusStairs(scene) {
 
     // ---- 6. The wrong echo ----
     const echo = () => {
-        next(6); hush(1); back(ART.cellar(scene)); const g = cut(top()), dk = cut(top(1484)), w = words(), WORDS = ['HELLO', 'WHO', 'STOP', 'HELP'], NEED = hard(6, 8, 10), tx = [0, 1, 2].map(i => K.text(400, 130 + i * 70, '', '44px', '#b8c8d8').setAlpha(0)); let n = 0, u = 0, said = []; w.setText(tell('It answers before you shout.', 'Shout a word it did NOT say!')); const T = () => hard(230, 140, 112) - n * 5, deal = () => { said = shuffle([0, 1, 2, 3]).slice(0, n < 2 ? 1 : n < 4 ? 2 : 3); u = 0; tx.forEach((o, i) => o.setText(said[i] === undefined ? '' : `"${WORDS[said[i]]}!"`).setX(400 + rnd(-110, 110))); said.forEach((v, i) => Sounds.tone([392, 440, 523, 330][v], 0.35, 'sine', 0.13, i * 0.16)); }; deal();
-        B.not6 = () => [0, 1, 2, 3].find(i => !said.includes(i)); B.yes6 = () => said[0]; B.shout = i => { if (u < 14) return; if (said.includes(i)) { u = -999; return; } n++; Sounds.pop(); if (n < NEED) deal(); }; WORDS.forEach((s, i) => btn(`${s}!`, 163 + i * 158, 500, () => B.shout(i), 150));
+        next(6); hush(1); back(ART.cellar(scene)); const g = cut(top()), dk = cut(top(1484)), w = words(), WORDS = ['HELLO', 'WHO', 'STOP', 'HELP'], NEED = hard(5, 6, 7), tx = [0, 1, 2].map(i => K.text(400, 130 + i * 70, '', '44px', '#b8c8d8').setAlpha(0)); let n = 0, u = 0, said = [], miss = 0; w.setText('Shout a word it did NOT say!'); const T = () => hard(360, 260, 200) - n * 4, deal = () => { said = shuffle([0, 1, 2, 3]).slice(0, n < 3 ? 1 : 2); u = 0; tx.forEach((o, i) => o.setText(said[i] === undefined ? '' : `"${WORDS[said[i]]}!"`).setX(400 + rnd(-110, 110))); said.forEach((v, i) => Sounds.tone([392, 440, 523, 330][v], 0.35, 'sine', 0.13, i * 0.16)); }; deal();
+        B.not6 = () => [0, 1, 2, 3].find(i => !said.includes(i)); B.yes6 = () => said[0]; B.shout = i => { if (u < 14) return; if (said.includes(i)) { if (++miss > 1) { u = -999; return; } Sounds.dread(); w.setText('Careful! It said that one. Try again!'); deal(); return; } n++; Sounds.pop(); w.setText(`Good! ${Math.max(0, NEED - n)} more. Shout what it did NOT say!`); if (n < NEED) deal(); }; WORDS.forEach((s, i) => btn(`${s}!`, 163 + i * 158, 500, () => B.shout(i), 150));
         beginFright('bonusEcho', t => {
             u++; const k = u / T(); g.clear(); for (let i = 0; i < 5; i++) g.lineStyle(3, 0xb8c8d8, 0.16 * (1 - (t / 60 + i / 5) % 1)).strokeCircle(400, 205, ((t / 60 + i / 5) % 1) * 300); tx.forEach((o, i) => o.setAlpha(Phaser.Math.Clamp((u - i * 5) / 10, 0, 1)).setScale(1 + k * 0.25)); if (!soft) { const a = n / NEED, z = 0.3 + a * 0.9; dk.clear().fillStyle(0x000000, a).fillEllipse(400, 300 - z * 60, 90 * z, 240 * z); for (const m of [-1, 1]) dk.fillStyle(0xfff4dc, a).fillCircle(400 + m * 15 * z, 300 - z * 130, 3.5 * z); }
             if (u < 0 || k >= 1) { endFright(); oops(u < 0 ? 'Now it has your voice. It says thank you, with your voice.' : 'You were too quiet. So it shouted for you.', echo); return; } if (n >= NEED) { endFright(); chat([[null, '(It is quiet. Then a voice calls from far, far above. That is really Cody.)'], [UP, 'Suzy! Breakfast is ready! Why do you not answer? I can hear you in the kitchen!'], [player, 'But I am not in the kitchen. I am down HERE.'], [UP, 'Oh, there you are, Suzy. Why are you standing in the dark?']], jars); }
