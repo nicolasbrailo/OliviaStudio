@@ -50,7 +50,7 @@ function voiceFor(person) {
 function speakable(text) {
     let t = String(text).replace(/\*[^*]*\*/g, ' ')
         .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}]/gu, ' ')
-        .replace(/[♪♥"]/g, ' ');
+        .replace(/[♪♥"]/g, ' ').replace(/\bRtyu\b/g, 'Rityoo');          // Captain Rtyu (bonus25.js)
     t = t.replace(/([a-z])\1{2,}/gi, '$1$1')
         .replace(/\bOMG\b/gi, 'oh my gosh').replace(/\bLOL\b/gi, 'ha ha')
         .replace(/\b(sh+|h+m+|huh|phew|aw+|eek|ee+k|sniff|ptoo|achoo|oops)\b[\s.,!?]*/gi, ' ')

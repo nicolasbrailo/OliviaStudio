@@ -15,7 +15,7 @@
 // 😱 / 💀: a map of the sea, and all the islands open an eye. Rooms: island, village.
 // Big face: HFACE.deep (haunt.js).
 
-const BEAST_NAME = 'Morgrath';
+const BEAST_NAME = 'Morgrath', CAPTAIN_NAME = 'Rtyu';      // the captain: the owner's choice and spelling (voice.js says "Rityoo")
 BONUS.push('The Island With No Birds');
 BRIDGES.push('After Hollowmaw, everybody needs a holiday. Cody found an island. It is very quiet there. So quiet that you cannot even hear a bird.');
 
@@ -30,7 +30,7 @@ Object.assign(ART, {
 
 function bonusIsland(scene) {
     const B = bonus, K = picKit(scene), soft = !veryScary, FR = [110, 40, 580, 330], CREAM = '#eae4d8';
-    const CAPT = { name: 'Captain', voice: { v: 'northern_english_male', rate: 0.88 } }, SHELL = { name: 'Shell', voice: { ...(player.voice || { v: 'amy' }), rate: 0.88 } }, FOLK = { name: 'Villager', voice: { v: 'cori', rate: 0.9 } }, SOME = { name: 'Voice', voice: partner.voice }, DEEP = { name: BEAST_NAME, voice: { v: 'norman', rate: 0.66 } };
+    const CAPT = { name: CAPTAIN_NAME, voice: { v: 'northern_english_male', rate: 0.88 } }, SHELL = { name: 'Shell', voice: { ...(player.voice || { v: 'amy' }), rate: 0.88 } }, FOLK = { name: 'Villager', voice: { v: 'cori', rate: 0.9 } }, SOME = { name: 'Voice', voice: partner.voice }, DEEP = { name: BEAST_NAME, voice: { v: 'norman', rate: 0.66 } };
     const dread = () => { if (!soft) Sounds.dread(); }, next = n => { B.no = n; B.step = 0; updateHud(); goal(''); }, hush = on => { music.hush = on && Sounds.ctx ? Sounds.ctx.currentTime + 90 : 0; };
     const back = key => { const g = K.open(); if (key) K.add(scene.add.image(400, 205, key), 1483); return g; }, plain = col => { const g = back(); g.fillStyle(col, 1).fillRect(...FR); return g; }, top = (d = 1485) => K.add(scene.add.graphics(), d), words = (y = 404, size = '22px') => K.text(400, y, '', size, CREAM);
     const cut = o => { const m = scene.make.graphics().setScrollFactor(0); m.fillStyle(0xffffff, 1).fillRect(...FR); bonusBits.push(m); return o.setMask(m.createGeometryMask()); };
@@ -42,7 +42,7 @@ function bonusIsland(scene) {
     const pup = addCast('Pup', 'dogGolden', { v: 'amy', rate: 1 }, 'pier', 3.5, 4.5); pup.sprite.setOrigin(0.5, 0.9); const pupTo = (room, x, y) => Object.assign(pup, { room, gx: ROOMS[room].x0 + x, gy: y, path: [], here: true });
 
     // ---- 1. The ferry ----
-    const start = () => { appearIn(scene, 'pier', 5.5, 3.5, 1200); talk([[partner, 'A whole week on an island! Only the sea, and you, and me, and Pluto.'], [CAPT, 'Good evening. Three tickets to the island? One of them for the dog?']], ticket); };
+    const start = () => { appearIn(scene, 'pier', 5.5, 3.5, 1200); talk([[partner, 'A whole week on an island! Only the sea, and you, and me, and Pluto.'], [CAPT, `Good evening. I am Captain ${CAPTAIN_NAME}. Nobody can say my name, and nobody comes back to try.`], [CAPT, 'Three tickets to the island? One of them for the dog?']], ticket); };
     const ticket = () => { B.said = B.said || 0; chooseMany('🎫 What do you say?', [['🎫 And a ticket BACK, please', () => { Sounds.pop(); B.said++; talk([[CAPT, 'Back? Ha ha ha! Nobody has ever asked me for a ticket back.'], [player, 'Why not? Do they all stay there?'], [CAPT, 'Oh yes. They all stay there.']], ticket); }], ['🐦 Are there birds?', () => { Sounds.pop(); talk([[CAPT, 'Not one. Birds are clever. They feel things in their feet.']], ticket); }], ['⛴️ One way, then', () => { Sounds.coin(); talk([[null, '(The tickets are very old. They say ONE WAY.)'], [CAPT, 'All aboard! My arms are tired, girl. You can steer.']], sail); }]]); };
     const LX = [230, 400, 570];
     const sail = () => {
@@ -144,7 +144,7 @@ function bonusIsland(scene) {
         beginFright('bonusTempt', t => { g.clear(); const k = t / T, y = 330; for (const q of [-1, 1]) { const st = Math.max(0, Math.sin(t / 14) * q) * 14; g.fillStyle(0xe8a03a, 1).fillRoundedRect(400 + q * 40 - 24, y - 70 - st, 48, 84, 18).fillStyle(0xffffff, 0.8); for (let i = 0; i < 3; i++) g.fillRect(400 + q * 40 - 13, y - 50 - st + i * 12, 26, 4); } g.fillStyle(0xe8f0c0, 0.05 + k * 0.4).fillRect(110, 40, 580, 30 + k * 150); if (t % 34 === 0) Sounds.step(0.2); if (t === 30 && r === 2) speak(FOLK, 'Suzy? It is Mum. I am up here.'); if (k > 0.6 && t % 24 === 0) Sounds.heartbeat(0.45); g.fillStyle(0x100c14, 0.9).fillRect(300, 48, 200, 12).fillStyle(0xffb04a, 1).fillRect(302, 50, 196 * (1 - Math.min(1, k)), 8); if (t >= T) B.down8(true); });
     };
     const puddle = () => { hush(1); const g0 = plain(0x242426), g = cut(top()), w = words(), L = say([[20, 'A puddle! In the water, you can see the sky.'], [190, 'One moon. Two moons. The second one hangs on a STRING.'], [390, 'It is not a moon. It is a lamp.', dread], [540, 'And now the ground moves.', () => Sounds.boom()]]); g0.fillStyle(0x101a2c, 1).fillEllipse(400, 205, 470, 250); K.wait(700, () => { K.wipe(); hush(0); reveal(); }, t => { L(t, w); g.clear(); const s = Math.sin(t / 30) * 3; g.fillStyle(0xe2e4dc, 1).fillCircle(270 + s, 165, 20); const y = 190 + s; g.lineStyle(5, 0x7a9a86, ease(t, 190, 260)); for (let i = 0; i < 14; i++) { const a = i / 14, b = (i + 1) / 14, q = k => [470 + k * 118, y - Math.sin(k * 2.2) * 84 + k * 40]; g.lineBetween(...q(a), ...q(b)); } moon2(g, 470, y, 36, soft ? 0 : ease(t, 400, 450)); for (let i = 1; i < 4; i++) g.lineStyle(2, 0x8ab0d0, 0.18).strokeEllipse(400, 205, 470 * ((t / 200 + i / 4) % 1), 250 * ((t / 200 + i / 4) % 1)); }); };
-    const reveal = () => talk([[player, 'The rocks like spikes. The warm sand. The lamp under the water, and the lamp in the sky...'], [player, 'Cody, this is not an island. We are standing on somebody\'s BACK!'], [partner, 'And we walked around on him all night. We are waking him up!'], [CAPT, `At last! Wake up, ${BEAST_NAME}! A thousand years I brought you footsteps!`], [player, 'The shell! When the ground opens its eye, sing the song very softly!']], lullaby);
+    const reveal = () => talk([[player, 'The rocks like spikes. The warm sand. The lamp under the water, and the lamp in the sky...'], [player, 'Cody, this is not an island. We are standing on somebody\'s BACK!'], [partner, 'And we walked around on him all night. We are waking him up!'], [CAPT, `At last! Wake up, ${BEAST_NAME}! A thousand years I brought you footsteps!`], [player, `Captain ${CAPTAIN_NAME}! You brought us here to wake him up!`], [player, 'The shell! When the ground opens its eye, sing the song very softly!']], lullaby);
 
     // ---- 9. The lullaby ----
     const TUNE9 = [392, 330, 392, 330, 440, 392, 349, 330, 294, 262];
