@@ -175,7 +175,7 @@ jumpScare = (scene, then) => {
     scene.time.delayedCall(320, () => { showFace(scene, 'it', 4401); Sounds.jolt(); const o = { t: 0 }; scene.tweens.add({ targets: o, t: FACE_T, duration: 1230, onUpdate: () => moveFace(o.t), onComplete: () => { dropFace(); black.destroy(); then(); } }); });
 };
 // Caught in a bonus chapter (not where you play the monster, or for a wrong answer)
-const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine', 31: 'nine', 32: 'tailor', 33: 'blank', 34: 'scrib', 35: 'mouths', 36: 'ice', 37: 'wood', 38: 'hour', 39: 'house', 40: 'deep', 41: 'hush', 42: 'front', 43: 'fear' };
+const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine', 31: 'nine', 32: 'tailor', 33: 'blank', 34: 'scrib', 35: 'mouths', 36: 'ice', 37: 'wood', 38: 'hour', 39: 'house', 40: 'deep', 41: 'hush', 42: 'front', 43: 'fear', 44: 'blank' };
 // A monster you look at in a game: its real face, or on 🙂 a silly, fluffy one
 const monsterPic = (s, key) => veryScary ? HFACE[key](s) : facePaint(s, 'hfSilly', c => {
     for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; artOval(c, 230 + Math.cos(a) * 158, 290 + Math.sin(a) * 200, 34, 34, '#8a78b8'); } artOval(c, 230, 290, 168, 210, '#9a88c8');

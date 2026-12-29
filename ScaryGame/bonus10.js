@@ -20,6 +20,7 @@ function picKit(scene) {
     const K = {
         add(o, depth) { o.setScrollFactor(0).setDepth(depth); pic.push(o); bonusBits.push(o); return o; },
         wipe() { dropBits(pic); pic = []; },
+        keep(o) { pic = pic.filter(p => p !== o); },          // wipe() leaves this one alone
         open() { K.wipe(); K.add(scene.add.rectangle(400, 300, 800, 600, 0x050308, 0.97), 1481); return K.add(scene.add.graphics(), 1482); },
         text: (x, y, s, size, col = '#ffd76a') => K.add(scene.add.text(x, y, s, { fontSize: size, color: col, fontStyle: 'bold', align: 'center', stroke: '#0a080c', strokeThickness: 5 }).setOrigin(0.5), 1487),
         who: (x, y, tex, scale, depth = 1484) => K.add(scene.add.sprite(x, y, tex, 0).setOrigin(0.5, 0.95).setScale(scale), depth),
