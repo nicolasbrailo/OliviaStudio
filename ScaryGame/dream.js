@@ -22,7 +22,7 @@
 
 let phase = 'dream', realLevel = 0, hasFuse = false, towerLit = false, dreamEndT = 0, winT = 0, windT = 60;
 let warned = false, alarmOn = false, briefed = false, frontKey = false;
-let fogs = [], leaks = [], skipBtn = null, goalText = null, partner = null, boss = null, family = [], familyFound = false, houseEyes = null, redEyes = null;
+let fogs = [], leaks = [], skipBtn = null, talkSkipBtn = null, talkNextBtn = null, fastWait = null, goalText = null, partner = null, boss = null, family = [], familyFound = false, houseEyes = null, redEyes = null;
 const talking = { on: false, lines: [], t: 0, age: 0, then: null };
 
 const isCity = room => !!ROOMS[room].city;
@@ -45,6 +45,8 @@ function createDream(scene) {
     for (const key of Object.keys(ROOMS)) if (zoneOf(key) === 'house') drawLeaks(scene, key);
     skipBtn = bigButton(scene, 110, 560, '⏭ Skip', () => { if (!titleOpen && !gamePaused && !runOver) skipPart(); }, { depth: 1500, w: 170, h: 48, fontSize: '18px', color: 0x4a3a66 });
     skipBtn.setVisible(false);
+    talkSkipBtn = bigButton(scene, 706, 560, '⏭ Skip all', skipTalk, { depth: 1502, w: 170, h: 56, fontSize: '19px', color: 0x4a3a66 }).setVisible(false);
+    talkNextBtn = bigButton(scene, 510, 560, '▶ Next', () => hurryTalk(), { depth: 1502, w: 200, h: 56 }).setVisible(false);
     goalText = scene.add.text(14, 58, '', { fontSize: '16px', color: '#ffe9a8', backgroundColor: '#15121ecc', padding: { x: 8, y: 5 } }).setScrollFactor(0).setDepth(1500);
     createStoryPeople(scene);
     const eyes = (g, list, r, gap) => { for (const m of list) for (const k of [-gap, gap]) g.fillStyle(0xff2a2a, 0.25).fillCircle(m.x + k, m.y - 3, r * 2.4).fillStyle(0xff4a3a, 1).fillCircle(m.x + k, m.y - 3, r); };
@@ -187,7 +189,7 @@ function nextLine() {
     if (!line) { talking.on = false; const f = talking.then; talking.then = null; if (f) f(); return; }
     talking.now = line;
     const [who, text] = line, id = (talking.id = (talking.id || 0) + 1);
-    Object.assign(talking, { t: 80 + Math.floor(text.length * 4.2), age: 0, skip: false, voice: 'none', gap: 0 });
+    Object.assign(talking, { born: Date.now(), t: 80 + Math.floor(text.length * 4.2), age: 0, skip: false, voice: 'none', gap: 0 });
     if (who) {
         talking.voice = 'wait';
         if (who.sprite) showBubble(who, text, 60000); else caption(`"${text}"`, 99999);       // a voice from the dark
@@ -212,7 +214,23 @@ function updateTalk() {
     if (talking.skip || done) nextLine();
 }
 function endTalk() { talkQueue.length = 0; while (talking.on) { talking.lines = []; nextLine(); } }
-const hurryTalk = () => { if (talking.on && talking.age > 18 && !gamePaused && !titleOpen && !runOver) talking.skip = true; };
+const hurryTalk = () => { if (talking.on && Date.now() - talking.born > 250 && !gamePaused && !titleOpen && !runOver) talking.skip = true; };
+// ▶ Next and ⏭ Skip all: owner: "on this computer i could skip the talking but when my dad tried to skip
+// it on his computer he couldnt" (the old ⏭ Skip only shows for parts you have seen before),
+// "my dad has no speakers so he reads the talking and he reads fast". These are there on every
+// computer and phone, whenever somebody talks: one line (a tap anywhere does the same), or the whole talk. In the
+// picture stories (picKit's K.wait, fright 'bonusWait') it plays the rest very fast.
+const skipTalk = () => {
+    if (gamePaused || titleOpen || runOver) return;
+    talkSkipBtn.setVisible(false); talkNextBtn.setVisible(false);
+    if (talking.on) { talking.lines = []; nextLine(); } else if (fright && fright.kind === 'bonusWait') fastWait = fright;
+};
+function updateTalkSkip() {
+    if (fastWait) for (let i = 0; i < 14 && fright === fastWait && !talking.on; i++) { fright.t++; fright.run(fright.t); }
+    if (fright !== fastWait) fastWait = null;
+    talkNextBtn.setVisible(!runOver && talking.on);
+    talkSkipBtn.setVisible(!runOver && (talking.on || !!fright && fright.kind === 'bonusWait' && !fastWait));
+}
 window.addEventListener('pointerdown', hurryTalk);
 window.addEventListener('keydown', e => { if (['Space', 'Enter', 'KeyE'].includes(e.code) && !e.repeat) hurryTalk(); });
 
@@ -419,7 +437,7 @@ function skipPart() {
 }
 
 function updateDream(scene) {
-    updateTalk();
+    updateTalk(); updateTalkSkip();
     updateChapter(scene);
     updateFinale(scene);
     updatePartner();

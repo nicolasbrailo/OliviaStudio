@@ -104,6 +104,14 @@ function playVoice(buf, rate, then) {
     speechSrc = src; speechBusy = true;
     src.onended = () => { speechSrc = null; setTimeout(() => { if (gen === speechGen) { speechBusy = false; then(); } }, 180); };
     src.start();
+    // No speakers (owner's dad): in some browsers the sound clock then stands still and a voice never
+    // ends, so the talk would wait for it. If the clock has not moved, go on without the voice.
+    const from = Sounds.ctx.currentTime, check = () => {
+        if (speechSrc !== src) return;
+        if (Sounds.held) { setTimeout(check, 1000); return; }
+        if (Sounds.ctx.currentTime - from < 0.2) { src.onended = null; speechSrc = null; speechBusy = false; if (gen === speechGen) then(); }
+    };
+    setTimeout(check, 2500);
 }
 
 // A story line (dream.js talk): cuts anything else, then calls
