@@ -30,15 +30,21 @@
 const DOLL_NAME = 'Kate';          // the owner's choice: "her name is kate"
 const TAPE_MUM = { name: 'TapeMum', voice: { v: 'cori', rate: 0.95 } }, TAPE_DAD = { name: 'TapeDad', voice: { v: 'alan', rate: 0.95 } }, TAPE_KID = { name: 'TapeKid', voice: { v: 'amy', rate: 1.3 } };
 const LETTER_BOSS = { name: 'Letter', voice: { v: 'lessac', rate: 0.95 } };
-let tapes = 0, shelfOpen = false, letterRead = false, tapeOrder = [], shelfCover = null, dreamHint = false, seeking = null, ending = false, giggleT = 0, choiceBits = [], ghosts = [];
+let tapes = 0, shelfOpen = false, letterRead = false, tapeOrder = [], shelfCover = null, dreamHint = false, seeking = null, ending = false, giggleT = 0, choiceBits = [], ghosts = [], blanketStar = null;
 const nameKnown = () => store.get('dollName', false);
 
 function createSecrets(scene) {
     const wall = (room, spot) => { addSpot(scene, room, { y: 0, w: 1, d: 0, h: 100, ...spot }); spots[spots.length - 1].d = 0.2; };       // d: a bit nearer than the furniture beside it
-    // her blanket
+    // her blanket (owner: "i cant find kates blanket with her name on it in the nursery": it was
+    // dark, had no name, and the button took the cot. Now: her name, a 🧸 that glows in the dark
+    // until you have read it, and nearestSpot (spots.js) prefers it)
     const N = ROOMS.nursery, g = scene.add.graphics().setDepth(12.5);
-    wallQuad(g, N, 'back', 7.1, 7.9, 44, 84, 0xd9a3b8); wallQuad(g, N, 'back', 7.17, 7.83, 48, 80, 0xf0cfda);
-    for (const h of [54, 62, 70]) wallQuad(g, N, 'back', 7.3, 7.7, h, h + 4, 0xb8607f);
+    wallQuad(g, N, 'back', 6.98, 7.94, 38, 90, 0xd9a3b8); wallQuad(g, N, 'back', 7.04, 7.88, 42, 86, 0xf6dbe4);
+    for (const h of [47, 77]) wallQuad(g, N, 'back', 7.08, 7.84, h, h + 3, 0xd98aa6);
+    const A = { K: [[0, 0, 0, 1], [0, 0.45, 1, 1], [0.3, 0.6, 1, 0]], A: [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.2, 0.4, 0.8, 0.4]], T: [[0, 1, 1, 1], [0.5, 1, 0.5, 0]], E: [[0, 0, 0, 1], [0, 0, 1, 0], [0, 0.5, 0.8, 0.5], [0, 1, 1, 1]] };      // letters as lines
+    const on = (t, h) => { const p = gridToWorld(N.x0 + t, N.y0); return [p.x, p.y - h]; };
+    g.lineStyle(2, 0x9a2f58, 1); [...DOLL_NAME.toUpperCase()].forEach((c, i) => (A[c] || []).forEach(([a, b, d, e]) => g.lineBetween(...on(7.1 + i * 0.2 + a * 0.13, 56 + b * 15), ...on(7.1 + i * 0.2 + d * 0.13, 56 + e * 15))));
+    const q = on(7.46, 104); blanketStar = scene.add.text(q[0], q[1], '🧸', { fontSize: '22px' }).setOrigin(0.5).setDepth(1311).setVisible(false);
     wall('nursery', { name: 'blanket', kind: 'blanket', x: 7 });
     // tape recorders on the floor (not in ROOMS: you can walk past)
     [['bedroom', 7.2, 0.15], ['library', 8.2, 0.15], ['kitchen', 6.2, 0.15]].forEach(([room, x, y], i) => {
@@ -261,6 +267,7 @@ function finish(scene, secret) {
 function updateSecrets() {
     ghosts.forEach(updateBubble);
     twinkleClues();
+    blanketStar.setVisible(player.room === 'nursery' && !bonus && !nameKnown()).setScale(1 + Math.sin(Date.now() / 260) * 0.12);
     updateChandelier();
     wonderAboutMusic();
     if (!seeking || talking.on || fright) return;

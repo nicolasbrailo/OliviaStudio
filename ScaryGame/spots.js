@@ -31,7 +31,7 @@ function nearestSpot() {
     let best = null, bd = REACH;
     for (const S of spots) {
         if (S.room !== player.room || (S.kind === 'search' && S.searched) || (S.kind === 'alarm' && !alarmOn) || (bonus && !bonus.label(S))) continue;
-        const d = spotDistance(S, player);
+        const d = spotDistance(S, player) - (S.kind === 'blanket' && !nameKnown() ? 0.8 : 0);          // Kate's blanket wins from the cot, until you know her name
         if (d < bd) { bd = d; best = S; }
     }
     return best;
