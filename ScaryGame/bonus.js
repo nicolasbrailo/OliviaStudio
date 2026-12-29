@@ -114,7 +114,7 @@ function clearBonus() {
     bePlayer('playerTex', MY_VOICE); player.sprite.setAlpha(1).clearTint(); player.hidden = null;
     crawler.sprite.setScale(1.6).clearTint(); crawler.slow = 1; blackWant = 0; boss.sprite.setVisible(true); music.hush = 0;
 }
-function bePlayer(tex, voice, scale = 1.5) { player.sprite.setTexture(tex, 0).setScale(scale); player.voice = voice; }
+function bePlayer(tex, voice, scale = 1.5) { player.skinned = null; player.sprite.setTexture(tex, 0).setScale(scale); player.voice = voice; }
 
 function addCast(name, tex, voice, room, x, y, more = {}) {
     const R = ROOMS[room], o = { name, voice, room, gx: R.x0 + x, gy: R.y0 + y, path: [], walkT: 0, speed: 0.035, here: true, sprite: player.sprite.scene.add.sprite(0, 0, tex, 0).setOrigin(0.5, 0.95).setScale(1.5).setVisible(false), ...more };
@@ -246,6 +246,7 @@ function bonusEnd(scene, title, words) {
     const n = bonus.n;
     goal(''); runOver = true; useBtn.setVisible(false); Sounds.cheer();
     crawler.room = null; music.near = 1;
+    store.set('bonusWon', Math.max(store.get('bonusWon', 0), n));           // for skins.js: also the last one counts
     store.set('bonusMax', Math.max(store.get('bonusMax', 1), Math.min(BONUS.length, n + 1)));
     const k = bonusBigOf(n), more = n < BONUS.length;
     if (more && (bigChapter || n < bonusLast(k))) { runOver = false; bridgeTo(scene, n + 1); return; }

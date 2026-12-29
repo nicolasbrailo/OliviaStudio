@@ -47,6 +47,7 @@ function create() {
 function update() {
     if (titleOpen || gamePaused || runOver) return;
     if (!dreamEndT) updatePlayer(this);
+    wearSkin(this);
     updateMonster(this);
     if (runOver) return;
     updateSpots(this);

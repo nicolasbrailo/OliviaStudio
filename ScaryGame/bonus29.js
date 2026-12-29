@@ -220,6 +220,17 @@ const ACTS = {
         { turn: 0, small: 0.35, r: 'flat', o: [[0, '(You are as big as the wardrobe now. You stand between her and the door. She has a jar in her hand.)']], w: [['flat', '😱', 'I shout. I make my arms long. I show her ALL my teeth. She breathes in, and she stands still.', 'I am scared. And I stay here anyway.'], ['flat', '🤏', 'As small as a chair. As small as a cat. As small as a pea. Everything is so tall!', 'You are not so big when somebody looks at you.']], e: [['S', 'In you go. And this time, I shut the lid.'], [0, '(Click. It is quiet, and round, and made of glass.)']] },
         { turn: -1, small: 0.35, r: 'flat', o: [[0, '(But she does not carry you back to the basement. She puts you on her shelf, next to the photo.)']], w: [['flat', '🫙', 'From here I can see her bed. She says good night to the jar. She says it to ME.', 'You may stay there. A little bit of fear keeps me careful.']], e: [['M', 'Good night, Suzy. I am still here. But only a little.'], [0, '(You are home again. Small, under the light, close to her bed. Just like in the old days.)']] }]
 };
+// Pictures of the characters (also for skins.js): the whole one, only the head, and head + cloak to walk with
+const maskPic = (scene, M, i) => {
+    if (M.f) return !veryScary ? [monsterPic(scene, M.f), Phaser.Display.Color.HSVToRGB((i * 0.13) % 1, 0.45, 1).color] : [HFACE[M.f](scene)]; if (M.art) return [ART[M.art](scene)]; if (M.tex === 'teacherTex') makeTeacherTexture(scene); if (M.tex === 'ayaTex') ayaTexture(scene); if (M.tex === 'sisTex') lunaTexture(scene);
+    if (M.look) { const k = 'mask' + i; if (!scene.textures.exists(k)) makePersonTexture(scene, k, M.look); return [k]; } return [M.tex];
+};
+const maskHead = (scene, M, i) => { const src = maskPic(scene, M, i)[0], k = 'head' + src; if (scene.textures.exists(k)) return k; const im = scene.textures.get(src).getSourceImage(), t = scene.textures.createCanvas(k, 460, 560), c = t.getContext(); if (M.f) c.drawImage(im, 0, 0, 460, 560); else c.drawImage(im, 185, -10, 210, 256, 0, 0, 460, 560); c.globalCompositeOperation = 'destination-in'; c.translate(230, 280); c.scale(1, 1.22); const g = c.createRadialGradient(0, 0, 180, 0, 0, 229); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-230, -230, 460, 460); t.refresh(); return k; };
+const maskFig = (scene, M, i) => {
+    const k = 'fig' + maskPic(scene, M, i)[0], head = M.f || M.n === BEHIND_NAME; if (scene.textures.exists(k)) return k; const w = head ? 170 : 210, h = head ? 300 : 230, t = scene.textures.createCanvas(k, w, h), c = t.getContext();
+    if (head) { c.fillStyle = !veryScary ? '#5a4a7a' : '#0b090d'; c.beginPath(); c.moveTo(57, 147); c.lineTo(113, 147); c.lineTo(147, 296); c.lineTo(23, 296); c.fill(); c.drawImage(scene.textures.get(maskHead(scene, M, i)).getSourceImage(), 4, 0, 162, 197); } else { const im = scene.textures.get(maskPic(scene, M, i)[0]).getSourceImage(); if (im.width > 500) c.drawImage(im, 185, 0, 210, 230, 0, 0, 210, 230); else { const z = Math.min(210 / im.width, 230 / im.height); c.drawImage(im, 105 - im.width * z / 2, 230 - im.height * z, im.width * z, im.height * z); } }
+    for (let f = 0; f < 4; f++) t.add(f, 0, 0, 0, w, h); t.refresh(); return k;
+};
 function bonusEverybody(scene) {
     const B = bonus, K = picKit(scene), soft = !veryScary, FR = [110, 40, 580, 330], CREAM = '#eae4d8', SUZY = { name: PLAYER_NAME, voice: { v: 'amy', rate: 0.88 } };
     const dread = () => { if (!soft) Sounds.dread(); }, hush = on => { music.hush = on && Sounds.ctx ? Sounds.ctx.currentTime + 120 : 0; };
@@ -231,14 +242,11 @@ function bonusEverybody(scene) {
     Object.assign(B, { no: 1, night: 0.2, quiet: true, noHaunt: true, fresh: 0 }); partner.here = true; B.hud = () => `🎭 ${worn().length}/${MASKS.length}`; updateHud();
 
     // The picture of somebody: [texture, tint]. 🙂: the monsters are the silly one, in many colours
-    const pic = (M, i) => {
-        if (M.f) return soft ? [monsterPic(scene, M.f), Phaser.Display.Color.HSVToRGB((i * 0.13) % 1, 0.45, 1).color] : [HFACE[M.f](scene)]; if (M.art) return [ART[M.art](scene)]; if (M.tex === 'teacherTex') makeTeacherTexture(scene); if (M.tex === 'ayaTex') ayaTexture(scene); if (M.tex === 'sisTex') lunaTexture(scene);
-        if (M.look) { const k = 'mask' + i; if (!scene.textures.exists(k)) makePersonTexture(scene, k, M.look); return [k]; } return [M.tex];
-    };
+    const pic = (M, i) => maskPic(scene, M, i);
     const face = (M, i, x, y, w, h, depth = 1484) => { const [k, tint] = pic(M, i), o = K.add(scene.add.image(x, y, k, scene.textures.get(k).frameTotal > 1 ? 0 : undefined), depth); o.setScale(Math.min(w / o.width, h / o.height)); if (tint) o.setTint(tint); if (w < 100 && o.width > 500) { const s = h / 230; o.setScale(s).setCrop(185, 0, 210, 230).setY(y + 50 * s); } return o; };
 
     // Only the head out of a painted picture, with a soft edge: for walking about
-    const headTex = (M, i) => { const src = pic(M, i)[0], k = 'head' + src; if (scene.textures.exists(k)) return k; const im = scene.textures.get(src).getSourceImage(), t = scene.textures.createCanvas(k, 460, 560), c = t.getContext(); if (M.f) c.drawImage(im, 0, 0, 460, 560); else c.drawImage(im, 185, -10, 210, 256, 0, 0, 460, 560); c.globalCompositeOperation = 'destination-in'; c.translate(230, 280); c.scale(1, 1.22); const g = c.createRadialGradient(0, 0, 180, 0, 0, 229); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-230, -230, 460, 460); t.refresh(); return k; };
+    const headTex = (M, i) => maskHead(scene, M, i);
 
     // ---- The box comes ----
     const start = () => { appearIn(scene, 'flat', 4.5, 4.5, 1200); talk([[partner, 'Suzy, a box for you! It is full of masks. This one looks like ME!'], [player, 'And here is Pluto. And Granny. And oh no, Grizzlewick. Everybody is in here!'], [partner, 'Even you. Look, at the bottom. Put one on!']], box); };
@@ -277,11 +285,7 @@ function bonusEverybody(scene) {
     const spotIn = r => { const R = ROOMS[r]; for (const [x, y] of [[4.5, 4.5], [5.5, 4.5], [3.5, 3.5], [5.5, 5.5], [2.5, 2.5], [6.5, 2.5], [4.5, 2.5], [2.5, 5.5], [6.5, 1.5]]) if (y < R.h && x < R.w && !blocked(r, x, y)) return [x, y]; return [1.5, 1.5]; };
     // Owner: "make the right characters actually appear", "they arent talking": whoever speaks in a scene, or is
     // spoken to by name, stands there. Painted ones get a small picture of their own (head and cloak).
-    const figTex = (M, i) => {
-        const k = 'fig' + pic(M, i)[0], head = M.f || M.n === BEHIND_NAME; if (scene.textures.exists(k)) return k; const w = head ? 170 : 210, h = head ? 300 : 230, t = scene.textures.createCanvas(k, w, h), c = t.getContext();
-        if (head) { c.fillStyle = soft ? '#5a4a7a' : '#0b090d'; c.beginPath(); c.moveTo(57, 147); c.lineTo(113, 147); c.lineTo(147, 296); c.lineTo(23, 296); c.fill(); c.drawImage(scene.textures.get(headTex(M, i)).getSourceImage(), 4, 0, 162, 197); } else c.drawImage(scene.textures.get(pic(M, i)[0]).getSourceImage(), 185, 0, 210, 230, 0, 0, 210, 230);
-        for (let f = 0; f < 4; f++) t.add(f, 0, 0, 0, w, h); t.refresh(); return k;
-    };
+    const figTex = (M, i) => maskFig(scene, M, i);
     const actor = n => {
         const old = cast.find(o => o.name === n); if (old) return old; const i = MASKS.findIndex(M => M.n === n), M = MASKS[i], [k, tint] = pic(M, i), drawn = M.f || M.art, o = addCast(n, drawn ? figTex(M, i) : k, { v: M.v[0], rate: M.v[1] }, player.room, 1.5, 1.5, { here: false }), sp = o.sprite;
         if (drawn) sp.setScale(M.n === BEHIND_NAME ? 0.46 : 98 / 300); else if (['itTex', 'crawlTex', 'mummyTex'].includes(M.tex)) sp.setScale(Math.min(100 / sp.width, (M.tex === 'itTex' ? 118 : 84) / sp.height)); else sp.setScale(M.n === DOG_NAME ? 1.7 : M.tex === 'teacherTex' ? 1.3 : 1.5); if (tint && drawn) sp.setTint(tint); return o;

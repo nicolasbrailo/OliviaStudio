@@ -41,6 +41,7 @@ function setChapter(scene, n) {
     chapter = n;
     store.set('chapter', n);
     store.set('chapterMax', Math.max(n, store.get('chapterMax', 1)));
+    store.set('partMax', Math.max(n, store.get('partMax', 1)));             // New Game keeps this one (skins.js)
     updateHud();
     if (card) card.destroy();
     const T = (y, s, size, col) => scene.add.text(0, y, s, { fontSize: size, color: col, fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5);

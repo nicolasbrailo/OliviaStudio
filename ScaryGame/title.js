@@ -18,7 +18,7 @@ function openTitle(scene) {
     const credit = scene.add.text(400, 572, 'Music: "Evening of Chaos", "The House of Leaves", "Night Break"\nKevin MacLeod (incompetech.com), licensed under CC BY 4.0: creativecommons.org/licenses/by/4.0', { fontSize: '12px', color: '#a9a2bd', align: 'center' })
         .setOrigin(0.5).setScrollFactor(0).setDepth(5001);           // must stay: the songs are free only with this credit
     const sc = bigButton(scene, 400, 502, scaryLabel(), () => { nextScary(); sc.label.setText(scaryLabel()); }, { w: 300, h: 50, depth: 5001, color: 0x5a2a7a });
-    titleBits.push(bg, face, t, credit, sc,
+    titleBits.push(bg, face, t, credit, sc, skinButton(scene),
         bigButton(scene, 400, 225, `▶ Play: Chapter ${bigOf(store.get('chapter', 1))}`, () => { closeTitle(); startChapter(scene, store.get('chapter', 1)); }, { depth: 5001, w: 300, color: 0x7a2432 }),
         bigButton(scene, 400, 292, '📖 Chapters', () => openChapters(scene), { depth: 5001, w: 300, color: 0x2f6a5a }),
         bigButton(scene, 400, 359, '✨ New Game', () => confirmNewGame(scene), { w: 300, depth: 5001, color: 0x3a4a6a }),
