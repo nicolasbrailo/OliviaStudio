@@ -25,6 +25,17 @@ Object.assign(ART, {
     }),
     // Your room at night (580 x 330)
     nightRoom: s => paintArt(s, 'artNightRoom', 580, 330, (c, w, h) => { artFill(c, w, h, [[0, '#1c1a26'], [0.7, '#2c2836'], [0.71, '#0c0a10'], [0.73, '#1e1814'], [1, '#0c0908']]); for (let x = 0; x < w; x += 24) artBox(c, x, 0, 10, 232, 'rgba(0,0,0,.14)'); for (let x = -200; x < 800; x += 62) artLine(c, [[290 + (x - 290) * 0.6, 241], [x, 330]], 1.4, 'rgba(0,0,0,.5)'); artGlow(c, 290, 130, 230, '120,130,170', 0.16); for (const x of [0, 580]) artGlow(c, x, 165, 210, '0,0,0', 0.8); artOld(c, w, h, 40); }),
+    // Afterstep, at last (580 x 330): far too tall for the room, huge kind eyes, a shy little smile, your shoe
+    afterstep: s => paintArt(s, 'artAfterstep', 580, 330, (c, w, h) => {
+        artFill(c, w, h, [[0, '#1a1410'], [1, '#080605']]); artGlow(c, 290, 150, 280, '200,140,80', 0.35); for (let x = 0; x < w; x += 26) artBox(c, x, 0, 10, h, 'rgba(0,0,0,.14)');
+        artPoly(c, [[120, 330], [172, 214], [236, 176], [344, 176], [408, 214], [460, 330]], '#07070a'); for (let i = 0; i < 46; i++) { const x = artR(140, 440); artLine(c, [[x, artR(200, 250)], [x + artR(-12, 12), 330]], 1.4, 'rgba(70,64,76,.35)'); }
+        for (let i = 0; i < 70; i++) { const m = i % 2 ? 1 : -1; artLine(c, [[290 + m * artR(0, 40), artR(0, 14)], [290 + m * artR(70, 92), artR(60, 120)], [290 + m * artR(70, 116), artR(170, 236)]], artR(1, 3.4), '#0b090c'); }
+        const g = c.createRadialGradient(276, 90, 8, 290, 110, 130); g.addColorStop(0, '#d6cec4'); g.addColorStop(0.6, '#8d857e'); g.addColorStop(1, '#1b1716'); c.fillStyle = g; c.beginPath(); c.ellipse(290, 104, 70, 116, 0, 0, 7); c.fill();
+        for (const k of [-1, 1]) { const x = 290 + k * 31; artGlow(c, x, 96, 46, '30,20,22', 0.9); artOval(c, x, 96, 24, 29, '#0a0708'); artGlow(c, x, 100, 22, '255,196,110', 0.75); artOval(c, x, 100, 10, 12, '#ffd690'); artOval(c, x, 101, 5, 7, '#1a0c06'); artOval(c, x - 6, 88, 4, 5, '#ffffff'); artLine(c, [[x - k * 18, 54], [x, 58], [x + k * 22, 68]], 3, '#3a302c'); }
+        artLine(c, [[262, 166], [276, 174], [290, 176], [304, 174], [318, 166]], 3.4, '#2a1a18'); artLine(c, [[258, 162], [263, 168]], 2, '#2a1a18'); artLine(c, [[322, 162], [317, 168]], 2, '#2a1a18');
+        for (const m of [-1, 1]) { artLine(c, [[290 + m * 128, 330], [290 + m * 112, 290], [290 + m * 58, 280]], 24, '#0b0a0e'); for (let f = 0; f < 5; f++) artLine(c, [[290 + m * 62, 270 + f * 7], [290 + m * (30 - f * 2), 262 + f * 11], [290 + m * (8 + f * 2), 270 + f * 11]], 6, f % 2 ? '#8d857e' : '#a39a92'); }
+        artPoly(c, [[244, 268], [266, 246], [284, 250], [300, 266], [334, 272], [340, 288], [246, 288]], '#a8443c'); artPoly(c, [[244, 286], [341, 286], [341, 295], [244, 295]], '#efe6d6'); for (let i = 0; i < 3; i++) artLine(c, [[280 + i * 10, 256 + i * 6], [290 + i * 10, 250 + i * 7]], 2.6, '#efe6d6'); artOld(c, w, h, 26);
+    }),
     // The tunnel (580 x 330)
     tunnel: s => paintArt(s, 'artTunnel', 580, 330, (c, w, h) => { artBox(c, 0, 0, w, h, '#0a0806'); for (let i = 0; i < 9; i++) { const k = 1 - i / 9, z = k * k; artOval(c, 290 + Math.sin(i * 1.7) * 7, 172 + i, 340 * z + 14, 214 * z + 10, `rgb(${Math.round(50 * z + 5)},${Math.round(39 * z + 4)},${Math.round(31 * z + 4)})`); for (let r = 0; r < 14; r++) { const a = artR(0, 6.28), X = 290 + Math.cos(a) * (320 * z + 10), Y = 172 + Math.sin(a) * (200 * z + 8); artLine(c, [[X, Y], [X + artR(-26, 26) * z, Y + artR(8, 46) * z]], 2.6 * z + 0.4, '#0b0705'); } } artOval(c, 290, 180, 14, 10, '#020101'); artOld(c, w, h, 30); })
 });
@@ -177,14 +188,21 @@ function bonusBehind(scene) {
     // ---- Home ----
     const fin = () => {
         B.night = 0.25; partner.here = true; appearIn(scene, 'flat', 4.5, 4.5, 1200); const end = () => bonusEnd(scene, soft ? 'SAFE AND WARM' : 'DON\'T TURN AROUND', soft ? `${BEHIND_NAME} walks behind you. For ever.\nAnd that is a good thing! 👣` : 'Can you still hear the steps behind you?\nGood. 👣');
-        talk([[partner, 'Suzy! There you are! Tea is ready. Why do you walk backwards?'], [player, `I met ${BEHIND_NAME}. It walks behind me, and it is very kind. And very tall.`], [null, '(Step, step, step. And one step more. It sounds nice now.)'], [player, 'Good night, whoever you are. And thank you for the blanket.']], () => { if (soft) end(); else after(end); });
+        talk([[partner, 'Suzy! There you are! Tea is ready. Why do you walk backwards?'], [player, `I met ${BEHIND_NAME}. It walks behind me, and it is very kind. And very tall.`], [null, '(Step, step, step. And one step more. It sounds nice now.)'], [player, 'Good night, whoever you are. And thank you for the blanket.']], () => ask(() => { if (soft) end(); else after(end); }));
+    };
+    // Owner: "why cant you look at afterstep any time of the chapter": because Facewell would then be
+    // behind you. Now it is gone, so here, once, you may ("you decide": super creepy but nice)
+    const ask = then => talk([[null, `(${FRONT_NAME} is gone. It is safe now. Somebody stands behind you, very quietly.)`], [BEHIND, 'If you want, you may turn around now. Only once.']], () => choose('Turn around?', '👀 Yes', () => look(then), '👣 No', () => talk([[BEHIND, 'That is all right. I am a bit shy, too.'], [null, '(In the morning, your lost shoe stands next to your bed. It is very clean.)']], then)));
+    const look = then => {
+        hush(1); back(); const im = cut(K.add(scene.add.image(400, 205, ART.afterstep(scene)).setAlpha(0), 1484)), w = words(), L = { 20: 'You turn around. Very slowly.', 250: 'It is so tall that it has to bend down.', 480: soft ? 'Hello!' : '...', 640: 'It has your shoe.' };
+        K.wait(860, () => chat([[BEHIND, 'I am sorry that I pulled your foot. The light in the tunnel was its smile. I wanted to pull you BACK.'], [player, 'You were saving me! The whole time! You have very nice eyes.'], [BEHIND, 'Nobody has ever looked at me before. Everybody runs away. Good night, Suzy.']], then), t => { if (L[t]) w.setText(L[t]); if (t < 420 && t % Math.max(24, 56 - (t >> 4)) === 0) Sounds.heartbeat(0.5); if (t === 200) Sounds.breath(); im.setAlpha(ease(t, 200, 520)).setScale(1.5 - ease(t, 200, 700) * 0.46).setY(205 + (1 - ease(t, 200, 700)) * 60); if (t === 640) Sounds.keyFound(); });
     };
     const after = end => {
         hush(1); back(); const w = K.text(400, 280, '', '26px', CREAM), g = top(), L = { 30: 'So do not worry about the steps behind you.', 260: 'Worry when they STOP.', 470: '...', 640: 'Because then you should ask yourself:', 850: 'what is in FRONT of you?', 1080: '' };
         K.wait(1230, () => jump(() => { hush(0); end(); }, 14), t => { if (L[t] !== undefined) w.setText(L[t]); if (t < 440 && t % 46 === 0) Sounds.step(0.32); if (t > 640 && t % Math.max(16, 46 - Math.floor((t - 640) / 18)) === 0) Sounds.heartbeat(0.55); g.clear(); const o = ease(t, 900, 1060) * 0.35; if (o) for (const m of [-1, 1]) g.fillStyle(0xe8dccb, o).fillCircle(400 + m * 118, 210, 5); });
     };
 
-    B.label = () => null; B.use = () => {}; B.shut = () => 'Not now!'; B.start = { start, home, torch, ladder, windows, wardrobe, breathe, cams, chair5, crawl, both, hug, fin, after };       // for the tests
+    B.label = () => null; B.use = () => {}; B.shut = () => 'Not now!'; B.start = { start, home, torch, ladder, windows, wardrobe, breathe, cams, chair5, crawl, both, hug, fin, look, after };       // for the tests
     B.run = () => { if (B.again) { const f = B.again; B.again = null; f(); } };
     start();
 }
