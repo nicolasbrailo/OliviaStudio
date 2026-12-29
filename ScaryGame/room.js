@@ -316,6 +316,15 @@ const ROOMS = {
         name: 'Your new bedroom', extra: true, x0: 2050, y0: 0, w: 9, h: 8, floor: [0x5e4238, 0x543a32], wall: 0x5a3644, rug: [3, 3, 3, 2, 0x7a2a34], links: {}, candles: [{ x: 3.5, y: 0.5, h: 34 }, { x: 7.5, y: 6.5, h: 0 }], windows: [['left', 5, 6.4]], pictures: [['back', 5.2, 6]],
         furn: [{ name: 'bed', kind: 'decor', x: 0, y: 0, w: 3, d: 1, h: 20, color: 0x6a3a5a, style: 'bed' }, { name: 'night table', kind: 'decor', x: 3, y: 0, w: 1, d: 1, h: 34, color: 0x6a4a34, style: 'drawers' }, { name: 'radio table', kind: 'decor', x: 7, y: 0, w: 1, d: 1, h: 30, color: 0x7a5a3c, style: 'box' }]
     },
+    // The island with no birds (bonus25.js)
+    island: {
+        name: 'The beach', extra: true, open: true, x0: 2090, y0: 0, w: 13, h: 10, floor: [0x8a7c5a, 0x827452], wall: 0x20283a, links: {}, candles: [{ x: 3.5, y: 4.5, h: 0 }, { x: 9.5, y: 6.5, h: 0 }, { x: 6.5, y: 2.5, h: 0 }], windows: [], pictures: [],
+        furn: [[1, 0, 40], [4, 0, 58], [7, 0, 74], [10, 0, 52], [12, 3, 34]].map(([x, y, h]) => ({ name: 'spiky rock', kind: 'decor', x, y, w: 1, d: 1, h, color: 0x4a4e58 }))
+    },
+    village: {
+        name: 'The village', extra: true, open: true, x0: 2130, y0: 0, w: 12, h: 10, floor: [0x5e6048, 0x565842], wall: 0x20283a, links: {}, candles: [{ x: 2.5, y: 3.6, h: 0 }, { x: 8.5, y: 4.5, h: 0 }, { x: 5.5, y: 8.5, h: 0 }], windows: [], pictures: [],
+        furn: [...[[1, 1], [5, 0], [9, 0]].map(([x, y], i) => ({ name: 'house', kind: 'decor', x, y, w: 2, d: 2, h: 60, color: [0x6a5a48, 0x5a4a52, 0x4a5a5a][i] })), { name: 'sign', kind: 'decor', x: 2, y: 7, w: 1, d: 1, h: 30, color: 0x7a5a3c, style: 'letter' }]
+    },
     // ---- Daytime: your own home and work (dream.js, phase 'morning') ----
     flat: {
         name: 'Your home', day: true, x0: 440, y0: 0, w: 8, h: 6, floor: [0xc79f74, 0xbb9267], wall: 0x8fb3c9, rug: [3, 3, 3, 2, 0xd98a6a],
