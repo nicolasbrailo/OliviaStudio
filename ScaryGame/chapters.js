@@ -1,17 +1,26 @@
 // ===========================
-// THE 20 CHAPTERS
+// THE 3 CHAPTERS (made of 20 parts)
 // ===========================
 // Owner asked: "make it so that it is in chapters and there are 20 chapters".
+// Later: "make all of the chapters not bonus ones all bunched up into 3
+// chapters and you think of scary names" = BIG_CHAPTERS. The player only sees
+// those 3; the old 20 are the parts inside them (all code and saves count
+// parts), and their names show small on the screen when a part begins.
 // chapterNow() works out the chapter from where the story is (dream.js), so
 // nothing has to announce it. A new chapter shows a card and is saved
 // (store 'chapter' = where Play continues, 'chapterMax' = unlocked in the
 // 📖 Chapters menu). startChapter(scene, n) sets the whole story up to
-// begin at chapter n: add a case there when adding a chapter.
+// begin at part n: add a case there when adding a part.
 
 // The names are the owner's own, in their order:
 const CHAPTERS = ['The Abandoned City', 'Then Reality', 'The Dolly\'s Song', 'The Case', 'The House', 'Run!', 'More and More',
     'The New Beginning', 'The Family', 'Hide or Die', 'It\'s Not the End', 'When Will It End?', 'Hide or Freak', 'This Is My Town',
     'EEK! He...', 'More Monsters', 'We\'re Trapped', 'It\'s Done, Right?', 'Escape', 'The End'];
+const BIG_CHAPTERS = [
+    { from: 1, icon: '🌃', name: 'The City That Dreams of You', color: 0x2f3a6a },      // dream, home, work
+    { from: 5, icon: '🏚️', name: 'It Is Already Inside', color: 0x6a2432 },             // the house
+    { from: 12, icon: '🚪', name: 'Nobody Gets Out', color: 0x4a2a66 }];                 // the real city, the end
+const bigOf = part => BIG_CHAPTERS.filter(C => part >= C.from).length;      // part 1-20 -> chapter 1-3 (0 -> 0)
 const TALK_CHAPTERS = [1, 12, 17, 20];      // these begin with a conversation; others wait until the talking stops
 let chapter = 0, card = null;
 
@@ -28,13 +37,16 @@ function updateChapter(scene) {
     if (n !== chapter && !dreamEndT && (!talking.on || TALK_CHAPTERS.includes(n))) setChapter(scene, n);
 }
 function setChapter(scene, n) {
+    const big = bigOf(n), isNew = big !== bigOf(chapter);
     chapter = n;
     store.set('chapter', n);
     store.set('chapterMax', Math.max(n, store.get('chapterMax', 1)));
     updateHud();
     if (card) card.destroy();
     const T = (y, s, size, col) => scene.add.text(0, y, s, { fontSize: size, color: col, fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5);
-    const c = card = scene.add.container(400, 470, [T(-20, `Chapter ${n}`, '20px', '#d6cfe4'), T(14, CHAPTERS[n - 1], '34px', '#ffd76a')]).setDepth(1490).setAlpha(0);
+    const c = card = scene.add.container(400, 470, isNew
+        ? [T(-24, `Chapter ${big}`, '22px', '#d6cfe4'), T(12, BIG_CHAPTERS[big - 1].name, '36px', '#ff6a5a'), T(46, CHAPTERS[n - 1], '18px', '#ffd76a')]
+        : [T(14, CHAPTERS[n - 1], '22px', '#ffd76a')]).setDepth(1490).setAlpha(0);
     c.list.forEach(t => t.setScrollFactor(0)); c.setScrollFactor(0);
     scene.tweens.add({ targets: c, alpha: 1, duration: 350, hold: 2300, yoyo: true, onComplete: () => { if (card === c) card = null; c.destroy(); } });
 }
@@ -110,11 +122,11 @@ function startChapter(scene, n) {
 function openChapters(scene) {
     const bits = [dimScreen(scene, 5300, 0.94)], close = () => bits.forEach(b => b.destroy()), max = store.get('chapterMax', 1);
     bits.push(scene.add.text(400, 38, '📖 Chapters', { fontSize: '30px', color: '#ffd76a', fontStyle: 'bold' }).setOrigin(0.5).setScrollFactor(0).setDepth(5301));
-    CHAPTERS.forEach((name, i) => {
-        const open = i < max;
-        const b = bigButton(scene, 106 + (i % 4) * 196, 112 + Math.floor(i / 4) * 86, open ? `${i + 1}\n${name}` : `${i + 1}\n🔒`,
-            () => { if (open) { close(); closeTitle(); startChapter(scene, i + 1); } },
-            { depth: 5301, w: 186, h: 74, fontSize: '14px', color: open ? 0x4a3a66 : 0x2a2a32 });
+    BIG_CHAPTERS.forEach((C, i) => {
+        const open = max >= C.from;
+        const b = bigButton(scene, 400, 140 + i * 130, open ? `${C.icon} Chapter ${i + 1}\n${C.name}` : `🔒 Chapter ${i + 1}\n???`,
+            () => { if (open) { close(); closeTitle(); startChapter(scene, C.from); } },
+            { depth: 5301, w: 600, h: 110, fontSize: '28px', color: open ? C.color : 0x2a2a32 });
         b.label.setAlign('center').setAlpha(open ? 1 : 0.5);
         bits.push(b);
     });

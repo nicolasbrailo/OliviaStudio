@@ -19,7 +19,7 @@ function openTitle(scene) {
         .setOrigin(0.5).setScrollFactor(0).setDepth(5001);           // must stay: the songs are free only with this credit
     const sc = bigButton(scene, 400, 502, scaryLabel(), () => { nextScary(); sc.label.setText(scaryLabel()); }, { w: 300, h: 50, depth: 5001, color: 0x5a2a7a });
     titleBits.push(bg, face, t, credit, sc,
-        bigButton(scene, 400, 225, `▶ Play: Chapter ${store.get('chapter', 1)}`, () => { closeTitle(); startChapter(scene, store.get('chapter', 1)); }, { depth: 5001, w: 300, color: 0x7a2432 }),
+        bigButton(scene, 400, 225, `▶ Play: Chapter ${bigOf(store.get('chapter', 1))}`, () => { closeTitle(); startChapter(scene, store.get('chapter', 1)); }, { depth: 5001, w: 300, color: 0x7a2432 }),
         bigButton(scene, 400, 292, '📖 Chapters', () => openChapters(scene), { depth: 5001, w: 300, color: 0x2f6a5a }),
         bigButton(scene, 400, 359, '✨ New Game', () => confirmNewGame(scene), { w: 300, depth: 5001, color: 0x3a4a6a }),
         bigButton(scene, 400, 426, '⚙️ Options', () => openOptions(scene, 5100, () => sc.label.setText(scaryLabel())), { w: 300, depth: 5001, color: 0x4a3a66 }));

@@ -20,7 +20,7 @@ function createSpotsUI(scene) {
     useBtn.setVisible(false);
     searchBar = scene.add.graphics().setDepth(1450);
 }
-function updateHud() { if (bonus) { hud.setText(`${bigChapter ? '🎬' : '⭐'} ${bonus.n}/${BONUS.length}   ${bonus.hud()}`); return; } hud.setText(`${phase === 'dream' ? '💤 Dream' : phase === 'morning' ? '☀️ Morning' : finale ? (finale === 2 ? '🗝️ 0/1' : '🏃') : phase === 'city' ? `🔌 ${hasFuse ? 1 : 0}/1` : `🔎 ${keysFound}/${KEYS_NEEDED}${frontKey ? ' 🗝️' : ''}`}   📖 ${Math.max(1, chapter)}/20`); }
+function updateHud() { if (bonus) { hud.setText(`${bigChapter ? '🎬' : '⭐'} ${bonus.n}/${BONUS.length}   ${bonus.hud()}`); return; } hud.setText(`${phase === 'dream' ? '💤 Dream' : phase === 'morning' ? '☀️ Morning' : finale ? (finale === 2 ? '🗝️ 0/1' : '🏃') : phase === 'city' ? `🔌 ${hasFuse ? 1 : 0}/1` : `🔎 ${keysFound}/${KEYS_NEEDED}${frontKey ? ' 🗝️' : ''}`}   📖 ${Math.max(1, bigOf(chapter))}/${BIG_CHAPTERS.length}`); }
 function caption(text, frames = 170) { captionText.setText(text).setAlpha(1); captionFrames = frames; }
 
 function spotDistance(S, who) {
