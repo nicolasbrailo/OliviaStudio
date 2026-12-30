@@ -6,11 +6,10 @@
 // the voice change, the story stays Suzy's; in mirrors you still see Suzy). Not in bonus 44, that one
 // has its own masks. Store 'skin' = who you are, 'skinsSeen' = no "NEW" any more, 'bonusWon' / 'partMax'
 // = how far you got (New Game keeps all of them).
-// A new character: one row in PLAY_AS (and it needs a row in MASKS of bonus29.js, or its own like Ray).
+// A new character: one row in PLAY_AS (and it needs a row in MASKS, see bonus29.js and Ray in bonus30.js).
 
-const RAY_MASK = { n: LODGER_NAME, f: 'ray', v: ['hfc_male', 0.78] };
 // Who finished bonus 45 before this file existed has no 'bonusWon': played it, and the chapter is back at its beginning
-const wonRay = () => !!store.get('times', {}).b45 && bonusAt(3) === BONUS_BIG[2].from;
+const wonRay = () => { const won = !!store.get('times', {}).b45 && bonusAt(3) === BONUS_BIG[2].from; if (won) store.set('bonusWon', 45); return won; };      // written down: bonusAt changes again
 const partWon = n => storyDone() || store.get('partMax', store.get('chapterMax', 1)) > n || store.get('chapterMax', 1) > n, bonusWon = n => store.get('bonusMax', 1) > n || store.get('bonusWon', 0) >= n || (n === 45 && wonRay());
 const inStory = n => [() => partWon(n), `Play the story, chapter ${bigOf(n)}!`], inBonus = n => [() => bonusWon(n), `Finish bonus part ${n}: ${BONUS[n - 1]}`];
 const PLAY_AS = [
@@ -19,7 +18,7 @@ const PLAY_AS = [
     [KID_NAME, ...inBonus(31)], [TAILOR_NAME, ...inBonus(32)], [FACELESS_NAME, ...inBonus(33)], [SIS_NAME, ...inBonus(34)], [THIEF_NAME, ...inBonus(35)], [ICEMAN_NAME, ...inBonus(36)], ['Granny', ...inBonus(36)], [PUPPET_NAME, ...inBonus(37)],
     [HOUR_NAME, ...inBonus(38)], [HOUSE_NAME, ...inBonus(39)], [CAPTAIN_NAME, ...inBonus(40)], [BEAST_NAME, ...inBonus(40)], [NURSE_NAME, ...inBonus(41)], [BEHIND_NAME, ...inBonus(42)], [FRONT_NAME, ...inBonus(42)], [KID_BELOW, ...inBonus(43)], [FEAR_NAME, ...inBonus(43)], [LODGER_NAME, ...inBonus(45)]
 ];
-const skinMask = n => n === LODGER_NAME ? [RAY_MASK, 32] : [MASKS.find(M => M.n === n), MASKS.findIndex(M => M.n === n)];
+const skinMask = n => [MASKS.find(M => M.n === n), MASKS.findIndex(M => M.n === n)];
 const skinsOpen = () => PLAY_AS.filter(([, ok]) => ok()).map(([n]) => n), skinNow = () => { const n = store.get('skin', PLAYER_NAME), row = PLAY_AS.find(s => s[0] === n); return row && row[1]() ? n : PLAYER_NAME; };
 
 // The walking picture of somebody: [texture, size]. Every one has the 4 frames of a person.
