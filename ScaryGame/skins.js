@@ -16,7 +16,7 @@ const PLAY_AS = [
     [PLAYER_NAME, () => true, ''], [PARTNER_NAME, () => true, ''], [DOLL_NAME, ...inStory(3)], ['The Boss', ...inStory(4)], ['Paper King', ...inStory(1)], ['IT', ...inStory(10)], ['Skitterbone', () => storyDone(), 'Finish the story!'],
     ['Rattlegrim', ...inBonus(18)], [TEACHER_NAME, ...inBonus(16)], [CLERK_NAME, ...inBonus(19)], ['THE END', ...inBonus(20)], [DOG_NAME, ...inBonus(22)], [FRIEND_NAME, ...inBonus(24)], ['The Lady', ...inBonus(28)], [BDAY_NAME, ...inBonus(29)], [NINE_NAME, ...inBonus(30)],
     [KID_NAME, ...inBonus(31)], [TAILOR_NAME, ...inBonus(32)], [FACELESS_NAME, ...inBonus(33)], [SIS_NAME, ...inBonus(34)], [THIEF_NAME, ...inBonus(35)], [ICEMAN_NAME, ...inBonus(36)], ['Granny', ...inBonus(36)], [PUPPET_NAME, ...inBonus(37)],
-    [HOUR_NAME, ...inBonus(38)], [HOUSE_NAME, ...inBonus(39)], [CAPTAIN_NAME, ...inBonus(40)], [BEAST_NAME, ...inBonus(40)], [NURSE_NAME, ...inBonus(41)], [BEHIND_NAME, ...inBonus(42)], [FRONT_NAME, ...inBonus(42)], [KID_BELOW, ...inBonus(43)], [FEAR_NAME, ...inBonus(43)], [LODGER_NAME, ...inBonus(45)]
+    [HOUR_NAME, ...inBonus(38)], [HOUSE_NAME, ...inBonus(39)], [CAPTAIN_NAME, ...inBonus(40)], [BEAST_NAME, ...inBonus(40)], [NURSE_NAME, ...inBonus(41)], [BEHIND_NAME, ...inBonus(42)], [FRONT_NAME, ...inBonus(42)], [KID_BELOW, ...inBonus(43)], [FEAR_NAME, ...inBonus(43)], [LODGER_NAME, ...inBonus(45)], [NIGHT_NAME, ...inBonus(46)], [DAWN_NAME, ...inBonus(46)]
 ];
 const skinMask = n => [MASKS.find(M => M.n === n), MASKS.findIndex(M => M.n === n)];
 const skinsOpen = () => PLAY_AS.filter(([, ok]) => ok()).map(([n]) => n), skinNow = () => { const n = store.get('skin', PLAYER_NAME), row = PLAY_AS.find(s => s[0] === n); return row && row[1]() ? n : PLAYER_NAME; };

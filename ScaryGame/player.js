@@ -22,7 +22,7 @@ function createPlayer(scene) {
         sprite: scene.add.sprite(0, 0, 'playerTex', FRAME.STAND).setOrigin(0.5, 0.95).setScale(1.5)
     };
     keys = scene.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D');
-    scene.input.keyboard.on('keydown', e => { if ((e.code === 'KeyE' || e.code === 'Space') && !e.repeat && canPlay()) useNearest(); });
+    scene.input.keyboard.on('keydown', e => { if (((e.code === 'KeyE' && !twoReady()) || e.code === 'Space') && !e.repeat && canPlay()) useNearest(); });
     scene.input.on('pointerdown', p => {
         if (!canPlay() || p.button !== 0) return;
         if (player.hidden) { stopHiding(); return; }

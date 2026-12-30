@@ -39,6 +39,14 @@ const HFACE = {
     }),
     lady: s => facePaint(s, 'hfLady', c => { for (const k of [ART.face(s), ART.eyes(s, false), ART.mouth(s, false)]) c.drawImage(s.textures.get(k).getSourceImage(), -160, 10, 774, 560); }),
     rattle: s => facePaint(s, 'hfRattle', c => { c.translate(0, 560); c.scale(1, -1); c.drawImage(s.textures.get(ART.rattle(s)).getSourceImage(), -160, 0, 774, 560); }),
+    // Nightgorge (bonus31.js). He is made of night. There are stars in him, and teeth, and something bright far down in his throat
+    gorge: s => facePaint(s, 'hfGorge', c => {
+        artGlow(c, 230, 290, 290, '40,60,130', 0.5); artOval(c, 230, 285, 176, 262, '#020309'); const g = c.createRadialGradient(200, 160, 20, 230, 290, 270); g.addColorStop(0, '#34406e'); g.addColorStop(0.5, '#141a36'); g.addColorStop(1, '#04050c'); c.fillStyle = g; c.beginPath(); c.ellipse(230, 285, 168, 254, 0, 0, 7); c.fill();
+        for (let i = 0; i < 90; i++) { const a = artR(0, 6.28), r = Math.sqrt(Math.random()); artOval(c, 230 + Math.cos(a) * r * 160, 285 + Math.sin(a) * r * 246, artR(0.6, 2), artR(0.6, 2), `rgba(220,228,255,${artR(0.2, 0.9)})`); }
+        for (const k of [-1, 1]) { artGlow(c, 230 + k * 70, 170, 74, '0,0,4', 0.95); artPoly(c, [[230 + k * 26, 192], [230 + k * 66, 144], [230 + k * 118, 150], [230 + k * 92, 196]], '#000004'); artGlow(c, 230 + k * 72, 172, 34, '255,214,120', 0.9); artOval(c, 230 + k * 72, 172, 8, 14, '#fff2c0'); artOval(c, 230 + k * 72, 172, 2.6, 12, '#100804'); }
+        c.fillStyle = '#000002'; c.beginPath(); c.moveTo(82, 300); c.quadraticCurveTo(230, 260, 378, 300); c.quadraticCurveTo(372, 520, 230, 524); c.quadraticCurveTo(88, 520, 82, 300); c.fill(); artGlow(c, 230, 420, 110, '255,150,50', 0.75); artGlow(c, 230, 428, 44, '255,236,170', 0.95);
+        for (let i = 0; i < 15; i++) { const x = 92 + i * 19.7, e = Math.sin(i / 14 * 3.14); artPoly(c, [[x - 9, 300 - e * 20], [x + 9, 300 - e * 20], [x + artR(-3, 3), 340 - e * 12 + artR(0, 34)]], i % 2 ? '#d6d2c4' : '#aeb0b8'); if (i > 1 && i < 13) artPoly(c, [[x - 9, 474 + e * 48], [x + 9, 474 + e * 48], [x + artR(-3, 3), 428 + e * 44 - artR(0, 26)]], i % 2 ? '#c4c0b4' : '#9c9ea8'); } artOld(c, 460, 560, 40);
+    }),
     // The shadow tailor (bonus17.js): a top hat, button eyes and a mouth sewn shut
     tailor: s => facePaint(s, 'hfTailor', c => {
         artGlow(c, 230, 300, 270, '60,50,70', 0.5); artOval(c, 230, 320, 142, 222, '#000'); const g = c.createRadialGradient(200, 240, 20, 230, 320, 230); g.addColorStop(0, '#e8e2d2'); g.addColorStop(0.65, '#a39a8c'); g.addColorStop(1, '#2c262e'); c.fillStyle = g; c.beginPath(); c.ellipse(230, 320, 136, 216, 0, 0, 7); c.fill(); artBox(c, 110, 0, 240, 140, '#09080c'); artBox(c, 34, 130, 392, 30, '#09080c'); artBox(c, 110, 100, 240, 26, '#5a2430');
@@ -184,7 +192,7 @@ jumpScare = (scene, then) => {
     scene.time.delayedCall(320, () => { showFace(scene, 'it', 4401); Sounds.jolt(); const o = { t: 0 }; scene.tweens.add({ targets: o, t: FACE_T, duration: 1230, onUpdate: () => moveFace(o.t), onComplete: () => { dropFace(); black.destroy(); then(); } }); });
 };
 // Caught in a bonus chapter (not where you play the monster, or for a wrong answer)
-const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine', 31: 'nine', 32: 'tailor', 33: 'blank', 34: 'scrib', 35: 'mouths', 36: 'ice', 37: 'wood', 38: 'hour', 39: 'house', 40: 'deep', 41: 'hush', 42: 'front', 43: 'fear', 44: 'blank', 45: 'ray' };
+const calmTry = tryAgain, NO_JUMP = [1, 3, 4, 5, 9, 10, 20, 25], CATCH_FACE = { 2: 'rattle', 13: 'rattle', 14: 'rattle', 28: 'lady', 29: 'rattle', 30: 'nine', 31: 'nine', 32: 'tailor', 33: 'blank', 34: 'scrib', 35: 'mouths', 36: 'ice', 37: 'wood', 38: 'hour', 39: 'house', 40: 'deep', 41: 'hush', 42: 'front', 43: 'fear', 44: 'blank', 45: 'ray', 46: 'gorge', 47: 'rattle' };
 // A monster you look at in a game: its real face, or on 🙂 a silly, fluffy one
 const monsterPic = (s, key) => veryScary ? HFACE[key](s) : facePaint(s, 'hfSilly', c => {
     for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; artOval(c, 230 + Math.cos(a) * 158, 290 + Math.sin(a) * 200, 34, 34, '#8a78b8'); } artOval(c, 230, 290, 168, 210, '#9a88c8');

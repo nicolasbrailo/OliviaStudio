@@ -37,6 +37,7 @@ function create() {
     createHorror(scene);
     createHaunt(scene);
     createPause(scene);
+    createTrophies(scene);
     iconButton(scene, 720, 30, Sounds.muted ? '🔇' : '🔊', b => { Sounds.setMuted(!Sounds.muted); b.setText(Sounds.muted ? '🔇' : '🔊'); });
     lookAtRoom(scene, currentRoomKey);
     updateHud();
@@ -59,6 +60,7 @@ function update() {
     updateBonus(this);
     updateHorror();
     updatePluto(this);
+    updateTrophies(this);
     updateMummies(this);
     updateSong(this);
     updateDream(this);
