@@ -9,7 +9,9 @@
 // A new character: one row in PLAY_AS (and it needs a row in MASKS of bonus29.js, or its own like Ray).
 
 const RAY_MASK = { n: LODGER_NAME, f: 'ray', v: ['hfc_male', 0.78] };
-const partWon = n => storyDone() || store.get('partMax', store.get('chapterMax', 1)) > n || store.get('chapterMax', 1) > n, bonusWon = n => store.get('bonusMax', 1) > n || store.get('bonusWon', 0) >= n;
+// Who finished bonus 45 before this file existed has no 'bonusWon': played it, and the chapter is back at its beginning
+const wonRay = () => !!store.get('times', {}).b45 && bonusAt(3) === BONUS_BIG[2].from;
+const partWon = n => storyDone() || store.get('partMax', store.get('chapterMax', 1)) > n || store.get('chapterMax', 1) > n, bonusWon = n => store.get('bonusMax', 1) > n || store.get('bonusWon', 0) >= n || (n === 45 && wonRay());
 const inStory = n => [() => partWon(n), `Play the story, chapter ${bigOf(n)}!`], inBonus = n => [() => bonusWon(n), `Finish bonus part ${n}: ${BONUS[n - 1]}`];
 const PLAY_AS = [
     [PLAYER_NAME, () => true, ''], [PARTNER_NAME, () => true, ''], [DOLL_NAME, ...inStory(3)], ['The Boss', ...inStory(4)], ['Paper King', ...inStory(1)], ['IT', ...inStory(10)], ['Skitterbone', () => storyDone(), 'Finish the story!'],

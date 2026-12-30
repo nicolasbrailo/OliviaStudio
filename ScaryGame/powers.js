@@ -183,18 +183,33 @@ function powNotice(scene, n) {
     const met = pow.met, line = (k, who, text) => { met[k] = true; pow.quiet = 0; pow.raw = true; say(who, text, 5000); pow.raw = false; };
     if (!met.boss && phase === 'morning' && player.room === boss.room) line('boss', boss, n === 'The Boss' ? 'Wait a moment. I am the boss here. So who are you?' : `Is that really you, ${spokenName()}? Then you are my detective today.`);
     else if (!met.partner && partner.here && partner.room === player.room && partner.sprite.visible) line('partner', partner, POWERS[n].hi);
-    else if (!met.doll && song.hushed && ROOMS[player.room].song) { met.doll = true; pow.quiet = 0; const t = n === DOLL_NAME ? 'You have my face and my dress. Are you me?' : `You are not ${PLAYER_NAME}. You are ${spokenName()}, and I know you.`; speak(DOLL_VOICE, t); caption(`"${t}"`, 260); }
+    else if (!met.doll && song.hushed && ROOMS[player.room].song) { met.doll = true; pow.quiet = 0; const t = n === DOLL_NAME ? 'You have my face and my dress. Are you me?' : `You are not ${PLAYER_NAME}. You are ${spokenName()}, and I know you.`; once(() => { speak(DOLL_VOICE, t); caption(`"${t}"`, 260); }); }
 }
 const plainNotices = monsterNotices;
-monsterNotices = () => { plainNotices(); const n = powerWho(); if (bonus || !n || n === PLAYER_NAME || pow.met.it) return; pow.met.it = true; const t = POWERS[n].see || `I can see you, ${spokenName()}! Come and play with me!`; speak(IT_VOICE, t); caption(`"${t}"`, 200); };
+monsterNotices = () => { plainNotices(); const n = powerWho(); if (bonus || !n || n === PLAYER_NAME || pow.met.it) return; pow.met.it = true; const t = POWERS[n].see || `I can see you, ${spokenName()}! Come and play with me!`; once(() => { speak(IT_VOICE, t); caption(`"${t}"`, 200); }); };
 
 // ---- They say your real name ----
 // As the partner you swap: then the partner's words about you and about Suzy change places.
+// Owner: "cody called kate and henry suzy": a chapter's first talk begins before the first frame, when you
+// still wear Suzy's picture. So wearSkin() comes first here. Also for captions, goals, answers and pictures.
 function realNames(text) {
-    if (!player || !player.skinned || !text) return text;
-    const n = spokenName();
-    return n === PARTNER_NAME ? text.replace(new RegExp(`\\b(${PLAYER_NAME}|${PARTNER_NAME})\\b`, 'g'), m => m === PLAYER_NAME ? PARTNER_NAME : PLAYER_NAME) : text.replace(new RegExp(`\\b${PLAYER_NAME}\\b`, 'g'), n);
+    if (typeof text !== 'string' || !player || !player.sprite || !partner || !new RegExp(`\\b(${PLAYER_NAME}|${PARTNER_NAME})\\b`, 'i').test(text)) return text;
+    wearSkin(player.sprite.scene); if (!player.skinned) return text;
+    const n = spokenName(), put = (t, big) => { const me = big(PLAYER_NAME), pal = big(PARTNER_NAME), now = big(n); return n === PARTNER_NAME ? t.replace(new RegExp(`\\b(${me}|${pal})\\b`, 'g'), m => m === me ? pal : me) : t.replace(new RegExp(`\\b${me}\\b`, 'g'), () => now); };
+    return put(put(text, x => x), x => x.toUpperCase());
 }
+const nameIt = t => pow.raw ? t : realNames(t);
 const plainNextLine = nextLine;
-nextLine = () => { talking.lines = talking.lines.map(l => { if (l.named) return l; const m = [l[0], realNames(l[1]), ...l.slice(2)]; m.named = true; return m; }); plainNextLine(); };
-const plainSay = say; say = (person, text, ms) => plainSay(person, pow.raw ? text : realNames(text), ms);
+nextLine = () => { if (talking.lines.length) wearSkin(player.sprite.scene); talking.lines = talking.lines.map(l => { if (l.named) return l; const m = [l[0], realNames(l[1]), ...l.slice(2)]; m.named = true; return m; }); if (talking.lines.length) once(plainNextLine); else plainNextLine(); };      // (no line left: that starts what comes next, with its own names)
+// (as the partner a text must be changed only once, or the names swap back: that is what pow.raw is for)
+const once = (f, ...a) => { const was = pow.raw; pow.raw = true; try { return f(...a); } finally { pow.raw = was; } };
+const plainSay = say, plainSpeak = speak, plainCaption = caption, plainGoalText = goal;
+say = (person, text, ms) => once(plainSay, person, nameIt(text), ms);
+speak = (person, text) => once(plainSpeak, person, nameIt(text));
+caption = (text, frames) => plainCaption(nameIt(text), frames);
+goal = text => plainGoalText(nameIt(text));
+const plainMany = chooseMany, plainChoose = choose, plainKit = picKit, plainEndScreen = bonusEnd;
+chooseMany = (question, options) => plainMany(nameIt(question), options.map(([l, f]) => [nameIt(l), f]));
+choose = (question, yes, onYes, no, onNo) => plainChoose(nameIt(question), nameIt(yes), onYes, nameIt(no), onNo);
+picKit = scene => { const K = plainKit(scene), text = K.text; K.text = (x, y, s, ...a) => { const o = text(x, y, nameIt(s), ...a), set = o.setText; o.setText = t => set.call(o, nameIt(t)); return o; }; return K; };
+bonusEnd = (scene, title, words, ...a) => plainEndScreen(scene, nameIt(title), nameIt(words), ...a);

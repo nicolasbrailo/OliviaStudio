@@ -29,7 +29,7 @@ const isCity = room => !!ROOMS[room].city;
 const PARTNER_NAME = 'Cody';            // your partner, the owner's choice
 const zoneOf = k => ROOMS[k].extra ? 'extra' : ROOMS[k].city ? 'city' : ROOMS[k].day ? 'day' : 'house';
 const zoneRooms = () => Object.keys(ROOMS).filter(k => !isAlone(k) && zoneOf(k) === zoneOf(player.room));   // rooms IT can roam now
-const goal = text => goalText.setText(text).setVisible(!!text);
+let goal = text => goalText.setText(text).setVisible(!!text);
 
 function createDream(scene) {
     const tex = scene.textures.createCanvas('fogTex', 128, 64), c = tex.getContext();
