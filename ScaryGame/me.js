@@ -29,6 +29,10 @@ const MY_STORY = {
     },
     IT: {          // here IT = Suzy, who looks for you (itme.js)
         [`${PLAYER_NAME}, where are we? The whole city is empty.`]: [['pal', 'Aaah! A monster! Oh... you only want to play hide and seek?'], ['me', 'Yes! Will you play with me? Nobody ever does.'], ['pal', `Okay! I am ${PARTNER_NAME}. But where are we? The whole city is empty.`]],
+        'The door shut by itself! And the pictures have red eyes!': 'Welcome to my house! The door does that all the time. And do not be scared of the pictures.',
+        'And it is following us! It is shy of bright light.': 'And IT is following us with her flashlight! She never gives up.',
+        'We can switch on the light tower in the Square!': 'If we switch on the light tower, she will not need her flashlight. Then she goes home!',
+        'Hey! This is MY town!': 'Hey! I can see you over there!',
         'There is a monster in the locked house.': 'Somebody with a flashlight is in the locked house.',
         'It is down in the basement. Be careful!': 'IT wants to find you in there. Be careful!',
         'A monster? In a locked house?': 'But the monster is standing right next to me!',
