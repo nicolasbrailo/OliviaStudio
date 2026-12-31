@@ -38,7 +38,7 @@ function humanTex(scene, k) {
 // ---- Play as ----
 for (const n in HUMAN_LOOK) if (!ANIMAL_POSE[n]) HUMAN[n] = [s => humanTex(s, n), `👹 Be ${n}`]; HUMAN[DOLL_NAME][1] = '🪆 Be a doll';
 Object.assign(HUMAN, { IT: [() => 'boyTex', '👹 Be IT'], [OWL_NAME]: [s => humanTex(s, 'owl'), '🦉 Be an owl'], [FOX_NAME]: [s => humanTex(s, 'fox'), '🦊 Be a fox'], [KID_NAME]: [s => animalSkin(s, 'hedgehog'), '🧑 Be a boy', 1.8] });
-let humanBtn = null; const humanLabel = n => won.man ? HUMAN[n][1] : n === KID_NAME ? '🦔 Be a hedgehog' : '🧑 Be human', wonderIsHuman = n => n === DOG_NAME || n === CAT_NAME;
+let humanBtn = null, humanLabel = n => won.man ? HUMAN[n][1] : n === KID_NAME ? '🦔 Be a hedgehog' : '🧑 Be human'; const wonderIsHuman = n => n === DOG_NAME || n === CAT_NAME;
 function turnHuman() { const n = powerWho(); if (!n || !HUMAN[n] || wonderIsHuman(n) || !canPlay() || player.hidden || bonus && bonus.dog) return; won.man = !won.man; plutoPuff(player.sprite); }
 const humanWonders = updateWonders; updateWonders = scene => {
     humanWonders(scene); if (!humanBtn) { humanBtn = bigButton(scene, 686, 436, '', turnHuman, { depth: 1500, w: 214, h: 54, fontSize: '16px', color: 0x3a7a4a }); scene.input.keyboard.on('keydown', e => { if (e.code === 'KeyH' && !e.repeat) turnHuman(); }); }

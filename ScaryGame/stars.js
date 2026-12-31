@@ -29,7 +29,7 @@ const starStop = () => { if (star) { const E = STAR[star.kind][3]; if (E) E(); s
 function starButton(scene, x, y, kind, on, w = 190) {
     const go = () => { if (star) { starStop(); Sounds.pop(); return; } if (!canPlay() || player.hidden || !STAR[kind()]) return; star = { kind: kind(), t: 0, of: bonus }; Sounds.keyFound(); caption(`🌟 ${STAR[star.kind][1]}`, 170); }, b = bigButton(scene, x, y, '', go, { depth: 1500, w, h: 58, fontSize: '18px', color: 0xa8782a }); bonusBits.push(b);
     if (!starKey) { starKey = true; scene.input.keyboard.on('keydown', e => { if (e.code === 'KeyF' && !e.repeat && bonus && bonus.starB && bonus.starB.b.visible) bonus.starB.go(); }); }
-    return bonus.starB = { b, go, draw(Y) { const k = STAR[kind()]; b.setVisible(!!k && !card && on()); if (Y) b.setY(Y); if (!k) return; if (star && (star.of !== bonus || star.kind !== kind())) starStop(); const s = star ? `⏹ Stop ${k[0].split(' ')[0]}` : k[0]; if (b.label.text !== s) b.label.setText(s); b.paint(star ? 0xc83a3a : 0xa8782a); } };
+    return bonus.starB = { b, go, kind, w, draw(Y) { const k = STAR[kind()]; b.setVisible(!!k && !card && on()); if (Y) b.setY(Y); if (!k) return; if (star && (star.of !== bonus || star.kind !== kind())) starStop(); const s = star ? `⏹ Stop ${k[0].split(' ')[0]}` : k[0]; if (b.label.text !== s) b.label.setText(s); b.paint(star ? 0xc83a3a : 0xa8782a); } };
 }
 // wonders.js calls this in every frame, between wiping wG / wT and hiding what nobody has used
 function starDraw(free) { if (!star) return; if (!bonus || star.of !== bonus) { starStop(); return; } if (player.hidden || fright) return; STAR[star.kind][2](star.t); if (free) star.t++; }

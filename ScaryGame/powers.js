@@ -15,7 +15,7 @@
 
 let pow = { on: {}, cool: 0, t: 0, met: {}, past: [], bits: [] }, powBtn = null, powG = null, powText = null;
 const powOn = k => (pow.on[k] || 0) > 0, powSet = (k, seconds) => { pow.on[k] = seconds * 60; };
-const powerWho = () => bonus && bonus.n === 44 ? null : player.skinned ? skinNow() : player.sprite.texture.key === 'playerTex' && skinNow() === PLAYER_NAME ? PLAYER_NAME : null;
+const powerWho = () => bonus && bonus.n === 44 ? null : player.skinned ? skinNow() : (player.sprite.texture.key === 'playerTex' || (player.turned && player.turned === player.sprite.texture.key && !(bonus && bonus.tale))) && skinNow() === PLAYER_NAME ? PLAYER_NAME : null;
 const itAwake = () => !bonus && ['house', 'city'].includes(phase) && !['locked', 'ask', 'away'].includes(monster.state) && !!monster.room;
 const itHere = () => monster.room === player.room;
 const powerSpeed = () => (powOn('fast') ? 1.8 : 1) * (powOn('skate') ? 1.35 : 1);

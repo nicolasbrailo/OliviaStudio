@@ -136,7 +136,7 @@ updatePluto = scene => {
 };
 
 // ---- Every frame, after everybody has been put in place ----
-const wonScale = () => won.now && won.mask ? won.mask[1] : player.skinned ? (won.man && HUMAN[powerWho()] ? HUMAN[powerWho()][2] || 1.5 : skinGot[1]) : 1.5;
+const wonScale = () => won.now && won.mask ? won.mask[1] : player.skinned ? (won.man && HUMAN[powerWho()] ? HUMAN[powerWho()][2] || 1.5 : skinGot[1]) : player.turned ? 1.8 : 1.5;
 function wonStop() { unbend(); const W = won.now && WONDERS[won.now.n]; if (W && W.end) W.end(); for (const k in won.keys) pow.on[k] = 0; won.keys = {}; won.end = null; won.now = null; won.mask = null; won.pic.forEach(o => o.setVisible(false)); won.twin.forEach(o => o.setVisible(false)); if (wG) { wG.clear(); wT.clear(); } }
 function useWonder(scene) {
     if (won.now && canPlay() && powerWho()) { if (won.end === null) { won.end = 40; Sounds.pop(); } return; }
