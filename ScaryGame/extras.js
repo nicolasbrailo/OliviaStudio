@@ -80,7 +80,7 @@ const denReset = resetStory; resetStory = scene => { if (bonus && bonus.den) { d
 // ---- 📸 The photos ----
 const PHOTO_MAX = 12, photoList = () => store.get('photos', []);
 function takePhoto(own = false) {
-    const scene = player.sprite.scene, name = bonus ? bonus.den ? 'My room' : `⭐ ${BONUS[bonus.n - 1]}` : phase === 'dream' ? 'The dream' : `Chapter ${bigOf(chapterNow())}`;
+    const scene = player.sprite.scene, name = bonus ? bonus.den ? 'My room' : bonus.tale ? '🐾 Animal story' : `⭐ ${BONUS[bonus.n - 1]}` : phase === 'dream' ? 'The dream' : `Chapter ${bigOf(chapterNow())}`;
     scene.game.renderer.snapshot(img => { try { const c = document.createElement('canvas'); c.width = 320; c.height = 240; c.getContext('2d').drawImage(img, 0, 0, 320, 240); const L = [{ d: c.toDataURL('image/jpeg', 0.6), n: name, own, id: Date.now(), who: skinNow() }, ...photoList()]; while (L.length > PHOTO_MAX) { let i = L.length - 1; while (i > 0 && L[i].love) i--; L.splice(i || L.length - 1, 1); } store.set('photos', L); } catch (e) { /* no room for photos: never mind */ } });
     if (own) { Sounds.pop(); floatText(scene, player.sprite.x, player.sprite.y - 80, '📸 Click!'); }
 }
