@@ -66,6 +66,7 @@ function updateDark(scene) {
     });
     const px = (player.sprite.x - cam.scrollX) / 2, py = (player.sprite.y - 34 - cam.scrollY) / 2;
     glow(px, py, hiding ? 24 : bonus ? 70 : 38, hiding ? 0.35 : 0.6 * D.power + 0.15); c.fillRect(0, 0, 400, 300);
+    if (petLight()) { glow((mate.sprite.x - cam.scrollX) / 2, (mate.sprite.y - 20 - cam.scrollY) / 2, 125, 0.8); c.fillRect(0, 0, 400, 300); }      // Galaxy is your pet: her green eyes light the way (galaxy.js)
     if (twoReady()) { glow((partner.sprite.x - cam.scrollX) / 2, (partner.sprite.y - 34 - cam.scrollY) / 2, 62, 0.7); c.fillRect(0, 0, 400, 300); }      // player 2 has a lamp (two.js)
     if (!hiding && !dream && !day && !bonus) {          // no flashlight in the dream
         for (const [half, a] of [[0.62, 0.25], [0.57, 0.28], [0.52, 0.32], [0.47, 0.36], [0.42, 0.42], [0.36, 0.5], [0.3, 0.5]]) {

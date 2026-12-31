@@ -69,7 +69,16 @@ function updateBook(scene) {
     const B = bookHere(); bookText.setVisible(!!B); if (!B) return; const [icon, name] = BOOK[B.room], w = gridToWorld(B.gx, B.gy), R = ROOMS[B.room], t = scene.game.loop.frame; if (bookText.text !== icon) bookText.setText(icon); bookText.setPosition(w.x, w.y - Math.abs(Math.sin(t / 26)) * 3).setDepth(100 + B.gx - R.x0 + B.gy - R.y0 - 0.1).setFlipX(t % 300 > 150);
     if (canPlay() && Math.hypot(player.gx - B.gx, player.gy - B.gy) < 0.85) { store.set('animalBook', [...booked(), B.room]); Sounds.keyFound(); floatText(scene, w.x, w.y - 40, `📖 ${booked().length}/${BOOK_ALL}`); caption(`${icon} ${name}: ${BOOK[B.room][2]}`, 380); if (booked().length === BOOK_ALL) { Sounds.cheer(); floatText(scene, w.x, w.y - 80, '⭐ ALL THE ANIMALS! ⭐'); } }
 }
-const petsPluto = updatePluto; updatePluto = scene => { petsPluto(scene); updateMate(scene); updateBook(scene); };
+// Owner: "yes" to "Should Galaxy help Suzy see, too? Maybe with glowing green eyes?" (dark.js makes the light)
+const petLight = () => !!mate && petNow() === 'cat' && mate.sprite.visible && mate.room === player.room;
+let petEyes = null;
+function drawPetEyes(scene) {
+    if (!petEyes) petEyes = scene.add.graphics().setDepth(1310); petEyes.clear(); if (!petLight() || mate.sprite.frame.name === 6) return;
+    const s = mate.sprite, z = Math.abs(s.scaleX), k = s.flipX ? -1 : 1, f = +s.frame.name, [X, y] = girlWish.on ? [[18, 22], 13.5] : f === 5 ? [[18.4, 22.6], 11.5] : [[22.4, 26.6], f === 1 ? 12.5 : 13.5], h = girlWish.on ? 48 : 32;
+    for (const q of X) { const x = s.x + k * (q - 16) * z, yy = s.y + (y - h * 0.92) * z; if ([player, partner, pluto].some(o => o.sprite.visible && o.room === mate.room && o.sprite.depth > s.depth && Math.abs(o.sprite.x - x) < 17 && yy > o.sprite.y - 72 && yy < o.sprite.y)) continue;      // somebody stands in front of her
+        petEyes.fillStyle(0x7dff5a, 0.2).fillCircle(x, yy, 8).fillStyle(0x9cff6a, 1).fillCircle(x, yy, 2.4); }
+}
+const petsPluto = updatePluto; updatePluto = scene => { petsPluto(scene); updateMate(scene); updateBook(scene); drawPetEyes(scene); };
 const petsReset = resetStory; resetStory = scene => { if (mate) { mate.room = null; mate.sprite.setVisible(false); girlOver(false); girlWish.t = 60 * 30; } petsReset(scene); };
 
 // ---- 🐾 on the title screen ----
