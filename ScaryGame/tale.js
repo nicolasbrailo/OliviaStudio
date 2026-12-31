@@ -36,7 +36,7 @@ function startTale(scene, part = 1) {
 
 function taleStory(scene, part) {
     const { B, K, soft, dread, next: nextNo, hush, back, top, words, btn, oops, chat, tell, jump, rnd, one, shuffle, hard, hearts } = chapterKit(scene, 'gnarl');
-    const CAT = { v: 'ljspeech', rate: 1 }, DOG = PLUTO_MAN.voice, MOUSE = { name: 'Toy mouse', voice: { v: 'kathleen', rate: 1.25 } }, OWL = { v: 'cori', rate: 0.85 }, GNARL = { v: 'reza_ibrahim', rate: 0.76 }, FAKE = { name: PLAYER_NAME, voice: { v: 'amy', rate: 0.8 } };
+    const CAT = GIRL.voice, DOG = PLUTO_MAN.voice, MOUSE = { name: 'Toy mouse', voice: { v: 'kathleen', rate: 1.25 } }, OWL = { v: 'cori', rate: 0.85 }, GNARL = { v: 'reza_ibrahim', rate: 0.76 }, FAKE = { name: PLAYER_NAME, voice: { v: 'amy', rate: 0.8 } };
     skinTex(scene, DOG_NAME); plutoManTex(scene); galaxyTex(scene); animalSkin(scene, 'cat');
     const next = n => { nextNo(n); store.set('tale', n); }, me = player;
     B.hud = () => B.no === 3 ? `🔎 ${B.got || 0}/3` : ''; B.girl = false; B.got = 0; B.hunt = 0;

@@ -30,7 +30,7 @@ function createPlayer(scene) {
         goToPointer(scene, p);
     });
     const letGo = () => { player.holding = 0; };
-    window.addEventListener('pointerup', letGo, true); window.addEventListener('blur', letGo);
+    window.addEventListener('pointerup', letGo, true); window.addEventListener('pointercancel', letGo, true); window.addEventListener('blur', () => { letGo(); scene.input.keyboard.resetKeys(); });      // Owner: "galaxy is moving by herself": a key held while you click away never came up again
 }
 function goToPointer(scene, p) {
     const w = scene.cameras.main.getWorldPoint(p.x, p.y), g = worldToGrid(w.x, w.y), R = ROOMS[player.room];
