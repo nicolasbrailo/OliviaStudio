@@ -38,7 +38,7 @@ function updateHorror() {
     if (!H || !veryScary) return;
     H.t++;
     const cosy = ROOMS[currentRoomKey].day && !bonus;
-    H.edge.setAlpha((cosy ? 0.35 : ultra() ? 0.95 : 0.78) + Math.sin(H.t / 75) * 0.05);
+    H.edge.setAlpha((cosy || catEyes() ? 0.35 : ultra() ? 0.95 : 0.78) + Math.sin(H.t / 75) * 0.05);
     if (H.t % 8 === 0) H.grain.setTilePosition(Math.random() * 256, Math.random() * 256);
 }
 const horrorNext = nextScary;
