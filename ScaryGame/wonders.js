@@ -13,12 +13,13 @@
 // PLUTO: play as him and 🌟 turns him into a boy and back, as often as you like (plutoMan). When he follows you
 // he does it when HE wants (plutoWish), for half a minute, and says something. Nothing flashes.
 
-let won = { now: null, cool: 0, hist: [], bent: new Map(), pic: [], twin: [], np: 0, nt: 0, man: false, cam: null, met: false }, wonBtn = null, wG = null, wT = null;
+let won = { end: null, keys: {}, now: null, cool: 0, hist: [], bent: new Map(), pic: [], twin: [], np: 0, nt: 0, man: false, cam: null, met: false }, wonBtn = null, wG = null, wT = null;
 const wr = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, wIs = n => !!won.now && won.now.n === n, wPick = a => Phaser.Utils.Array.GetRandom(a);
 const tileAt = (x, y) => { const R = ROOMS[player.room]; return gridToWorld(R.x0 + x, R.y0 + y); }, anyTile = i => { const R = ROOMS[player.room]; return tileAt(0.4 + wr(i) * (R.w - 0.8), 0.4 + wr(i + 500) * (R.h - 0.8)); };
 const floorPts = () => { const R = ROOMS[player.room]; return [tileAt(0, 0), tileAt(R.w, 0), tileAt(R.w, R.h), tileAt(0, R.h)]; };
 const everybody = () => [player, partner, monster, boss, pluto, mate, ...family, ...cast].filter(o => o && o.sprite && o.sprite.active && o.sprite.visible && o.room === player.room).map(o => o.sprite);
-const fadeInOut = (t, s, f = 40) => Math.max(0, Math.min(1, t / f, (s * 60 - t) / f));
+// They stay until ⏹ Stop (owner: "you decide when to stop the power"): won.end counts down after Stop, and everything fades out
+const fadeInOut = (t, s, f = 40) => Math.max(0, Math.min(1, t / f, won.end === null ? 1 : won.end / 40));
 
 function emo(s, x, y, size = 24, { a = 1, rot = 0, tint = null, d = 1309, col = '#ffffff' } = {}) {
     let o = won.pic[won.np]; if (!o) { o = won.pic[won.np] = player.sprite.scene.add.text(0, 0, '', { fontSize: '32px', fontStyle: 'bold', align: 'center', padding: { x: 4, y: 6 } }).setOrigin(0.5); } won.np++;
@@ -82,7 +83,7 @@ const WONDERS = {
             const inside = Math.hypot(s.x - p.x, (s.y - p.y) * 2) < 40 * z; if (inside && t > 40 + i * 8 && !(t - W[i] < 60)) { W[i] = t; Sounds.pop(); }
             const q = (t - W[i]) / 40; if (q >= 0 && q < 1) for (let j = 0; j < 12; j++) { const b = j * 0.524; wT.fillStyle(0x9ad8ff, (1 - q) * a).fillCircle(p.x + Math.cos(b) * 62 * q, p.y + Math.sin(b) * 26 * q - Math.sin(q * Math.PI) * 58, 5 * (1 - q * 0.5)); }
         } } },
-    [DAWN_NAME]: { b: '🌻 Flowers', what: 'Flowers grow wherever you walk.', s: 24, light: 0.35, wait: 10, go() { won.seeds = []; }, draw(t) { const S = won.seeds, l = S[S.length - 1], P = player; if (S.length < 60 && (!l || l.room !== P.room || Math.hypot(l.gx - P.gx, l.gy - P.gy) > 0.45)) S.push({ room: P.room, gx: P.gx, gy: P.gy, t, f: wPick(['🌻', '🌷', '🌼', '🌸', '🍄']) }); S.forEach((f, i) => { if (f.room !== P.room) return; const p = gridToWorld(f.gx, f.gy), k = Math.min(1, (t - f.t) / 40); emo(f.f, p.x + (wr(i) - 0.5) * 26, p.y - 8 * k, 22 * k, { a: fadeInOut(t, 24), rot: Math.sin(t / 25 + i) * 8, d: 100 + f.gx - ROOMS[P.room].x0 + f.gy - ROOMS[P.room].y0 - 0.3 }); }); } },
+    [DAWN_NAME]: { b: '🌻 Flowers', what: 'Flowers grow wherever you walk.', s: 24, light: 0.35, wait: 10, go() { won.seeds = []; }, draw(t) { const S = won.seeds, l = S[S.length - 1], P = player; if (S.length > 60) S.shift(); if ((!l || l.room !== P.room || Math.hypot(l.gx - P.gx, l.gy - P.gy) > 0.45)) S.push({ room: P.room, gx: P.gx, gy: P.gy, t, f: wPick(['🌻', '🌷', '🌼', '🌸', '🍄']) }); S.forEach((f, i) => { if (f.room !== P.room) return; const p = gridToWorld(f.gx, f.gy), k = Math.min(1, (t - f.t) / 40); emo(f.f, p.x + (wr(i) - 0.5) * 26, p.y - 8 * k, 22 * k, { a: fadeInOut(t, 24), rot: Math.sin(t / 25 + i) * 8, d: 100 + f.gx - ROOMS[P.room].x0 + f.gy - ROOMS[P.room].y0 - 0.3 }); }); } },
     [HOUSE_NAME]: { b: '🚪 Mix doors', what: 'You mix up the doors. Where will you come out?', s: 30, wait: 20, go() { Sounds.creak(0.3); caption(bonus ? 'The doors yawn. But they stay where they are.' : 'The doors have changed places! Go through one.', 260); }, draw(t) { for (const L of Object.values(ROOMS[player.room].links)) { const p = tileAt(L.x + 0.5, L.y + 0.5); emo('🚪', p.x + Math.sin(t / 9) * 4, p.y - 34 - Math.abs(Math.sin(t / 14)) * 12, 30, { a: fadeInOut(t, 30) * 0.9, rot: Math.sin(t / 12) * 14 }); emo('❓', p.x + 20, p.y - 62, 18, { a: fadeInOut(t, 30) }); } } },
     [CAPTAIN_NAME]: { b: '🌊 High tide', what: 'The sea comes in, with fish.', s: 18, light: 0.4, wait: 14, go() { Sounds.wind(); caption('Water! There are fish in the furniture!', 220); }, draw(t) { const a = fadeInOut(t, 18, 90), h = 16 * a, F = floorPts().map(p => ({ x: p.x, y: p.y - h })); wT.fillStyle(0x2a7ac8, 0.42 * a).fillPoints(F, true); for (let i = 0; i < 12; i++) { const p = anyTile(i + 7); wT.lineStyle(2, 0xc8ecff, 0.5 * a).strokeEllipse(p.x + Math.sin(t / 30 + i) * 14, p.y - h, 36 + Math.sin(t / 20 + i) * 10, 9); } for (let i = 0; i < 6; i++) { const p = anyTile(i + 60), m = Math.sin(t / 70 + i * 2) * 60; const o = emo(['🐟', '🐠', '🐡', '🦀', '🐙', '🐟'][i], p.x + m, p.y - h - 4 + m * 0.2, 24, { a }); o.setFlipX(Math.cos(t / 70 + i * 2) > 0); } everybody().forEach((s, i) => bend(s, { dy: -9 * a + Math.sin(t / 16 + i) * 4 * a, angle: Math.sin(t / 22 + i) * 5 * a })); } },
     'The Lady': { b: '🎨 Paint room', what: 'You paint the whole room in new colours.', s: 20, light: 0.45, wait: 10, go() { won.seed = Math.floor(Math.random() * 900); Sounds.scrape(); }, draw(t) { const R = ROOMS[player.room], C = [0xe85a6a, 0xf0a03a, 0xf0dc4a, 0x5ac07a, 0x4a9ae8, 0x9a6ae0, 0xf08ac0]; for (let x = 0; x < R.w; x++) for (let y = 0; y < R.h; y++) { const k = Math.min(1, Math.max(0, (t - (x + y) * 9) / 30)) * fadeInOut(t, 20); if (k > 0) wG.fillStyle(C[Math.floor(wr(x * 13 + y * 7 + won.seed) * 7)], 0.6 * k).fillPoints([tileAt(x, y), tileAt(x + 1, y), tileAt(x + 1, y + 1), tileAt(x, y + 1)], true); } if (t < 160) emo('🖌️', player.sprite.x + Math.sin(t / 6) * 34, player.sprite.y - 84, 32, { rot: Math.sin(t / 6) * 30 }); } },
@@ -136,10 +137,11 @@ updatePluto = scene => {
 
 // ---- Every frame, after everybody has been put in place ----
 const wonScale = () => won.now && won.mask ? won.mask[1] : player.skinned ? (won.man && HUMAN[powerWho()] ? HUMAN[powerWho()][2] || 1.5 : skinGot[1]) : 1.5;
-function wonStop() { unbend(); const W = won.now && WONDERS[won.now.n]; if (W && W.end) W.end(); if (W && ['Skitterbone', BDAY_NAME, RAIN_NAME].includes(won.now.n)) { pow.on.ghost = 0; if (won.now.n === RAIN_NAME) pow.on.fast = 0; } won.now = null; won.mask = null; won.pic.forEach(o => o.setVisible(false)); won.twin.forEach(o => o.setVisible(false)); if (wG) { wG.clear(); wT.clear(); } }
+function wonStop() { unbend(); const W = won.now && WONDERS[won.now.n]; if (W && W.end) W.end(); for (const k in won.keys) pow.on[k] = 0; won.keys = {}; won.end = null; won.now = null; won.mask = null; won.pic.forEach(o => o.setVisible(false)); won.twin.forEach(o => o.setVisible(false)); if (wG) { wG.clear(); wT.clear(); } }
 function useWonder(scene) {
-    const n = powerWho(); if (!n || !canPlay() || player.hidden || won.cool > 0) return; const W = WONDERS[n]; wonStop(); if (W.go && W.go(scene) === false) return;
-    Sounds.keyFound(); won.cool = (W.s + W.wait) * 60; if (W.s) won.now = { n, t: 0 }; store.set('wondersUsed', [...new Set([...store.get('wondersUsed', []), n])]);
+    if (won.now && canPlay() && powerWho()) { if (won.end === null) { won.end = 40; Sounds.pop(); } return; }
+    const n = powerWho(); if (!n || !canPlay() || player.hidden || won.cool > 0) return; const W = WONDERS[n], was = pow.on; wonStop(); pow.on = {}; const ok = !W.go || W.go(scene) !== false, mine = pow.on; pow.on = { ...was, ...mine }; if (!ok) return; won.keys = W.s ? { ...mine } : {};
+    Sounds.keyFound(); won.cool = W.s ? 0 : W.wait * 60; if (W.s) won.now = { n, t: 0 }; store.set('wondersUsed', [...new Set([...store.get('wondersUsed', []), n])]);
 }
 // Pluto as a boy, Aya as somebody else: only the picture changes
 function wonMask() {
@@ -152,11 +154,11 @@ function updateWonders(scene) {
         scene.input.keyboard.on('keydown', e => { if (e.code === 'KeyF' && !e.repeat) useWonder(scene); });
     }
     const n = powerWho(), free = canPlay(), s = player.sprite; unbend(); if (won.who !== n) { if (won.who !== undefined) { wonStop(); won.cool = 0; won.man = false; } won.who = n; } wonMask();
-    wonBtn.setVisible(!!n && free && !player.hidden && !(bonus && bonus.dog)); if (n) { const b = won.cool > 0 ? `🌟 ${Math.ceil(won.cool / 60)}` : wonderIsHuman(n) && won.man ? HUMAN[n][1] : WONDERS[n].b; if (wonBtn.label.text !== b) wonBtn.label.setText(b); wonBtn.setAlpha(won.cool > 0 ? 0.5 : 1); } if (won.cam && !free) won.cam.setVisible(false);
+    wonBtn.setVisible(!!n && free && !player.hidden && !(bonus && bonus.dog)); if (n) { const b = won.now ? `⏹ Stop ${WONDERS[n].b.split(' ')[0]}` : won.cool > 0 ? `🌟 ${Math.ceil(won.cool / 60)}` : wonderIsHuman(n) && won.man ? HUMAN[n][1] : WONDERS[n].b; if (wonBtn.label.text !== b) wonBtn.label.setText(b); wonBtn.setAlpha(won.cool > 0 ? 0.5 : 1); wonBtn.paint(won.now ? 0xc83a3a : 0x2a6a7a); } if (won.cam && !free) won.cam.setVisible(false);
     if (free) { if (won.cool > 0) won.cool--; won.hist.push({ room: player.room, x: s.x, y: s.y, frame: +s.frame.name || 0, flip: s.flipX, d: s.depth }); if (won.hist.length > 90) won.hist.shift(); }
     wG.clear(); wT.clear(); won.np = won.nt = 0; const N = won.now;
-    if (N) { const W = WONDERS[N.n]; if (free) N.t++; if (N.t >= W.s * 60 || player.hidden) wonStop(); else { if (W.light) pow.light = Math.max(pow.light, W.light * fadeInOut(N.t, W.s, 60)); if (W.draw && (free || talking.on) && (free || N.t > 0)) W.draw(free ? N.t : N.t + 0.5); } }
-    for (let i = won.np; i < won.pic.length; i++) won.pic[i].setVisible(false); for (let i = won.nt; i < won.twin.length; i++) won.twin[i].setVisible(false);
+    if (N) { const W = WONDERS[N.n]; if (free) { N.t++; if (won.end !== null) won.end--; for (const k in won.keys) pow.on[k] = won.keys[k]; } if ((won.end !== null && won.end <= 0) || player.hidden) { wonStop(); won.cool = 120; } else { if (W.light) pow.light = Math.max(pow.light, W.light * fadeInOut(N.t, W.s, 60)); if (W.draw && (free || talking.on) && (free || N.t > 0)) W.draw(free ? N.t : N.t + 0.5); } }
+    starDraw(free); for (let i = won.np; i < won.pic.length; i++) won.pic[i].setVisible(false); for (let i = won.nt; i < won.twin.length; i++) won.twin[i].setVisible(false);
 }
 const wonDark = updateDark; updateDark = scene => { if (!titleOpen && player && partner && pluto) updateWonders(scene); wonDark(scene); };
 const wonReset = resetStory; resetStory = scene => { wonStop(); won.cool = 0; won.met = false; won.hist = []; wishOver(false); wonReset(scene); };

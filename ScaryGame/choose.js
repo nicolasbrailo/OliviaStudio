@@ -18,7 +18,7 @@ const helloVoice = n => n === PLAYER_NAME ? MY_VOICE : (([v, rate]) => ({ v, rat
 
 const CHOOSE = [
     ['🚶', 'Party', S => {
-        const g = S.put(S.scene.add.graphics(), 1), who = [], crown = S.text(0, 0, '👑', '22px', '#fff', 90), tag = S.text(0, 0, '', '16px', '#ffd76a', 90); let t = 0;
+        const g = S.put(S.scene.add.graphics(), 1), who = [], crown = S.text(0, 0, '👇 YOU', '18px', '#ffd76a', 90), tag = S.text(0, 0, '', '16px', '#ffd76a', 90); let t = 0;
         for (let y = 0; y < 8; y++) for (let x = 0; x < 15; x++) g.fillStyle((x + y) % 2 ? 0x3a2c52 : 0x2c2142, 1).fillRect(25 + x * 50, 140 + y * 44, 50, 44); g.fillStyle(0x4a2a4a, 1).fillRect(25, 84, 750, 56); for (let i = 0; i < 25; i++) g.fillStyle([0xff6b8a, 0xffd76a, 0x6ad0ff, 0x8be07a, 0xc08aff][i % 5], 1).fillTriangle(30 + i * 30, 88, 54 + i * 30, 88, 42 + i * 30, 108);
         const closed = PLAY_AS.length - S.open.length; if (closed) S.text(400, 124, `🔒 ${closed} are not here yet. Look at 🃏 to see how you get them!`, '15px', '#c8b8e0');
         S.open.forEach(n => S.later(() => { const o = S.pic(n, S.rnd(60, 740), S.rnd(215, 480), 62); Object.assign(o, { n, tx: o.x, ty: o.y, wait: S.rnd(10, 200), z0: o.scaleX }); o.setInteractive({ useHandCursor: true }); o.on('pointerdown', () => { S.choose(n); o.wait = 160; o.tx = o.x; o.ty = o.y; o.hop = 60; }); o.on('pointerover', () => { S.over = o; }); o.on('pointerout', () => { if (S.over === o) S.over = null; }); who.push(o); }));

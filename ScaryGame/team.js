@@ -29,9 +29,9 @@ function teamBar(scene, O) {
     T.power = () => { if (T.run) { T.stop(); Sounds.pop(); return; } if (!canPlay() || player.hidden) return; T.run = T.kind; T.t = 0; O.power[T.kind](T.t++); };
     K.forEach((k, i) => { const b = bigButton(scene, 48 + i * SP, 552, HERO[k].icon, () => T.swap(k), { depth: D, w: SP - 10, h: 60, fontSize: '30px', color: 0x3a3450 }); T.btns.push(b); bonusBits.push(b); });
     T.pow = bigButton(scene, XP, 552, TEAM.cat, () => T.power(), { depth: D, w: 210, h: 60, fontSize: '20px', color: 0x6a3a9a }); bonusBits.push(T.pow);
-    T.draw = () => {
-        const on = !talking.on && !fright && !runOver && !player.hidden && O.can(null), Y = useBtn.visible ? 478 : 552; [...T.btns, T.pow].forEach(b => b.setY(Y)); T.btns.forEach((b, i) => b.setVisible(on && O.can(K[i]))); T.pow.setVisible(on); g.clear(); if (T.run && T.run !== T.kind) T.stop(); if (on && T.run && canPlay()) O.power[T.run](T.t++); if (!on) return;
-        g.fillStyle(0x8af0a8, 1).fillRoundedRect(48 + K.indexOf(T.kind) * SP - SP / 2, Y - 35, SP, 70, 14); const s = T.run ? '⏹ Stop' : TEAM[T.kind]; if (T.pow.label.text !== s) T.pow.label.setText(s); if (T.run) g.fillStyle(0xff6a6a, 1).fillRoundedRect(XP - 110, Y - 35, 220, 70, 14);
+    const starB = bonus.starB || starButton(scene, K.length > 4 ? XP : 690, 482, () => T.kind, () => T.pow.visible, K.length > 4 ? 210 : 190); T.draw = () => {
+        const on = !talking.on && !fright && !runOver && !player.hidden && O.can(null), Y = useBtn.visible ? 478 : 552; [...T.btns, T.pow].forEach(b => b.setY(Y)); T.btns.forEach((b, i) => b.setVisible(on && O.can(K[i]))); T.pow.setVisible(on); g.clear(); if (T.run && T.run !== T.kind) T.stop(); starB.draw(); if (on && T.run && canPlay()) O.power[T.run](T.t++); if (!on) return;
+        g.fillStyle(0x8af0a8, 1).fillRoundedRect(48 + K.indexOf(T.kind) * SP - SP / 2, Y - 35, SP, 70, 14); const s = T.run ? `⏹ Stop ${TEAM[T.kind].split(' ')[0]}` : TEAM[T.kind]; if (T.pow.label.text !== s) T.pow.label.setText(s); T.pow.paint(T.run ? 0xc83a3a : 0x6a3a9a); if (K.length > 4) starB.b.setY(Y - 68);
     };
     if (!teamKeys) { teamKeys = true; scene.input.keyboard.on('keydown', e => { if (e.repeat || !teamNow || !bonus || bonus.team !== teamNow || !teamNow.pow.visible) return; const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8'].indexOf(e.code); if (i >= 0 && teamNow.btns[i]) { if (teamNow.btns[i].visible) teamNow.swap(teamNow.kinds[i]); } else if (e.code === 'KeyQ') teamNow.power(); }); }
     bonus.team = teamNow = T; return T;

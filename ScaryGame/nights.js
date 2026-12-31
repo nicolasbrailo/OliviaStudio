@@ -39,7 +39,7 @@ function nightKit(scene, n, O) {
     const kit = chapterKit(scene, 'gnarl'), { B, rnd } = kit, me = player, H = HERO[O.hero], G = { miss: 0, safe: 0, icon: '', got: 0, need: 0, live: false };
     B.hud = () => G.need ? `${G.icon} ${G.got}/${G.need}   ${'💛'.repeat(Math.max(0, 3 - G.miss))}` : O.hud();
     const shape = man => { B.girl = man; bePlayer(man ? H.man(scene) : H.tex(scene), H.voice(), man ? H.manZ || 1.5 : H.z); if (H.tint) me.sprite.setTint(H.tint); btn.label.setText(man ? H.back : H.be || '🧑 Be human'); };
-    const btn = bigButton(scene, 690, 552, '🧑 Be human', () => { if (!canPlay()) return; shape(!B.girl); plutoPuff(me.sprite); H.sound(); }, { depth: 1500, w: 190, h: 60, fontSize: '20px', color: 0x2a6a7a }); bonusBits.push(btn); shape(false);
+    const btn = bigButton(scene, 690, 552, '🧑 Be human', () => { if (!canPlay()) return; shape(!B.girl); plutoPuff(me.sprite); H.sound(); }, { depth: 1500, w: 190, h: 60, fontSize: '20px', color: 0x2a6a7a }); bonusBits.push(btn); shape(false); const starB = starButton(scene, 690, 484, () => bonus.team && bonus.team.pow.visible ? bonus.team.kind : O.hero, () => btn.visible || !!(bonus.team && bonus.team.pow.visible));
     const foe = (name, kind, v, room, z) => { const o = addCast(name, kind === 'cat' ? 'skin_cat' : animalSkin(scene, kind), v, room, 1.5, 1.5); o.sprite.setScale(z); o.z = z; o.here = false; return o; };
     const put = (o, t) => { Object.assign(o, { gx: t.gx, gy: t.gy, path: [], here: true }); placeSprite(o); }, far = (d = 4) => randomFreeTile(me.room, d) || randomFreeTile(me.room, 2) || randomFreeTile(me.room, 0), dist = o => Math.hypot(o.gx - me.gx, o.gy - me.gy);
     const free = (room, gx, gy) => { const R = ROOMS[room], x = gx - R.x0, y = gy - R.y0; return x > 0.2 && y > 0.2 && x < R.w - 0.2 && y < R.h - 0.2 && !blocked(room, x, y); };
@@ -48,7 +48,7 @@ function nightKit(scene, n, O) {
     const hit = (say, lost, again) => { if (G.safe > 0) return false; G.miss++; G.safe = 110; updateHud(); Sounds.boo(); floatText(scene, me.sprite.x, me.sprite.y - 60, '💛 -1', '#ff9a8a'); if (G.miss > 2) { G.live = false; tryAgain(scene, lost, again); } else caption(say, 190); return true; };
     const plus = () => { G.got++; updateHud(); Sounds.coin(); floatText(scene, me.sprite.x, me.sprite.y - 70, `${G.icon} ${G.got}/${G.need}`); return G.got >= G.need; };
     const game = (ic, count, words2) => { G.miss = G.got = 0; G.safe = 60; G.icon = ic; G.need = count; G.live = true; B.items.forEach(o => o.t.destroy()); B.items = []; goal(words2); updateHud(); };
-    B.draw = () => { if (!talking.on && !fright) kit.again(); btn.setVisible(!talking.on && !fright && !runOver); me.sprite.setAlpha(G.safe > 0 && G.live && Math.floor(G.safe / 12) % 2 ? 0.55 : 1); if (B.paint) B.paint(); };
+    B.draw = () => { if (!talking.on && !fright) kit.again(); btn.setVisible(!talking.on && !fright && !runOver); starB.draw(); me.sprite.setAlpha(G.safe > 0 && G.live && Math.floor(G.safe / 12) % 2 ? 0.55 : 1); if (B.paint) B.paint(); };
     const stop = () => { G.live = false; G.safe = 0; G.need = 0; B.run = () => {}; B.paint = null; goal(''); me.path = []; me.sprite.setAlpha(1); };
     const win = (lines, then) => { stop(); Sounds.keyFound(); talk(lines, () => { O.won(); updateHud(); (then || O.end)(); }); };
     const only = say => { B.shut = () => say; }, tick = f => { B.run = () => { if (!G.live) return; if (G.safe > 0) G.safe--; f(); }; };

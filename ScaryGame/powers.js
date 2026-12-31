@@ -5,7 +5,10 @@
 // suzy". The 3 ideas: they say your real name, a power for everybody, and they notice who you are.
 // ⚡ button (or Q) in all story chapters and in the walking parts of the bonus chapters. In a bonus
 // chapter the monsters have their own rules, so there a power about IT or clues makes everything stand
-// still for 4 seconds instead (`bonus: true` = works the same everywhere).
+// still instead (`bonus: true` = works the same everywhere).
+// Owner: "the powers have a stop button so that you decide when to stop the power": what a power switches on (powSet) stays
+// on until ⏹ Stop (pow.run, powStop), or until it is over by itself (you wake IT up, you leave the room). The seconds in
+// powSet only count for what is no power of the player.
 // A new character (skins.js) gets a row in POWERS too: button, what it does, needs, seconds to
 // wait, what the partner says when they see you, and go(scene).
 // pow.on[key] = frames left of an effect; it only runs while you can play.
@@ -66,7 +69,7 @@ const POWERS = {
     [CLERK_NAME]: { b: '🛎️ Lift', what: 'Your lift goes to any room.', needs: 'rooms', wait: 30, hi: 'The man from the hotel? I still cannot see you in the mirror.', go(scene) { powMenu(scene, '🛎️ Which floor, please?', liftRooms()); } },
     'THE END': { b: '🔚 The end', what: 'The chase is over. IT stops and forgets you.', needs: 'it', wait: 35, hi: 'Why are there big letters floating next to me?', go() { stopLooking(); powSet('unseen', 7); caption('And so the chase was over. THE END.', 200); } },
     [DOG_NAME]: { b: '🐾 Sniff', what: 'Paw prints show the way to the clue.', needs: 'clue', wait: 25, hi: 'Good dog, Pluto! Can you smell something in here?', go() { powSet('paws', 20); Sounds.woof(); caption('Sniff, sniff... Follow the paw prints!', 200); } },
-    [FRIEND_NAME]: { b: '✨ Vanish', what: 'Nobody can see you for 12 seconds.', needs: 'it', wait: 35, hi: 'Did somebody say something? Oh, Lily! You are so hard to see.', go() { powSet('unseen', 12); powSet('pale', 12); } },
+    [FRIEND_NAME]: { b: '✨ Vanish', what: 'Nobody can see you.', needs: 'it', wait: 35, hi: 'Did somebody say something? Oh, Lily! You are so hard to see.', go() { powSet('unseen', 12); powSet('pale', 12); } },
     'The Lady': { b: '🖼️ Paint me', what: 'You paint a second you, and IT runs to the picture.', needs: 'it', wait: 35, hi: 'You climbed out of the painting! Your dress is still wet.', go(scene) {
         const s = player.sprite, d = pow.copy = scene.add.sprite(s.x, s.y, s.texture.key, 0).setOrigin(s.originX, s.originY).setScale(s.scaleX, s.scaleY).setDepth(s.depth - 1).setTint(0xd8c8a0); pow.copyAt = { room: player.room, gx: player.gx, gy: player.gy }; d.setVisible(true);
         powSet('unseen', 10); powSet('copy', 10); if (itHere()) { startLooking(); monster.timer = 1; monster.stops = [[Math.floor(player.gx - ROOMS[player.room].x0), Math.floor(player.gy - ROOMS[player.room].y0)]]; } caption('Now walk away. IT looks at the picture!', 200); } },
@@ -80,7 +83,7 @@ const POWERS = {
     [ICEMAN_NAME]: { b: '🍦 Ice floor', what: 'You skate, and IT slips and slides.', bonus: true, wait: 30, hi: 'The ice cream man! No, thank you, I do not want any.', go() { powSet('skate', 12); powSet('slow', 12); pow.tint = 0x9ad8ff; } },
     Granny: { b: '🧶 Magic jumper', what: 'If IT catches you, nothing happens. It works one time.', needs: 'it', wait: 45, hi: 'Granny! That is a very nice jumper. Is it for me?', go() { pow.shield = true; caption('Your jumper keeps you safe, one time.', 200); } },
     [PUPPET_NAME]: { b: '🪡 Strings', what: 'Your strings search for you, super quick.', needs: 'clue', wait: 30, hi: 'Why does my arm go up? Silas, cut that out!', go() { powSet('quick', 30); caption('Tap the furniture. Your strings are very quick!', 200); } },
-    [HOUR_NAME]: { b: '⏰ Stop time', what: 'Time stops for everybody but you, for 5 seconds.', bonus: true, wait: 30, hi: 'My watch stopped the moment you came in, Mortimer.', go() { powSet('stop', 5); } },
+    [HOUR_NAME]: { b: '⏰ Stop time', what: 'Time stops for everybody but you.', bonus: true, wait: 30, hi: 'My watch stopped the moment you came in, Mortimer.', go() { powSet('stop', 5); } },
     [HOUSE_NAME]: { b: '🚪 Lock doors', what: 'You lock the doors and IT must wait outside.', needs: 'it', wait: 35, hi: 'You are a house. How did you get inside this house?', go() { if (itHere()) { const n = Object.keys(ROOMS[player.room].links).filter(k => zoneRooms().includes(k))[0]; if (!n) return powNo('rooms'); Object.assign(monster, arrivalSpot(player.room, n), { room: n, path: [], state: 'idle', timer: 60 }); } powSet('tied', 15); Sounds.creak(0.3); caption('Clack! All the doors are locked for IT.', 200); } },
     [CAPTAIN_NAME]: { b: '⚓ Anchor', what: 'IT is tied to your anchor and cannot go far.', needs: 'it', wait: 35, hi: 'Captain, there is no water in here. Where is your ship?', go() { powSet('anchor', 15); pow.anchor = { room: monster.room, gx: monster.gx, gy: monster.gy }; itSays('⚓'); } },
     [BEAST_NAME]: { b: '🦶 Giant step', what: 'One giant step, right over everything.', bonus: true, wait: 6, hi: 'Please be careful, Morgrath. You are as big as an island!', go(scene) { const d = pow.dir || { x: 1, y: 0 }, t = freeTiles(player.room).filter(p => { const a = p.gx - player.gx, b = p.gy - player.gy, f = a * d.x + b * d.y; return f > 1 && f < 5.5 && Math.abs(a * d.y - b * d.x) < 0.9; }).sort((a, b) => Math.hypot(b.gx - player.gx, b.gy - player.gy) - Math.hypot(a.gx - player.gx, a.gy - player.gy))[0]; if (!t) { caption('No room for a giant step that way. Turn round!'); return false; } powTravel(scene, player.room, t); Sounds.step(0.4); } },
@@ -104,13 +107,17 @@ const powNo = why => { caption(why === 'clue' ? 'There is no clue to find now. K
 const powHas = P => P.needs === 'it' ? itAwake() : P.needs === 'clue' ? !!powClue() : P.needs === 'rooms' ? !bonus && (P === POWERS[KID_NAME] ? nextRooms() : liftRooms()).length > 0 : true;
 const powReady = P => bonus ? !!P.bonus : powHas(P);
 
+function powStop(wait = 3) { const r = pow.run; if (!r) return; for (const k in r.on) pow.on[k] = 0; if (r.shield) pow.shield = false; pow.run = null; pow.cool = wait * 60; }
+// Runs go(), and remembers what it has switched on
+function powStart(go) { const was = pow.on, had = pow.shield; pow.on = {}; const ok = go() !== false, mine = pow.on; pow.on = { ...was, ...mine }; if (ok && (Object.keys(mine).length || (pow.shield && !had))) { pow.run = { on: { ...mine }, shield: pow.shield && !had, at: phase + finale }; pow.cool = 0; } return ok; }
 function usePower(scene) {
+    if (pow.run && canPlay() && powerWho()) { powStop(); Sounds.pop(); return; }
     const n = powerWho(); if (!n || !canPlay() || player.hidden || pow.cool > 0) return;
     const P = POWERS[n];
-    if (bonus && !P.bonus) { powSet('stop', 4); caption('⚡ Everything stands still!', 170); pow.cool = 30 * 60; Sounds.keyFound(); return; }
+    if (bonus && !P.bonus) { powStart(() => powSet('stop', 4)); caption('⚡ Everything stands still, until you press Stop!', 200); Sounds.keyFound(); return; }
     if (!powHas(P)) { powNo(P.needs); return; }
     pow.cool = P.wait * 60; Sounds.keyFound();                         // before go(): "Stay here" gives it back
-    if (P.go(scene) === false) pow.cool = 0;
+    if (!powStart(() => P.go(scene))) pow.cool = 0;
 }
 
 // ---- What IT does while a power works ----
@@ -135,7 +142,7 @@ updateMonster = scene => {
     plainUpdateMonster(scene);
     if (hide) P.hidden = null;
     if (powOn('anchor') && (M.room !== pow.anchor.room || Math.hypot(M.gx - pow.anchor.gx, M.gy - pow.anchor.gy) > 1.6)) { Object.assign(M, was, { path: [] }); if (M.state === 'walk') { M.state = 'idle'; M.timer = 60; } powStand(); }
-    if (powOn('trap') && M.room === pow.trap.room && Math.hypot(M.gx - pow.trap.gx, M.gy - pow.trap.gy) < 1.4) { pow.on.trap = 0; holdIt(12, 0x6a5a9a); caption('IT is stuck on the shadow!', 200); }
+    if (powOn('trap') && M.room === pow.trap.room && Math.hypot(M.gx - pow.trap.gx, M.gy - pow.trap.gy) < 1.4) { pow.on.trap = 0; holdIt(12, 0x6a5a9a); if (pow.run) pow.run.on.hold = 720; caption('IT is stuck on the shadow!', 200); }
 };
 const plainCaught = caught;
 caught = scene => {
@@ -148,7 +155,7 @@ const plainUpdateSpots = updateSpots; updateSpots = scene => { if (powOn('quick'
 const powResetStory = resetStory; resetStory = scene => { powClean(); pow.met = {}; powResetStory(scene); };
 function powClean() {
     pow.bits.forEach(b => b.destroy()); if (pow.copy) pow.copy.destroy();
-    Object.assign(pow, { on: {}, cool: 0, past: [], bits: [], shield: false, copy: null, tint: 0, light: 0 }); player.sprite.setAlpha(1); monster.sprite.clearTint().setScale(1.5);
+    Object.assign(pow, { on: {}, run: null, cool: 0, past: [], bits: [], shield: false, copy: null, tint: 0, light: 0 }); player.sprite.setAlpha(1); monster.sprite.clearTint().setScale(1.5);
 }
 
 // ---- Every frame (game.js) ----
@@ -160,10 +167,11 @@ function updatePowers(scene) {
     }
     const n = powerWho(), P = player, free = canPlay(), M = monster, was = pow.who; pow.who = n; if (was && n && was !== n) powClean();
     powBtn.setVisible(!!n && free && !P.hidden && !(bonus && bonus.dog));      // (as Pluto in bonus 26 the WOOF button is there)
-    if (n) { const s = pow.cool > 0 ? `⚡ ${Math.ceil(pow.cool / 60)}` : POWERS[n].b; if (powBtn.label.text !== s) powBtn.label.setText(s); powBtn.setAlpha(pow.cool > 0 ? 0.5 : 1); }
+    if (n) { const s = pow.run ? `⏹ Stop ${POWERS[n].b.split(' ')[0]}` : pow.cool > 0 ? `⚡ ${Math.ceil(pow.cool / 60)}` : POWERS[n].b; if (powBtn.label.text !== s) powBtn.label.setText(s); powBtn.setAlpha(pow.cool > 0 ? 0.5 : 1); powBtn.paint(pow.run ? 0xc83a3a : 0x6a3a9a); }
     powG.clear();
     if (free) {
         pow.t++; if (pow.cool > 0) pow.cool--; for (const k in pow.on) if (pow.on[k] > 0) pow.on[k]--;
+        if (pow.run) { const r = pow.run; let any = r.shield && pow.shield; for (const k in r.on) if (pow.on[k] > 0) { pow.on[k] = r.on[k]; any = true; } if (!any || r.at !== phase + finale) powStop(8); }
         if (pow.t % 10 === 0) { const l = pow.past[pow.past.length - 1]; if (l && zoneOf(l.room) !== zoneOf(P.room)) pow.past = []; pow.past.push({ room: P.room, gx: P.gx, gy: P.gy }); if (pow.past.length > 30) pow.past.shift(); if (l && l.room === P.room) { const dx = P.gx - l.gx, dy = P.gy - l.gy; if (Math.hypot(dx, dy) > 0.1) pow.dir = Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) }; } }
         powNotice(scene, n);
     }

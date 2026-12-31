@@ -46,7 +46,7 @@ function updateMoons(scene) {
 
 // ---- Things that happen while you play ----
 const trophyCaught = caught; caught = scene => { const was = runOver; trophyCaught(scene); if (runOver && !was) trophyWin('boo'); };
-const trophyPower = usePower; usePower = scene => { const n = powerWho(), was = pow.cool; trophyPower(scene); if (n && pow.cool > 0 && was <= 0) { const L = store.get('powersUsed', []); if (!L.includes(n)) store.set('powersUsed', [...L, n]); } };
+const trophyPower = usePower; usePower = scene => { const n = powerWho(), was = pow.cool; trophyPower(scene); if (n && (pow.cool > 0 || pow.run) && was <= 0) { const L = store.get('powersUsed', []); if (!L.includes(n)) store.set('powersUsed', [...L, n]); } };
 const trophyEnd = bonusEnd; bonusEnd = (scene, ...a) => { if (ultra()) trophyWin('ultra'); trophyEnd(scene, ...a); trophyCheck(scene); };
 function updateTrophies(scene) {
     updateMoons(scene); shhT = player.hidden && itAwake() && itHere() && canPlay() ? shhT + 1 : 0; if (shhT > 150) trophyWin('hide');

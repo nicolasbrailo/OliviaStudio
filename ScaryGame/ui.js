@@ -9,19 +9,19 @@
 
 // A big rounded button. Returns a Container (setVisible / destroy it).
 function bigButton(scene, x, y, label, onClick, opts = {}) {
-    const w = opts.w || 220, h = opts.h || 56, color = opts.color ?? 0x3a9a5a;
+    const w = opts.w || 220, h = opts.h || 56; let paintCol = opts.color ?? 0x3a9a5a;
     const c = scene.add.container(x, y).setScrollFactor(0).setDepth(opts.depth || 3000);
     const bg = scene.add.graphics();
     const draw = hover => {
         bg.clear();
         bg.fillStyle(0x000000, 0.25).fillRoundedRect(-w / 2 + 3, -h / 2 + 4, w, h, 14);
-        bg.fillStyle(hover ? Phaser.Display.Color.ValueToColor(color).lighten(12).color : color, 1).fillRoundedRect(-w / 2, -h / 2, w, h, 14);
+        bg.fillStyle(hover ? Phaser.Display.Color.ValueToColor(paintCol).lighten(12).color : paintCol, 1).fillRoundedRect(-w / 2, -h / 2, w, h, 14);
         bg.lineStyle(3, 0xffffff, 0.8).strokeRoundedRect(-w / 2, -h / 2, w, h, 14);
     };
     draw(false);
     const t = scene.add.text(0, 0, label, { fontSize: opts.fontSize || '22px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
     c.add([bg, t]);
-    c.label = t;
+    c.label = t; c.paint = col => { if (col === opts.now) return; opts.now = col; paintCol = col; draw(false); };
     c.setSize(w, h).setInteractive({ useHandCursor: true });
     c.on('pointerover', () => draw(true));
     c.on('pointerout', () => draw(false));
