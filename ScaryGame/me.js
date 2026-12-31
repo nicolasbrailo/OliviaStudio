@@ -32,6 +32,7 @@ const MY_STORY = {
         'It is down in the basement. Be careful!': 'IT wants to find you in there. Be careful!',
         'A monster? In a locked house?': 'But the monster is standing right next to me!',
         'So there really is a monster in the basement.': [['pal', 'So the monster from the basement is... you?!'], ['me', 'Shhh! I do not live down there any more. And now IT is looking for me.']],
+        'I hope they got there... And this is the basement key.': 'I hope they got there... And this is the old key of your basement.',
         'Uh oh. It is waking up!': 'Uh oh. I can see a flashlight up there!'
     },
     'The Boss': {
