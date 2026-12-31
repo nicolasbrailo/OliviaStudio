@@ -177,7 +177,7 @@ function readLetter() {
 function askToPlay(scene, no) {
     beginFright('choice', () => {});
     const pick = f => () => { choiceBits.forEach(b => b.destroy()); choiceBits = []; endFright(); f(); };
-    choiceBits = [scene.add.text(400, 372, 'Will you play with him?', { fontSize: '28px', color: '#ffd76a', fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setScrollFactor(0).setDepth(1500),
+    choiceBits = [scene.add.text(400, 372, nameIt('Will you play with him?'), { fontSize: '28px', color: '#ffd76a', fontStyle: 'bold', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5).setScrollFactor(0).setDepth(1500),
         bigButton(scene, 230, 450, '🙈 Yes, let\'s play', pick(() => playSeek(scene)), { depth: 1500, w: 300, h: 70 }),
         bigButton(scene, 570, 450, '🏃 NO!', pick(no), { depth: 1500, w: 300, h: 70, color: 0x7a2432 })];
 }
