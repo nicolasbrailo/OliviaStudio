@@ -25,7 +25,7 @@ Object.assign(ART, {
 
 function bonusAnimals(scene) {
     const { B, K, soft, FR, dread, next, hush, back, top, words, btn, tap, oops, chat, tell, jump, rnd, one, shuffle, hard, hearts, ease, tale, again } = chapterKit(scene, 'gnarl');
-    const GNARL = { name: GNARL_NAME, voice: { v: 'reza_ibrahim', rate: 0.76 } }, OWL = { name: OWL_NAME, voice: { v: 'cori', rate: 0.85 } }, FOX = { name: FOX_NAME, voice: { v: 'alan', rate: 1.02 } }, MAN = { name: DOG_NAME, voice: PLUTO_MAN.voice }, CAT = { name: CAT_NAME, voice: { v: 'jenny_dioco', rate: 1.12 } };
+    const GNARL = { name: GNARL_NAME, voice: { v: 'reza_ibrahim', rate: 0.76 } }, OWL = { name: OWL_NAME, voice: { v: 'cori', rate: 0.85 } }, FOX = { name: FOX_NAME, voice: { v: 'alan', rate: 1.02 } }, MAN = { name: DOG_NAME, voice: PLUTO_MAN.voice }, CAT = { name: CAT_NAME, voice: { v: 'kristin', rate: 1.1 } };
     Object.assign(B, { no: 1, night: 0.35, quiet: true }); partner.here = true; B.hud = () => `🐾 ${B.no}/8`; const pet = (kind, x, y, z, f = 0, d = 1484) => K.who(x, y, animalTex(scene, kind), z, d).setOrigin(0.5, 0.95).setFrame(f);
     const start = () => { appearIn(scene, 'flat', 4.5, 4.5, 1200); talk([[partner, 'Suzy, look out of the window! All the animals of the town are running.'], [player, 'Cats, foxes, and even the ducks. And all of them run the same way!'], [null, `(Only ${CAT_NAME} stays. She sits in the kitchen and stares at the wall.)`], [partner, `${CAT_NAME}? You have one tail. So why do I see so many shadows?`]], () => shadows(0)); };
 

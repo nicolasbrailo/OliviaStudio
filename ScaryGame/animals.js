@@ -72,7 +72,7 @@ function galaxyTex(scene) {
     t.refresh(); return 'galaxyGirl';
 }
 // For skins.js: these are not in the box of masks (bonus 44 is full)
-const ANIMAL_SKIN = { [CAT_NAME]: { kind: 'cat', v: ['jenny_dioco', 1.12] }, [OWL_NAME]: { kind: 'owl', v: ['cori', 0.85] }, [FOX_NAME]: { kind: 'fox', v: ['alan', 1.02] },
+const ANIMAL_SKIN = { [CAT_NAME]: { kind: 'cat', v: ['kristin', 1.1] }, [OWL_NAME]: { kind: 'owl', v: ['cori', 0.85] }, [FOX_NAME]: { kind: 'fox', v: ['alan', 1.02] },
     [NORA_NAME]: { tex: noraSkin, v: ['jenny_dioco', 1.18] } };      // Nora of bonus 48 (owner: "nora isnt unlocked")
 function noraSkin(scene) { if (!scene.textures.exists('noraSkin')) makePersonTexture(scene, 'noraSkin', NORA_LOOK); return 'noraSkin'; }
 Object.assign(Sounds, {

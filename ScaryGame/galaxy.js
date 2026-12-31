@@ -19,7 +19,7 @@ const PETS = {
 const petNow = () => { const k = store.get('mate', 'cat'); return PETS[k] ? k : null; };
 let mate = null, girlWish = { on: false, t: 60 * 30, said: 0 };
 const GALAXY_TALK = ['Hello, Suzy. I only turned into a girl because I wanted to.', 'I pushed the glass off the table. It was looking at me.', 'I can see in the dark. You really do not want to know what I see.', 'Pluto is a good boy. Please never tell him that I said that.', 'My fur is a map of the stars, and that is why I am called Galaxy.', 'You may scratch my ear now. That is enough, thank you.', 'I have nine lives, and I have only used two of them so far.', 'Having hands is wonderful. I can open the fridge by myself.'];
-const GIRL = { name: CAT_NAME, voice: { v: 'jenny_dioco', rate: 1.12 } };
+const GIRL = { name: CAT_NAME, voice: { v: 'kristin', rate: 1.1 } };
 function girlOver(puff = true) { if (girlWish.on && puff && mate.sprite.visible) { plutoPuff(mate.sprite); Sounds.meow(); } Object.assign(girlWish, { on: false, t: 60 * Phaser.Math.Between(50, 130), said: 0 }); }
 
 function updateMate(scene) {
