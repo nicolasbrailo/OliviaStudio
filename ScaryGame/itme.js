@@ -65,9 +65,12 @@ const itDreamGo = startDream; startDream = scene => {
 // Owner: "but what if you start at chapter 3 or2 as IT": chapter 2 (part 5) begins in your basement as well, and up in the Hall Cody
 // comes in. In chapter 3 (part 12) Suzy is there after a few seconds
 const itChapter = startChapter; startChapter = (scene, n) => {
-    itChapter(scene, n); if (!itIs()) return; if (n >= 12 && n <= 14) monster.timer = 60 * 5; if (n !== 5) return;
+    itChapter(scene, n); if (!itIs()) return; if (n >= 12 && n <= 14) monster.timer = 60 * 5; };
+// From the office you walk home to your basement, not into the street (owner: "i went on chapter 2 from 1 as IT but i was on the street with cody")
+const itLeaveDoor = leaveDoor; leaveDoor = scene => {
+    itLeaveDoor(scene); if (!itIs() || phase !== 'morning' || player.room !== 'street') return; clearGhosts();
     hushTalk(); itStart = 3; phase = 'house'; goal(''); skipBtn.setVisible(false); appearIn(scene, 'basement', 5.5, 5.5, 1200); partner.here = false; partner.sprite.setVisible(false); redEyes.setVisible(true);
-    talk([[null, '(You are at home, in your basement. Somebody is knocking upstairs.)'], [player, `That must be ${PARTNER_NAME}! My new friend wants to visit me. I will go up and say hello.`]], () => { goal('🚪 Go up the stairs to the Hall'); updateHud(); });
+    talk([[null, '(After work you go home, to your basement. Somebody is knocking upstairs.)'], [player, `That must be ${PARTNER_NAME}! My new friend wants to visit me. I will go up and say hello.`]], () => { goal('🚪 Go up the stairs to the Hall'); updateHud(); });
 };
 const itGo = goToRoom; goToRoom = (scene, to) => { if (itStart === 3) { itStart = 0; Sounds.creak(0.3); enterHouse(scene); updateHud(); return; } itGo(scene, to); if (itStart === 1) { itStart = 2; monster.timer = 60 * 4; goal('🙈 Hide from IT! Then find the front door, in the Hall'); caption('Shhh! IT is somewhere in the house, with her flashlight.', 260); } };
 // The clues that were taken away for this first part go back to their places
