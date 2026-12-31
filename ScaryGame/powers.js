@@ -55,7 +55,7 @@ const liftRooms = () => zoneRooms().filter(k => k !== player.room && !ROOMS[k].e
 const POWERS = {
     [PLAYER_NAME]: { b: '🔎 Look sharp', what: 'You see exactly where the clue is.', needs: 'clue', wait: 40, go() { powSet('clue', 10); const S = powClue(); caption(S.room === player.room ? `🔎 There! The ${S.name}!` : `🔎 It is in the ${ROOMS[S.room].name}, in the ${S.name}!`, 300); } },
     [PARTNER_NAME]: { b: '📢 HEY!', what: 'You shout, and IT jumps back.', needs: 'it', wait: 25, hi: `${PARTNER_NAME}, you go first today. I am right behind you.`, go() { if (itHere()) Object.assign(monster, farTile(), { path: [] }); holdIt(3); itSays('😨'); caption('"HEY! LEAVE US ALONE!"', 140); } },
-    [DOLL_NAME]: { b: '🎵 Sing', what: 'IT stops to listen to your song.', needs: 'it', wait: 30, hi: 'Kate? The doll can walk! Please hold my hand.', go() { holdIt(8); powSet('notes', 8); caption('♪ Night night... ♪', 200); } },
+    [DOLL_NAME]: { b: '🎵 Sing', what: 'IT stops to listen to your song.', needs: 'it', wait: 30, hi: 'Kate? You look like the girl from my dream. Please hold my hand.', go() { holdIt(8); powSet('notes', 8); caption('♪ Night night... ♪', 200); } },
     'The Boss': { b: '👉 Search!', what: 'Your partner searches the whole room for you.', needs: 'clue', wait: 20, hi: 'Boss! You came with us? Then I will work extra hard.', go(scene) {
         if (!partner.here || partner.room !== player.room) { caption(`${buddy()} is not here yet.`); return false; }
         const all = spots.filter(S => S.room === player.room && S.kind === 'search' && !S.searched), S = powClue(); say(partner, 'Yes, boss! I am looking everywhere!');
@@ -201,7 +201,7 @@ function powNotice(scene, n) {
     const met = pow.met, line = (k, who, text) => { met[k] = true; pow.quiet = 0; pow.raw = true; say(who, text, 5000); pow.raw = false; };
     if (!met.boss && phase === 'morning' && player.room === boss.room) line('boss', boss, n === 'The Boss' ? 'Wait a moment. I am the boss here. So who are you?' : `Is that really you, ${spokenName()}? Then you are my detective today.`);
     else if (!met.partner && partner.here && partner.room === player.room && partner.sprite.visible) line('partner', partner, POWERS[n].hi);
-    else if (!met.doll && song.hushed && ROOMS[player.room].song) { met.doll = true; pow.quiet = 0; const t = n === DOLL_NAME ? 'You have my face and my dress. Are you me?' : `You are not ${PLAYER_NAME}. You are ${spokenName()}, and I know you.`; once(() => { speak(DOLL_VOICE, t); caption(`"${t}"`, 260); }); }
+    else if (!met.doll && song.hushed && ROOMS[player.room].song) { met.doll = true; pow.quiet = 0; const t = n === DOLL_NAME ? 'You look just like the girl that I was once. Then I am singing for you.' : `You are not ${PLAYER_NAME}. You are ${spokenName()}, and I know you.`; once(() => { speak(DOLL_VOICE, t); caption(`"${t}"`, 260); }); }
 }
 const plainNotices = monsterNotices;
 monsterNotices = () => { plainNotices(); const n = powerWho(); if (bonus || !n || n === PLAYER_NAME || pow.met.it) return; pow.met.it = true; const t = POWERS[n].see || `I can see you, ${spokenName()}! Come and play with me!`; once(() => { speak(IT_VOICE, t); caption(`"${t}"`, 200); }); };

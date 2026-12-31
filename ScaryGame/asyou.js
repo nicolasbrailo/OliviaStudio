@@ -13,7 +13,7 @@
 let youBusy = false;
 function youNow(scene) {
     if (youBusy || titleOpen || !player || !player.sprite || !scene || scene !== player.sprite.scene || (bonus && (bonus.tale || bonus.n === 44))) return null;
-    youBusy = true; try { wearSkin(scene); } finally { youBusy = false; } return player.skinned ? skinGot : null;
+    youBusy = true; try { wearSkin(scene); } finally { youBusy = false; } const n = skinNow(); return !player.skinned ? null : won.man && HUMAN[n] ? [HUMAN[n][0](scene), HUMAN[n][2] || 1.5] : skinGot;
 }
 // What stands for this picture now: [texture, size] or null = as it is
 const youFor = (scene, key) => { const Y = youNow(scene); if (!Y) return null; return key === 'partnerTex' ? skinNow() === PARTNER_NAME ? ['playerTex', 1.5] : null : Y; };

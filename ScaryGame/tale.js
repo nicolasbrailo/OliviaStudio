@@ -199,7 +199,7 @@ function openAnimals(scene) {
     bits.push(dimScreen(scene, 5200, 0.95), scene.add.text(400, 44, '🐾 The animals', { fontSize: '30px', color: '#ffd76a', fontStyle: 'bold' }).setOrigin(0.5).setScrollFactor(0).setDepth(D));
     B(100, more ? `▶ ${TALE_NAME}: part ${n}` : `▶ ${TALE_NAME}`, go(() => startTale(scene, n)), 0x2a6a4a, more ? 500 : 640, more ? 330 : 400, 56); if (more) B(100, '✨ Start', go(() => startTale(scene, 1)), 0x3a4a6a, 130, 655, 56);
     B(166, `🌙 Galaxy's Nine Lives   ❤️ ${livesBack()}/9`, go(() => openNights(scene)), 0x4a3a7a, 640, 400, 56); B(232, `🏷️ Eight Tags   ${packWon().length}/8`, go(() => openPack(scene)), 0x7a4a2a, 640, 400, 56); B(298, `📖 The Torn Page   📄 ${wildWon().length}/8`, go(() => openWild(scene)), 0x2a4a7a, 640, 400, 56);
-    B(364, '🏘️ Animal Town   🥚 🏁 🎬', go(() => startTown(scene)), 0xb8862a, 640, 400, 56); B(430, '🏡 The animal house', go(() => openZoo(scene)), 0x8a3a6a, 640, 400, 56);
+    B(364, `🪞 The World Under the Water   🪞 ${underWon().length}/8`, go(() => openUnder(scene)), 0x1f5a7a, 640, 400, 56); B(430, '🏘️ Animal Town 🎪 🚂 🍲', go(() => startTown(scene)), 0xb8862a, 400, 280, 56); B(430, '🏡 Animal house', go(() => openZoo(scene)), 0x8a3a6a, 228, 606, 56);
     const two = () => twoOn() ? '👫 2 players: you are Galaxy, a friend is Pluto (W A S D + E)' : '🧍 1 player   (tap for 2: Galaxy and Pluto)', t = B(496, two(), () => { store.two = !twoOn(); store.set('twoPlayers', store.two); t.label.setText(two()); Sounds.pop(); }, 0x2a5a8a, 640, 400, 56); t.label.setFontSize('17px'); B(562, '⬅ Back', close, 0x6a6a78, 240, 400, 52);
 }
 const taleHud = updateHud; updateHud = () => { if (taleOn()) hud.setText(`🐾 ${bonus.no}/${TALE_PARTS}   ${bonus.hud()}`); else taleHud(); };

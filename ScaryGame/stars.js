@@ -24,7 +24,7 @@ const STAR = {
     wolf: ['🐺 Shadow pack', 'You are never alone. Four wolves run with you.', t => { const s = player.sprite; if (t % 260 === 0) Sounds.whistle(); [[-62, -16], [58, -24], [-44, 30], [66, 20]].forEach(([x, y], i) => clone(s.x + x + Math.sin(t / 40 + i) * 5, s.y + y, { tint: 0x5a6aa8, a: 0.55, z: starZ() * 0.85, flip: s.flipX, frame: +s.frame.name || 0, d: s.depth + (y > 0 ? 0.3 : -0.3) })); }]
 };
 let star = null, starKey = false;                                     // { kind, t } = on now
-const starStop = () => { if (star) { star = null; won.seeds = []; } };
+const starStop = () => { if (star) { const E = STAR[star.kind][3]; if (E) E(); star = null; won.seeds = []; } };
 // kind() = the animal you are now, on() = is the button to be seen? The button belongs to this story
 function starButton(scene, x, y, kind, on, w = 190) {
     const go = () => { if (star) { starStop(); Sounds.pop(); return; } if (!canPlay() || player.hidden || !STAR[kind()]) return; star = { kind: kind(), t: 0, of: bonus }; Sounds.keyFound(); caption(`🌟 ${STAR[star.kind][1]}`, 170); }, b = bigButton(scene, x, y, '', go, { depth: 1500, w, h: 58, fontSize: '18px', color: 0xa8782a }); bonusBits.push(b);

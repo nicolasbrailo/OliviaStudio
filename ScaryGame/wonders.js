@@ -145,7 +145,7 @@ function useWonder(scene) {
 }
 // Pluto as a boy, Aya as somebody else: only the picture changes
 function wonMask() {
-    const s = player.sprite, n = powerWho(); if (!player.skinned || !skinGot) { if (won.man) won.man = false; return; }
+    const s = player.sprite, n = powerWho(); if (!player.skinned || !skinGot) { won.man = skinNow() === DOLL_NAME; return; }
     const want = HUMAN[n] && won.man ? [HUMAN[n][0](s.scene), HUMAN[n][2] || 1.5] : wIs(FACELESS_NAME) && won.mask ? won.mask : null, key = want ? want[0] : skinGot[0]; if (s.texture.key !== key && (want || won.masked)) { const f = +s.frame.name || 0; s.setTexture(key, f).setScale(want ? want[1] : skinGot[1]); } won.masked = !!want;
 }
 function updateWonders(scene) {
@@ -153,12 +153,13 @@ function updateWonders(scene) {
         wonBtn = bigButton(scene, 686, 496, '', () => useWonder(scene), { depth: 1500, w: 214, h: 54, fontSize: '16px', color: 0x2a6a7a }); wG = scene.add.graphics().setDepth(96); wT = scene.add.graphics().setDepth(1307);
         scene.input.keyboard.on('keydown', e => { if (e.code === 'KeyF' && !e.repeat) useWonder(scene); });
     }
-    const n = powerWho(), free = canPlay(), s = player.sprite; unbend(); if (won.who !== n) { if (won.who !== undefined) { wonStop(); won.cool = 0; won.man = false; } won.who = n; } wonMask();
+    const n = powerWho(), free = canPlay(), s = player.sprite; unbend(); if (won.who !== n) { if (won.who !== undefined) { wonStop(); won.cool = 0; } won.man = n === DOLL_NAME; won.who = n; }      // owner: Kate is a girl when you play the story as her, or "she see herself singing"
+    wonMask();
     wonBtn.setVisible(!!n && free && !player.hidden && !(bonus && bonus.dog)); if (n) { const b = won.now ? `⏹ Stop ${WONDERS[n].b.split(' ')[0]}` : won.cool > 0 ? `🌟 ${Math.ceil(won.cool / 60)}` : wonderIsHuman(n) && won.man ? HUMAN[n][1] : WONDERS[n].b; if (wonBtn.label.text !== b) wonBtn.label.setText(b); wonBtn.setAlpha(won.cool > 0 ? 0.5 : 1); wonBtn.paint(won.now ? 0xc83a3a : 0x2a6a7a); } if (won.cam && !free) won.cam.setVisible(false);
     if (free) { if (won.cool > 0) won.cool--; won.hist.push({ room: player.room, x: s.x, y: s.y, frame: +s.frame.name || 0, flip: s.flipX, d: s.depth }); if (won.hist.length > 90) won.hist.shift(); }
     wG.clear(); wT.clear(); won.np = won.nt = 0; const N = won.now;
     if (N) { const W = WONDERS[N.n]; if (free) { N.t++; if (won.end !== null) won.end--; for (const k in won.keys) pow.on[k] = won.keys[k]; } if ((won.end !== null && won.end <= 0) || player.hidden) { wonStop(); won.cool = 120; } else { if (W.light) pow.light = Math.max(pow.light, W.light * fadeInOut(N.t, W.s, 60)); if (W.draw && (free || talking.on) && (free || N.t > 0)) W.draw(free ? N.t : N.t + 0.5); } }
-    starDraw(free); for (let i = won.np; i < won.pic.length; i++) won.pic[i].setVisible(false); for (let i = won.nt; i < won.twin.length; i++) won.twin[i].setVisible(false);
+    starDraw(free); liftNow(); dogEars(free); for (let i = won.np; i < won.pic.length; i++) won.pic[i].setVisible(false); for (let i = won.nt; i < won.twin.length; i++) won.twin[i].setVisible(false);
 }
 const wonDark = updateDark; updateDark = scene => { if (!titleOpen && player && partner && pluto) updateWonders(scene); wonDark(scene); };
 const wonReset = resetStory; resetStory = scene => { wonStop(); won.cool = 0; won.met = false; won.hist = []; wishOver(false); wonReset(scene); };
