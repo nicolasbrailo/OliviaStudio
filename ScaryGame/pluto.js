@@ -19,7 +19,7 @@ function createPluto(scene) {
         e.stopPropagation(); pluto.happy = 90; pluto.path = []; Sounds.woof(1.2); floatText(scene, pluto.sprite.x, pluto.sprite.y - 40, '💛');
     });
 }
-const plutoHere = () => store.get('pluto', false) && !bonus;
+const plutoHere = () => store.get('pluto', false) && (!bonus || !!bonus.den);      // also in your own room (extras.js)
 
 function updatePluto(scene) {
     const D = pluto, P = player, s = D.sprite;
