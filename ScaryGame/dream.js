@@ -29,6 +29,7 @@ const isCity = room => !!ROOMS[room].city;
 const PARTNER_NAME = 'Cody';            // your partner, the owner's choice
 const zoneOf = k => ROOMS[k].extra ? 'extra' : ROOMS[k].city ? 'city' : ROOMS[k].day ? 'day' : 'house';
 const zoneRooms = () => Object.keys(ROOMS).filter(k => !isAlone(k) && zoneOf(k) === zoneOf(player.room));   // rooms IT can roam now
+const dreamy = () => phase === 'dream' && !itIs();      // looks like a dream (for IT nothing is a dream: itme.js)
 let goal = text => goalText.setText(text).setVisible(!!text);
 
 function createDream(scene) {
@@ -444,7 +445,7 @@ function updateDream(scene) {
     updateBubble(doll);
     const outside = isCity(player.room) && !ROOMS[player.room].indoor;
     for (const f of fogs) {
-        f.setVisible(outside && phase !== 'morning').setTint(phase === 'dream' ? 0xb08ad8 : 0x7c8794).setAlpha(phase === 'dream' ? 0.42 : 0.2);
+        f.setVisible(outside && phase !== 'morning').setTint(dreamy() ? 0xb08ad8 : 0x7c8794).setAlpha(dreamy() ? 0.42 : 0.2);
         f.x += f.drift; if (f.x > 1150) f.x = -350;
     }
     if (outside && --windT <= 0) { Sounds.wind(); windT = 260 + Math.floor(Math.random() * 200); }

@@ -41,6 +41,6 @@ function updatePluto(scene) {
     if (m) faceTowards(s, m.dx, m.dy);
     if (bark && D.t % 150 === 0) { Sounds.woof(1); floatText(scene, s.x, s.y - 40, 'WOOF!', '#ffd76a'); }
     s.setVisible(!P.hidden).setFrame(m ? 2 + Math.floor(D.t / 7) % 3 : D.happy > 0 ? (D.t % 20 < 10 ? 1 : 6) : bark ? 16 : 5);
-    if (phase === 'dream') s.setTint(0xb4c4ff).setAlpha(0.85); else s.clearTint().setAlpha(1);
+    if (dreamy()) s.setTint(0xb4c4ff).setAlpha(0.85); else s.clearTint().setAlpha(1);
     placeSprite(D);
 }

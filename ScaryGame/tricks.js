@@ -56,5 +56,5 @@ updatePluto = scene => {
         if (T.got) trickBall.setPosition(s.x + (s.flipX ? -20 : 20), s.y - 22); else trickBall.setPosition(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k - Math.sin(k * 3.14) * 60 - 6 - (k === 1 ? Math.abs(Math.sin(t / 8)) * Math.max(0, 14 - (t - 34) / 3) : 0));
         if (t === 12) D.path = findPath(D, (x, y) => R.x0 + x + 0.5 === T.p.gx && R.y0 + y + 0.5 === T.p.gy) || []; if (t < 12) s.setFrame(16); else if (!T.got) { if (!go(0.085) && t > 36) { T.got = t; Sounds.pop(); } } else { if ((t - T.got) % 20 === 1) D.path = findPath(D, (x, y) => Math.hypot(R.x0 + x + 0.5 - player.gx, R.y0 + y + 0.5 - player.gy) < 1.5) || []; if (!go(0.07) && t - T.got > 3) { Sounds.woof(1.2); floatText(scene, s.x, s.y - 44, '💛'); end(); D.happy = 100; } } if (t > 60 * 15) end();
     }
-    s.setVisible(!player.hidden); if (phase === 'dream') s.setTint(0xb4c4ff).setAlpha(0.85); else s.clearTint().setAlpha(1); placeSprite(D);
+    s.setVisible(!player.hidden); if (dreamy()) s.setTint(0xb4c4ff).setAlpha(0.85); else s.clearTint().setAlpha(1); placeSprite(D);
 };

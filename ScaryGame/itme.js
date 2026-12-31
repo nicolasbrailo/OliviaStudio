@@ -64,19 +64,26 @@ const itDreamGo = startDream; startDream = scene => {
 };
 // Owner: "but what if you start at chapter 3 or2 as IT": chapter 2 (part 5) begins in your basement as well, and up in the Hall Cody
 // comes in. In chapter 3 (part 12) Suzy is there after a few seconds
+// Owner: "it was going good but it was a dream ITS MEANT TO BE DIFFERENT RIGHT": for IT nothing is a dream. No alarm clock, no office: parts 2-4
+// do not exist, the doll sends you home to look for clues (MY_STORY in me.js), and the locked house is your own (itHomeDoor)
+let itJump = false;
 const itChapter = startChapter; startChapter = (scene, n) => {
-    itChapter(scene, n); if (!itIs()) return; if (n >= 12 && n <= 14) monster.timer = 60 * 5; };
+    if (itIs() && n > 1 && n < 5) n = 5; itJump = true; try { itChapter(scene, n); } finally { itJump = false; } if (!itIs()) return; if (n >= 12 && n <= 14) monster.timer = 60 * 5; };
 // From the office you walk home to your basement, not into the street (owner: "i went on chapter 2 from 1 as IT but i was on the street with cody")
 const itLeaveDoor = leaveDoor; leaveDoor = scene => {
     itLeaveDoor(scene); if (!itIs() || phase !== 'morning' || player.room !== 'street') return; clearGhosts();
     hushTalk(); itStart = 3; phase = 'house'; goal(''); skipBtn.setVisible(false); appearIn(scene, 'basement', 5.5, 5.5, 1200); partner.here = false; partner.sprite.setVisible(false); redEyes.setVisible(true);
-    talk([[null, '(After work you go home, to your basement. Somebody is knocking upstairs.)'], [player, `That must be ${PARTNER_NAME}! My new friend wants to visit me. I will go up and say hello.`]], () => { goal('🚪 Go up the stairs to the Hall'); updateHud(); });
+    talk([[null, '(You are at home, in your basement. Somebody is knocking upstairs.)'], [player, `That must be ${PARTNER_NAME}! The detective wants to visit me. I will go up and say hello.`]], () => { goal('🚪 Go up the stairs to the Hall'); updateHud(); });
 };
 const itGo = goToRoom; goToRoom = (scene, to) => { if (itStart === 3) { itStart = 0; Sounds.creak(0.3); enterHouse(scene); updateHud(); return; } itGo(scene, to); if (itStart === 1) { itStart = 2; monster.timer = 60 * 4; goal('🙈 Hide from IT! Then find the front door, in the Hall'); caption('Shhh! IT is somewhere in the house, with her flashlight.', 260); } };
 // The clues that were taken away for this first part go back to their places
 function itLeave() { itStart = 0; itKeys.forEach(S => { S.hasKey = true; }); itKeys = []; spots.forEach(S => { S.searched = false; }); partner.here = true; pow.run && powStop(); }
 const itUse = storyUse; storyUse = S => { if (!itStart || S.kind !== 'exit') { itUse(S); return; } const scene = player.sprite.scene; itLeave(); itOutGo(scene); };
-const itMorning = startMorning; startMorning = scene => { if (itStart) itLeave(); itMorning(scene); };
+const itMorning = startMorning; startMorning = scene => { if (itStart) itLeave(); if (itIs() && !itJump) { itOut = false; enterHouse(scene); return; } itMorning(scene); };
+const itHomeDoor = dreamHouseDoor; dreamHouseDoor = () => {
+    if (!itIs() || !warned) { itHomeDoor(); return; } const scene = player.sprite.scene; Sounds.knock(3); houseEyes.setVisible(true); goal('');
+    talk([[partner, 'Look! Red eyes in the window!'], [player, 'Those are only my pictures. They always do that.'], [player, 'And I know where the spare key is. Come in!']], () => { houseEyes.setVisible(false); itOut = false; enterHouse(scene); });
+};
 const itHud = updateHud; updateHud = () => { itHud(); if (itStart) hud.setText('🏚️ My house'); };
 const itReset = resetStory; resetStory = scene => { itStart = 0; itKeys = []; itKeyAt = null; itHome = itOut = false; itReset(scene); };
 // Owner: "i went out of the basement into the hall and exited but ... they started acting like the dream and suzy didnt appear again".
@@ -89,8 +96,8 @@ function itOutGo(scene) {
 }
 const itOutside0 = goOutside; goOutside = scene => { itOutside0(scene); if (itIs()) itOut = true; };
 function itOutside(scene) {
-    const M = monster; if (!itOn || !canPlay() || bomb || fright || winT || finale || dreamEndT || !(phase === 'dream' && !itStart || phase === 'city')) return;
-    if (itOut) {
+    const M = monster; if (!itOn || !canPlay() || bomb || fright || winT || finale || dreamEndT || !(phase === 'dream' && itStart !== 1 || phase === 'city' || phase === 'house' && runDone && !itStart)) return;
+    if (itOut && phase !== 'house' && !itStart) {
         if (phase === 'city' && !outsideReady) return; itOut = false; const R = ROOMS.street; Sounds.creak(0.3);
         Object.assign(M, { room: 'street', gx: R.x0 + 4.5, gy: R.y0 + 1.5, path: [], state: 'notice', timer: 110, shy: 0, lost: 0, name: 'It', voice: IT_VOICE.voice });
         if (player.room !== 'street') { M.state = 'chase'; return; } M.sprite.setVisible(true).setFrame(0); placeSprite(M); talk([[M, 'There you are! You can not hide from me out here!']]); return;
