@@ -48,13 +48,13 @@ function skinButton(scene) { const b = bigButton(scene, 668, 325, skinLabel(), (
 
 function openSkins(scene, closed = () => {}) {
     const D = 5300, open = skinsOpen(), fresh = skinsNew(), bits = [dimScreen(scene, D, 0.96)], put = (o, d = 2) => { o.setScrollFactor(0).setDepth(D + d); bits.push(o); return o; }, text = (x, y, s, size, col) => put(scene.add.text(x, y, s, { fontSize: size, color: col, fontStyle: 'bold', align: 'center', stroke: '#0a080c', strokeThickness: 4 }).setOrigin(0.5), 3);
-    const g = put(scene.add.graphics(), 1), X = i => 40 + (i % 10) * 80, Y = i => 104 + Math.floor(i / 10) * 104, note = text(270, 552, 'Tap somebody!', '17px', '#eae4d8').setWordWrapWidth(490); let at = 0;
+    const g = put(scene.add.graphics(), 1), X = i => 40 + (i % 10) * 80, Y = i => 104 + Math.floor(i / 10) * 104, note = text(270, 552, 'Tap somebody!', '15px', '#eae4d8').setWordWrapWidth(490); let at = 0;
     text(400, 28, `🎭 Who do you want to be?   ${open.length}/${PLAY_AS.length}`, '22px', '#ffd76a');
     const boxes = () => { g.clear(); PLAY_AS.forEach(([n], i) => { const on = open.includes(n), me = n === skinNow(); g.fillStyle(me ? 0x2a5a3a : on ? 0x2a2236 : 0x131017, 1).fillRoundedRect(X(i) - 38, Y(i) - 47, 76, 98, 10).lineStyle(me ? 4 : 2, me ? 0x8af0a8 : on ? 0x8a6ab0 : 0x2c2634, 1).strokeRoundedRect(X(i) - 38, Y(i) - 47, 76, 98, 10); }); }; boxes();
     // one picture a frame: painting them all at once takes long
     const paint = scene.time.addEvent({ delay: 16, loop: true, callback: () => { if (at >= PLAY_AS.length) { paint.remove(); return; } const i = at++, [n] = PLAY_AS[i], on = open.includes(n), [k] = skinTex(scene, n), o = put(scene.add.image(X(i), Y(i) - 8, k, 0)); o.setScale(Math.min(64 / o.width, 70 / o.height)); if (!on) { o.setTint(0x000000).setAlpha(0.75); text(X(i), Y(i) - 6, '🔒', '22px', '#fff'); } text(X(i), Y(i) + 40, on ? n : '???', n.length > 9 ? '10px' : '12px', on ? '#eae4d8' : '#6a6474'); if (fresh.includes(n)) text(X(i) + 18, Y(i) - 40, 'NEW', '12px', '#ffd76a'); } });
     const close = () => { paint.remove(); bits.forEach(b => b.destroy()); closed(); }; store.set('skinsSeen', open.concat(PLAYER_NAME));
-    PLAY_AS.forEach(([n, , how], i) => { const z = put(scene.add.rectangle(X(i), Y(i), 78, 100, 0xffffff, 0.001).setInteractive({ useHandCursor: true }), 4); z.on('pointerdown', () => { if (!open.includes(n)) { Sounds.pop(); note.setText(`🔒 ${how}\n⚡ ${POWERS[n].what}`); return; } Sounds.coin(); store.set('skin', n); boxes(); note.setText(`You are ${n} now!\n⚡ ${POWERS[n].what}`); }); });
+    PLAY_AS.forEach(([n, , how], i) => { const z = put(scene.add.rectangle(X(i), Y(i), 78, 100, 0xffffff, 0.001).setInteractive({ useHandCursor: true }), 4); z.on('pointerdown', () => { if (!open.includes(n)) { Sounds.pop(); note.setText(`🔒 ${how}\n⚡ ${POWERS[n].what}\n🌟 ${WONDERS[n].what}`); return; } Sounds.coin(); store.set('skin', n); boxes(); note.setText(`You are ${n} now!\n⚡ ${POWERS[n].what}\n🌟 ${WONDERS[n].what}`); }); });
     bits.push(bigButton(scene, 660, 552, '⬅ Back', close, { depth: D + 5, w: 220, h: 62, color: 0x6a6a78 }));
 }
 
