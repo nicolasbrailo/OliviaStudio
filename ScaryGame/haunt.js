@@ -185,7 +185,7 @@ const anyFace = () => { const A = Object.keys(HFACE).filter(k => (k !== 'reel' |
 const pickFace = (key, sure = 0.55) => key && Math.random() < sure ? key : anyFace();
 // How it comes. Never twice the same way in a row, and all ways once before one comes back
 const ENTER = ['zoom', 'left', 'right', 'below', 'above', 'far', 'close', 'corner'];
-const showFace = (scene, key, depth, how = null) => {
+let showFace = (scene, key, depth, how = null) => {
     const H = haunt; dropFace(); H.recent = [...H.recent, key].slice(-4); if (!H.ways.length) { H.ways = Phaser.Utils.Array.Shuffle(ENTER.slice()); if (H.ways[H.ways.length - 1] === H.way) H.ways.reverse(); }
     H.way = how || H.ways.pop(); hauntFace = scene.add.image(400, 300, HFACE[key](scene)).setScrollFactor(0).setDepth(depth); hauntFace.way = H.way; moveFace(0); return hauntFace;
 }, dropFace = () => { if (hauntFace) hauntFace.destroy(); hauntFace = null; };

@@ -1,0 +1,50 @@
+// ===========================
+// 🙈 YOU ARE IT: THEN SUZY IS THE SEEKER
+// ===========================
+// Owner: "it doesnt make sence if you are playing as IT but you have powers to use against IT". So in the 20 story chapters
+// the two change places when you play as IT: the one who walks through the rooms and looks for you is Suzy with her flashlight.
+// She looks like Suzy, speaks with Suzy's voice and has her own lines, every text that says IT says Suzy, the caught face is hers,
+// and the secret end is about YOU: the boss says sorry to you, and you are a boy again.
+// ⚡ My turn = Suzy hides and you find her, again and again, until ⏹ Stop.
+const itMe = () => !!player && !!player.sprite && !bonus && !titleOpen && skinNow() === 'IT' && !!player.skinned;
+const SEEK_LINES = ['Come out, come out! I have got my flashlight.', 'I am not scared of you. Not even a little bit!', 'Did I just hear somebody giggle in here?', 'You are really good at this game!', 'I will find you. I am a detective!', 'Is that a very long arm behind the door?'];
+let itOn = false, itVoiceWas = null;
+function itSwap(scene) {
+    const on = itMe(), s = monster.sprite; if (on !== itOn) { itOn = on; if (on) { itVoiceWas = IT_VOICE.voice; IT_VOICE.voice = { ...MY_VOICE }; } else { IT_VOICE.voice = itVoiceWas; } plainHauntLines(); if (on) itLines(); if (['ask', 'locked'].includes(monster.state)) monster.voice = IT_VOICE.voice; }
+    const key = on ? 'playerTex' : 'itTex'; if (s.texture.key !== key) s.setTexture(key, 0);
+}
+const itLines = () => { IT_LINES.splice(0, IT_LINES.length, ...SEEK_LINES); IT_VOICE.voice.rate = MY_VOICE.rate; };
+const plainHauntLines = hauntLines; hauntLines = () => { plainHauntLines(); if (itOn) itLines(); };
+const itPlainUpdate = updateMonster; updateMonster = scene => { itSwap(scene); itPlainUpdate(scene); if (itOn) itFind(scene); };
+// Her flashlight instead of two shining eyes
+const itPlainEyes = drawItEyes; drawItEyes = (M, angry) => {
+    if (!itOn) { itPlainEyes(M, angry); return; } const g = M.eyes, s = M.sprite, k = s.flipX ? -1 : 1, x = s.x + k * 13, y = s.y - 26, L = angry ? 104 : 78, w = Math.sin(M.walkT / 34) * 9; g.clear(); g.fillStyle(0xfff0b0, angry ? 0.3 : 0.2).fillTriangle(x, y, x + k * L, y + 2 + w, x + k * L, y + 46 + w).fillStyle(0xfff6d0, 1).fillCircle(x, y, 3.5);
+};
+// Words: IT is you now, and the one who looks for you is Suzy
+const IT_SAID = { 'Will you play with him?': 'Will you play with IT?', 'It saw you! Run!': 'IT saw you! Run!', '...it is leaving.': '...IT is leaving.', 'Not yet! He is still hiding.': 'Not yet! IT is still hiding.', 'Someone is playing hide and seek...': 'Somebody is looking for you with a flashlight...' };
+const itPlainNames = realNames; realNames = text => { if (typeof text !== 'string' || !itMe()) return itPlainNames(text); const t = IT_SAID[text] || text; if (t === t.toUpperCase()) return itPlainNames(t); return itPlainNames(t.replace(/\bIT\b/g, '\u0001')).replace(/\u0001/g, PLAYER_NAME); };
+const itPlainEnd = endScreen; endScreen = (scene, title, ...a) => itPlainEnd(scene, itMe() && title === 'IT FOUND YOU' ? `${PLAYER_NAME.toUpperCase()} FOUND YOU` : title, ...a);
+// Her face when she has found you (🙂), and never your own face as a jump scare (😱/💀)
+const itPlainFace = makeFace; makeFace = (scene, depth) => { if (!itMe()) return itPlainFace(scene, depth); const c = scene.add.container(0, 0).setScrollFactor(0).setDepth(depth), p = scene.add.image(0, 60, 'playerTex', 3); p.setScale(7.6); c.add([p, scene.add.text(0, -190, '🔦 Found you!', { fontSize: '44px', color: '#ffd76a', fontStyle: 'bold', stroke: '#000', strokeThickness: 8 }).setOrigin(0.5)]); return c; };
+const itPlainShow = showFace; showFace = (scene, key, ...a) => itPlainShow(scene, key === 'it' && itMe() ? wPick(['grin', 'porcelain', 'hair', 'moth']) : key, ...a);
+
+// ---- ⚡ My turn ----
+const itFar = () => { const L = zoneRooms().filter(k => !doorShut(k) && k !== player.room).sort((a, b) => roomRoute(player.room, a).length - roomRoute(player.room, b).length); return wPick(L.slice(0, 3)) || player.room; };
+function itHide() { const to = itFar(), T = freeTiles(to), t = wPick(T); pow.lure = to; Object.assign(monster, { room: to, gx: t.gx, gy: t.gy, path: [], state: 'idle', timer: 60 }); }
+Object.assign(POWERS.IT, { b: '🙈 My turn', what: 'You count to ten, and Suzy has to hide. Go and find her!', see: 'Found you! I am the seeker today, and you are IT.', go() { powSet('lure', 60); powSet('unseen', 60); pow.found = 0; Sounds.pop(); itHide(); caption(`🙈 You count: eight, nine, ten! IT hides in the ${ROOMS[pow.lure].name}.`, 260); } });
+function itFind(scene) {
+    if (!powOn('lure') || !canPlay() || !itHere() || Math.hypot(monster.gx - player.gx, monster.gy - player.gy) > 1.2) return;
+    pow.found = (pow.found || 0) + 1; Sounds.coin(); floatText(scene, monster.sprite.x, monster.sprite.y - 90, '🙌'); itHide(); caption(`🙌 You found IT ${pow.found} time${pow.found > 1 ? 's' : ''}! Now IT hides in the ${ROOMS[pow.lure].name}.`, 260);
+}
+
+// ---- The secret end, from your side ----
+const itPlainFound = foundHim; foundHim = () => {
+    if (!itMe()) { itPlainFound(); return; } const scene = player.sprite.scene, T = tilesNear(), at = T[0], b = T.find(t => Math.hypot(t.gx - at.gx, t.gy - at.gy) > 1.3) || T[1]; seeking = null; ending = true; goal(''); Sounds.creak(0.3);
+    Object.assign(monster, { room: player.room, gx: at.gx, gy: at.gy, path: [], state: 'ask', name: 'It', voice: IT_VOICE.voice });
+    talk([[player, 'Found you! There you are!'], [monster, 'You found me! You are the best at this game.'], [player, 'I have played it for a hundred years. But nobody ever came to find ME.']], () => {
+        Object.assign(boss, { room: player.room, gx: b.gx, gy: b.gy }); placeSprite(boss); Sounds.step(0.3);
+        talk([[boss, 'It was me. I was counting, and I got scared and ran away.'], ...(bossSolved() ? [[boss, 'Skitterbone was counting with me. I never told anybody.']] : []), [boss, 'I am so sorry. I should have come to find you.'], [player, 'That is okay. You came. The game is over now.']], () => {
+            Sounds.keyFound(); won.man = true; talk([[partner, 'Look at you! You are not a monster any more. You are a little boy!'], [player, `I remember my name now. I am ${BOY_NAME}.`]], () => { sendMonsterAway(99999); goodbye(scene, () => finish(scene, true), true); });
+        });
+    });
+};
