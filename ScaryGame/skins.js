@@ -25,10 +25,7 @@ const skinsOpen = () => PLAY_AS.filter(([, ok]) => ok()).map(([n]) => n), skinNo
 function skinTex(scene, n) {
     if (n === PLAYER_NAME) return ['playerTex', 1.5]; const [M, i] = skinMask(n), T = scene.textures;
     if (n === DOG_NAME) { if (!T.exists('skinDog')) { const t = T.createCanvas('skinDog', 128, 32), src = T.get('dogGolden'); [0, 2, 4, 1].forEach((f, k) => { const F = src.get(f); t.getContext().drawImage(src.getSourceImage(), F.cutX, F.cutY, 32, 32, k * 32, 0, 32, 32); t.add(k, 0, k * 32, 0, 32, 32); }); t.refresh(); } return ['skinDog', 1.8]; }
-    if (M.f || M.art) {
-        const src = maskFig(scene, M, i), tint = maskPic(scene, M, i)[1], k = 'skin' + n + src; if (!T.exists(k)) { const im = T.get(src).getSourceImage(), t = T.createCanvas(k, im.width, im.height), c = t.getContext(); c.drawImage(im, 0, 0); if (tint) { c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.4; c.fillStyle = '#' + tint.toString(16).padStart(6, '0'); c.fillRect(0, 0, im.width, im.height); } for (let f = 0; f < 4; f++) t.add(f, 0, 0, 0, im.width, im.height); t.refresh(); }
-        return [k, n === BEHIND_NAME ? 0.46 : 98 / 300];
-    }
+    if (M.f || M.art) return [maskFig(scene, M, i), n === BEHIND_NAME ? 0.46 : 98 / 300];      // costumes.js
     const k = maskPic(scene, M, i)[0]; if (['itTex', 'crawlTex', 'mummyTex'].includes(k)) { const t = T.get(k), F = t.get(0); if (!t.has(3)) t.add(3, 0, 0, 0, F.width, F.height); return [k, Math.min(100 / F.width, (k === 'itTex' ? 118 : 84) / F.height)]; }
     return [k, k === 'teacherTex' ? 1.3 : 1.5];
 }
