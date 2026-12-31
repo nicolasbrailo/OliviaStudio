@@ -6,13 +6,13 @@
 // partner (Cody's part), Juno the owl is the boss, a toy mouse is the doll, the rabbits are the lost family and
 // Gnarlthroat (bonus 49) sits in the locked house. Button on the title screen, open for everybody.
 //  1 the dream: an empty city, and a toy mouse sings   2 Suzy's home at night, then Juno's job
-//  3 the locked house: SLAM, 3 things to find, he wakes up (🙈 hide, only a CAT is small enough)
+//  3 the locked house: SLAM, 3 things to find, he wakes up and walks about (he never does anything to you)
 //  4 he sleeps with the key round his neck (pull while he snores)   5 knocks in the wall (press the numbers)
 //  6 two Plutos (only the real one remembers what happened)   7 run: door, street, light tower
 //  8 the secret: this was the night BEFORE chapter 1. Galaxy purrs her dream into Suzy's ear: that is where
 //    Suzy's dream comes from. 😱 / 💀: and somebody else is counting in that basement.
 // 🧑 / 🐈 button: a girl has HANDS (doors, switches), a cat can hide. The others change when THEY want.
-// Zack the hedgehog comes along from part 2 and saves you once from Gnarlthroat (B.prick).
+// Zack the hedgehog comes along from part 2 and rolls under Gnarlthroat's feet once (B.prick).
 // It runs as a `bonus` with tale: true and n: 49 (so haunt.js knows Gnarlthroat's face). Store 'tale' = the part
 // you are in, 'taleWon'. Nothing ever happens to the animals. He stays bad.
 
@@ -71,13 +71,19 @@ function taleStory(scene, part) {
     // ---- He looks for you. Always slower than you, through doors too; a hidden cat he only smells ----
     const REST = () => hard(3600, 2700, 2100) + rnd(0, 900), DOWN = () => { const f = randomFreeTile('basement', 0); return { here: true, room: 'basement', gx: f.gx, gy: f.gy, path: [], hunted: 0, sniff: 0 }; };      // Owner: "make gnarlthroat like skitter bones so he doesnt come often": he lives in the locked basement and only comes up now and then
     const goAway = say => { Object.assign(him, DOWN(), { wait: REST() }); placeSprite(him); Sounds.creak(0.2); caption(say, 200); };
-    const step = onCatch => {
+    // Owner: "make him not do anything to you": he never catches anybody. He comes close, looks, says something odd and goes
+    const near = () => {
+        him.path = []; Sounds.breath(); if (B.run7) { him.wait = hard(200, 150, 120); floatText(scene, him.sprite.x, him.sprite.y - 90, 'Quack!', '#ffd76a'); caption(one(['"Quack," he says, very angry. But he only looks at you.', 'He stops. He has forgotten what he wanted to say.']), 200); return; }
+        if (B.prick && zack.here) { B.prick = 0; standNear(zack); Sounds.boo(); floatText(scene, him.sprite.x, him.sprite.y - 90, 'OUCH!', '#ffd76a'); goAway('Zack has rolled under his feet! He hops back down to the basement.'); return; }
+        goAway(one(['He looks at you for a long time. "Meow?" he says, with your own voice. Then he goes away.', 'He sniffs at your ear. Then he goes back down to the basement.', 'He tries to purr. It sounds like a door. Then he goes away.']));
+    };
+    const step = () => {
         if (!him.here) return; if (him.wait > 0) { him.path = []; if (--him.wait === 0 && !B.run7) { Sounds.breath(); if (him.room !== me.room && !speechBusy) { const l = one(['Galaxy! Dinner is ready, come here!', 'Galaxy, where are you? I have got fish for you!', 'Here, kitty! It is only me, your Suzy!']); speak(FAKE, l); caption(`Somewhere in the house: "${l}"`, 260); } } return; }
         const same = him.room === me.room, R = ROOMS[him.room], door = same ? null : roomRoute(him.room, me.room)[0], L = door && R.links[door]; him.hunted++;
         if (same && me.hidden) { if (!him.sniff++) walkTo(him, me.hidden.gx + 0.5, me.hidden.gy + 1.5); if (him.sniff % 50 === 0) Sounds.breath(); if (him.sniff > hard(150, 210, 260)) goAway('He sniffs. He says "Meow?" with your own voice. Then he goes away.'); return; }
         him.sniff = 0; const x0 = L ? L.x : Math.floor(me.gx - R.x0), y0 = L ? L.y : Math.floor(me.gy - R.y0); if (him.hunted % 14 === 0 || !him.path.length) him.path = findPath(him, (x, y) => x === x0 && y === y0) || [];
         if (L && Math.floor(him.gx) === R.x0 + L.x && Math.floor(him.gy) === R.y0 + L.y) { Object.assign(him, arrivalSpot(him.room, door), { room: door, path: [], wait: 0 }); placeSprite(him); Sounds.creak(0.2); return; }
-        if (same) { if (him.hunted % 50 === 0) Sounds.heartbeat(0.3); if (him.hunted % 32 === 0) Sounds.step(0.14); if (!B.run7 && him.hunted > hard(480, 660, 780)) { goAway('He has forgotten what he was looking for.'); return; } if (Math.hypot(him.gx - me.gx, him.gy - me.gy) < 0.7) { if (B.prick && zack.here) { B.prick = 0; Object.assign(him, { path: [], wait: hard(420, 280, 220), hunted: 0 }); standNear(zack); Sounds.boo(); floatText(scene, him.sprite.x, him.sprite.y - 90, 'OUCH!', '#ffd76a'); caption('Zack has rolled under his feet! Quick, run away!', 240); return; } onCatch(); } }
+        if (same) { if (him.hunted % 50 === 0) Sounds.heartbeat(0.3); if (him.hunted % 32 === 0) Sounds.step(0.14); if (!B.run7 && him.hunted > hard(480, 660, 780)) { goAway('He has forgotten what he was looking for.'); return; } if (Math.hypot(him.gx - me.gx, him.gy - me.gy) < 1.3) near(); }
     };
 
     // ---- 1. The dream ----
@@ -105,22 +111,21 @@ function taleStory(scene, part) {
     const FOUND = { kitchen: ['🥕', [2.5, 5.5], [['me', 'Half a carrot. Somebody stopped eating in the middle of a bite.'], ['pup', 'I would never do that. Something must have been very scary.']]], nursery: ['🎀', [5.5, 5.5], [['me', 'A pink ribbon. The littlest rabbit wears it on her left ear.'], ['pup', 'It smells of rabbit. And of cat, and fox, and owl. All in one!']]], library: ['📖', [4.5, 4.5], [['me', 'A diary! "Tonight Mum called us from the basement. But Mum was standing next to me."'], ['pup', 'Then who was it that called them?']]] };
     const house = () => { next(3); B.got = 0; B.have = []; B.night = 0.5; pup.here = true; join(); B.prick = 1; shape(false); at('street', 7.5, 3.5); goal('🏚️ The locked house has a cat flap!'); B.flap = () => { B.flap = null; inside(); }; };
     const inside = () => { goal(''); B.night = 0.55; at('hall', 6.5, 1.5, 1300); K.wait(50, () => { Sounds.slam(); scene.cameras.main.shake(soft ? 0 : 220, 0.004); talk([[null, '(SLAM! Behind you the cat flap shuts. It has no lock. But it does not open any more.)'], [pup, 'Galaxy? Why did you say "just like my dream" with such a deep voice?'], [me, 'I have not said anything at all.']], search); }); };
-    const search = () => { goal(`🔎 Find 3 things of ${RABBITS}`); for (const [room, [e, p, L]] of Object.entries(FOUND)) if (!B.have.includes(room)) addItem(room, e, () => { B.have.push(room); B.got++; updateHud(); him.path = []; const more = B.got === 1 ? [[null, '(Down in the basement something wakes up. It meows, it barks and it hoots, all at the same time.)'], [pup, 'He is awake! If he comes up, hide in something, Galaxy. You are small enough.'], [zack, 'If he grabs you, I will roll under his feet. But I can only do that once.']] : []; talk([...L.map(([w, t]) => [w === 'me' ? me : pup, t]), ...more], () => { if (B.got === 3) { him.here = false; B.hunt = 0; nap(); return; } if (B.got === 1) wake(); else if (him.room === me.room) him.wait = Math.max(him.wait, 60); }); }, p); };
-    const wake = () => { B.hunt = 1; goal('🔎 Find all 3. If he comes: 🐈 and 🙈 Hide!'); Object.assign(him, DOWN(), { wait: hard(1800, 1300, 1000) }); placeSprite(him); B.run = () => step(lost3); };
-    const lost3 = () => { him.path = []; him.here = false; me.hidden = null; tryAgain(scene, one(['"Got you," he says, with your own voice.', 'He has borrowed your meow. You get it back.']), () => { shape(false); at('hall', 5.5, 2.5, 700); Object.assign(him, DOWN(), { wait: REST() }); placeSprite(him); }); };
+    const search = () => { goal(`🔎 Find 3 things of ${RABBITS}`); for (const [room, [e, p, L]] of Object.entries(FOUND)) if (!B.have.includes(room)) addItem(room, e, () => { B.have.push(room); B.got++; updateHud(); him.path = []; const more = B.got === 1 ? [[null, '(Down in the basement something wakes up. It meows, it barks and it hoots, all at the same time.)'], [pup, 'He is awake! But Juno says that he only steals voices. He never hurts anybody.'], [zack, 'If he comes too close, I will roll under his feet. But I can only do that once.']] : []; talk([...L.map(([w, t]) => [w === 'me' ? me : pup, t]), ...more], () => { if (B.got === 3) { him.here = false; B.hunt = 0; nap(); return; } if (B.got === 1) wake(); else if (him.room === me.room) him.wait = Math.max(him.wait, 60); }); }, p); };
+    const wake = () => { B.hunt = 1; goal('🔎 Find all 3!'); Object.assign(him, DOWN(), { wait: hard(1800, 1300, 1000) }); placeSprite(him); B.run = () => step(); };
 
     // ---- 4. The key round his neck ----
     const nap = () => { goal(''); talk([[pup, 'Listen! He is snoring. He has lain down on the basement stairs.'], [me, 'And the key hangs round his neck. Of course it does. Stay here and do not wag.'], [zack, 'I will hold his tail. The dog, I mean. Not the other one.']], keyGame); };
     const keyGame = () => {
-        next(4); back(ART.narrowStairs(scene)); const g = top(), z = K.who(400, 352, animalTex(scene, 'gnarl'), 8), paw = top(1486), w = words(); let got = 0, miss = 0, mode = 'snore', left = 150, end = 0, trick = 0; const P = scene.input.activePointer, over = () => P.isDown && Math.abs(P.x - 400) < 190 && Math.abs(P.y - 500) < 46;
+        next(4); back(ART.narrowStairs(scene)); const g = top(), z = K.who(400, 352, animalTex(scene, 'gnarl'), 8), paw = top(1486), w = words(); let got = 0, mode = 'snore', left = 150, end = 0, trick = 0; const P = scene.input.activePointer, over = () => P.isDown && Math.abs(P.x - 400) < 190 && Math.abs(P.y - 500) < 46;
         w.setText(tell('Pull. But only while he snores.', 'HOLD the button while he snores. Let go when his ear moves!')); btn('🐾 Hold to pull', 400, 500, () => {}, 380, 86, 0x8a6a1e); B.mode4 = () => mode; B.pull4 = over; const SPACE = scene.input.keyboard.addKey('SPACE');
         beginFright('taleKey', t => {
             const pull = !end && !gamePaused && (B.pull4() || SPACE.isDown); if (--left <= 0) { if (mode === 'snore') { mode = 'ear'; left = hard(62, 40, 30); trick = !soft && Math.random() < 0.3; Sounds.pop(); } else if (mode === 'ear') { mode = trick ? 'snore' : 'look'; left = trick ? rnd(60, 130) : rnd(50, 100); if (!trick) Sounds.breath(); } else { mode = 'snore'; left = rnd(90, 210); } }
-            if (mode === 'snore' && t % 70 === 0) Sounds.snore(); if (pull && mode !== 'look') got = Math.min(1, got + hard(0.0042, 0.003, 0.0025)); if (pull && mode === 'look') { miss++; mode = 'snore'; left = rnd(110, 180); Sounds.boo(); w.setText(`He opens one eye. "Meow?" ${hearts(miss)}`); }
+            if (mode === 'snore' && t % 70 === 0) Sounds.snore(); if (pull && mode !== 'look') got = Math.min(1, got + hard(0.0042, 0.003, 0.0025)); if (pull && mode === 'look') { got = Math.max(0, got - 0.12); mode = 'snore'; left = rnd(110, 180); Sounds.boo(); w.setText('He opens one eye. "Meow?" The key slides back a bit.'); }
             z.setFrame(5).setY(352 + (mode === 'snore' ? Math.sin(t / 22) * 4 : 0)); const ez = 8, ey = z.y - 19.4 * ez; g.clear(); paw.clear(); for (const [q, r] of [[22.1, 14], [26.3, 10]]) { const x = 400 + (q - 16) * ez; if (mode === 'look') paw.fillStyle(0xffe9a8, 1).fillCircle(x, ey, r).fillStyle(0x0a0608, 1).fillEllipse(x + Math.sin(t / 8) * 3, ey, r * 0.5, r * 1.4); else paw.fillStyle(0x1c1620, 1).fillCircle(x, ey, r + 6).lineStyle(3, 0x6a5a6a, 1).lineBetween(x - r * 0.7, ey + 2, x + r * 0.7, ey + 2); }
             if (mode === 'ear') { const a = Math.sin(t / 3) * 7; paw.fillStyle(0xe07a2a, 1).fillTriangle(462, 250 - 72, 500, 250 - 72, 488 + a, 250 - 122); } const kx = 452 - got * 230, ky = 268 + got * 62; paw.lineStyle(3, 0xc8b890, 1).lineBetween(452, 238, kx, ky).fillStyle(0xffd23a, 1).fillCircle(kx, ky, 11).fillRect(kx - 3, ky, 6, 30).fillRect(kx, ky + 20, 11, 5).fillStyle(0x1c1620, 1).fillCircle(kx, ky, 5).fillStyle(0xd8782c, 1).fillEllipse(kx - 34, ky + 22, 62, 26).fillStyle(0xf6f0e8, 1).fillEllipse(kx - 8, ky + 20, 20, 22);
             if (mode === 'snore') K.zzz.setText('Z'.repeat(1 + Math.floor(t / 34) % 3)).setAlpha(0.8); else K.zzz.setText(mode === 'ear' ? '!' : '👁️'); paw.fillStyle(0x0a080a, 0.9).fillRect(300, 50, 200, 12).fillStyle(0xffd76a, 1).fillRect(302, 52, 196 * got, 8);
-            if (miss > 2) { oops('Now he sleeps on your tail.', keyGame); return; } if (got >= 1 && !end) { end = 1; Sounds.keyFound(); w.setText('You have got it!'); } if (end && ++end > 60) chat([[me, 'I have the key. He smells of every animal that I know.'], [pup, 'Then quickly, down into the basement, before he misses it!']], wall);
+            if (got >= 1 && !end) { end = 1; Sounds.keyFound(); w.setText('You have got it!'); } if (end && ++end > 60) chat([[me, 'I have the key. He smells of every animal that I know.'], [pup, 'Then quickly, down into the basement, before he misses it!']], wall);
         });
     };
     { const o = K.open; K.open = () => { const g = o(); K.zzz = K.text(540, 110, '', '34px', '#9ad8ff'); return g; }; }
@@ -160,8 +165,7 @@ function taleStory(scene, part) {
         next(7); dropBuns(); hush(0); B.night = 0.5; pup.here = true; join(); B.prick = 1; at('hall', 2.5, 7.5); talk([[pup, 'That was HIM! He even had my ears on! I want them back!'], [me, 'He keeps the voices in his throat. Juno says that he cannot stand bright light.'], [pup, 'The light tower in the square! It shines over the whole city!'], [zack, 'Then run. I will roll behind you. Downhill I am very fast.'], [me, 'Then he has to come with us. Hey, Gnarlthroat! You meow like a DUCK!']], () => { chase('hall', 0.5, 2.5, hard(100, 60, 40)); goal('🏃 To the front door! It needs hands: 🧑'); });
     };
     const dropBuns = () => { (B.buns || []).forEach(o => { o.here = false; }); };
-    const chase = (room, x, y, wait) => { B.run7 = true; Object.assign(him, { here: true, room, gx: ROOMS[room].x0 + x, gy: y, path: [], wait, hunted: 0, sniff: 0 }); placeSprite(him); B.run = () => step(lost7); };
-    const lost7 = () => { him.here = false; him.path = []; const out = me.room !== 'hall'; tryAgain(scene, 'He holds you by the tail. "Quack," he says, very angry.', () => { if (out) street(); else { at('hall', 2.5, 7.5, 700); chase('hall', 0.5, 2.5, hard(150, 90, 60)); } }); };
+    const chase = (room, x, y, wait) => { B.run7 = true; Object.assign(him, { here: true, room, gx: ROOMS[room].x0 + x, gy: y, path: [], wait, hunted: 0, sniff: 0 }); placeSprite(him); B.run = () => step(); };
     const street = () => { Sounds.creak(0.3); at('street', 4.5, 2.5, 800); chase('street', 4.5, 1.5, hard(170, 110, 80)); goal('🏃 To the light tower in the Square!'); B.tower = light; };
     const light = () => {
         B.tower = null; B.run = () => {}; B.run7 = false; goal(''); him.path = []; B.night = 0.02; Sounds.cheer(); const f = tilesNear()[2] || tilesNear()[0]; Object.assign(him, { here: true, room: 'square', gx: f.gx, gy: f.gy }); placeSprite(him);
