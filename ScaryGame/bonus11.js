@@ -25,6 +25,8 @@ function bonusDog(scene) {
     B.hud = () => `🐾 ${B.no}/10${B.step === 1 ? `   🔎 ${B.got}/3` : B.step === 3 ? `   🦴 ${B.got}/3` : B.step === 6 ? `   👣 ${Math.floor(B.up / 3.6)}%` : B.step === 8 ? `   🦆 ${B.got}/3` : ''}`;
     const dog = scene.add.sprite(0, 0, 'dogGolden', 0).setOrigin(0.5, 0.9).setScale(1.7); bonusBits.push(dog);
     const woofBtn = bigButton(scene, 690, 552, '🐶 WOOF!', () => { if (canPlay() && B.dog) woof(); }, { depth: 1500, w: 180, h: 60 }); bonusBits.push(woofBtn);
+    // Owner: "plutos power is still woof when i refreshed it": here he can be a boy too (wonders.js), and barks as one
+    const manBtn = bigButton(scene, 690, 484, '🧑 Be human', () => { if (!canPlay() || !B.dog) return; B.man = !B.man; plutoManTex(scene); plutoPuff(dog); manBtn.label.setText(B.man ? '🐶 Be a dog' : '🧑 Be human'); caption(B.man ? wPick(MAN_LINES.start) : 'Woof! Four legs are better.', 200); }, { depth: 1500, w: 180, h: 60, fontSize: '18px', color: 0x2a6a7a }); bonusBits.push(manBtn);
     const woof = () => { if (B.rest > 0) return; B.rest = B.step === 3 ? 240 : 40; B.barkT = 14; Sounds.woof(1); floatText(scene, dog.x, dog.y - 40, 'WOOF!', '#ffd76a'); if (B.step === 3) B.see = 150; };
 
     // ---- 1. You are Pluto ----
@@ -191,8 +193,8 @@ function bonusDog(scene) {
     B.start = { smell, unseen, glass, free, lost, above, statues, pool, clock, paper, reveal };        // for the tests
     B.draw = () => {
         const g = bonusG, s = player.sprite; if (B.rest > 0) B.rest--; if (B.see > 0) B.see--; if (B.barkT > 0) B.barkT--;
-        woofBtn.setVisible(!!B.dog && canPlay()).setAlpha(B.rest > 0 ? 0.45 : 1);
-        if (B.dog) { s.setAlpha(0); dog.setVisible(true).setPosition(s.x, s.y).setDepth(s.depth).setFlipX(s.flipX).setFrame(player.walkT > 0 ? 2 + Math.floor(B.t / 7) % 3 : B.barkT > 0 ? 16 : 5); } else s.setAlpha(1);
+        manBtn.setVisible(!!B.dog && canPlay()); woofBtn.setVisible(!!B.dog && canPlay()).setAlpha(B.rest > 0 ? 0.45 : 1);
+        if (B.dog) { s.setAlpha(0); dog.setVisible(true).setPosition(s.x, s.y).setDepth(s.depth).setFlipX(s.flipX).setTexture(B.man ? 'plutoMan' : 'dogGolden', B.man ? (player.walkT > 0 ? 1 + Math.floor(B.t / 8) % 2 : B.barkT > 0 ? 3 : 0) : player.walkT > 0 ? 2 + Math.floor(B.t / 7) % 3 : B.barkT > 0 ? 16 : 5).setScale(B.man ? 1.5 : 1.7); } else s.setAlpha(1);
         if (B.pup) { const p = B.pup.sprite; p.setFrame(B.barkT > 0 ? 16 : B.pup.path.length ? 2 + Math.floor(B.t / 7) % 3 : B.pup.dance ? 1 : 5); }
         const see = Math.min(1, B.see / 40); ghosts.forEach(o => { o.sprite.setAlpha(see * 0.9).setDepth(1304); if (o.sprite.visible && !soft && see) { const k = o.sprite.flipX ? -1 : 1; for (const x of [3, 9]) g.fillStyle(eyeCol, see).fillCircle(o.sprite.x + k * x, o.sprite.y - 47, 2.4); } });
         if (B.step === 2) drawSmell(g); drawFeet(g); drawSwim(g);

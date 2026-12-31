@@ -16,14 +16,14 @@ const PLAY_AS = [
     [PLAYER_NAME, () => true, ''], [PARTNER_NAME, () => true, ''], [DOLL_NAME, ...inStory(3)], ['The Boss', ...inStory(4)], ['Paper King', ...inStory(1)], ['IT', ...inStory(10)], ['Skitterbone', () => storyDone(), 'Finish the story!'],
     ['Rattlegrim', ...inBonus(18)], [TEACHER_NAME, ...inBonus(16)], [CLERK_NAME, ...inBonus(19)], ['THE END', ...inBonus(20)], [DOG_NAME, ...inBonus(22)], [FRIEND_NAME, ...inBonus(24)], ['The Lady', ...inBonus(28)], [BDAY_NAME, ...inBonus(29)], [NINE_NAME, ...inBonus(30)],
     [KID_NAME, ...inBonus(31)], [TAILOR_NAME, ...inBonus(32)], [FACELESS_NAME, ...inBonus(33)], [SIS_NAME, ...inBonus(34)], [THIEF_NAME, ...inBonus(35)], [ICEMAN_NAME, ...inBonus(36)], ['Granny', ...inBonus(36)], [PUPPET_NAME, ...inBonus(37)],
-    [HOUR_NAME, ...inBonus(38)], [HOUSE_NAME, ...inBonus(39)], [CAPTAIN_NAME, ...inBonus(40)], [BEAST_NAME, ...inBonus(40)], [NURSE_NAME, ...inBonus(41)], [BEHIND_NAME, ...inBonus(42)], [FRONT_NAME, ...inBonus(42)], [KID_BELOW, ...inBonus(43)], [FEAR_NAME, ...inBonus(43)], [LODGER_NAME, ...inBonus(45)], [NIGHT_NAME, ...inBonus(46)], [DAWN_NAME, ...inBonus(46)], [RAIN_NAME, ...inBonus(48)]
+    [HOUR_NAME, ...inBonus(38)], [HOUSE_NAME, ...inBonus(39)], [CAPTAIN_NAME, ...inBonus(40)], [BEAST_NAME, ...inBonus(40)], [NURSE_NAME, ...inBonus(41)], [BEHIND_NAME, ...inBonus(42)], [FRONT_NAME, ...inBonus(42)], [KID_BELOW, ...inBonus(43)], [FEAR_NAME, ...inBonus(43)], [LODGER_NAME, ...inBonus(45)], [NIGHT_NAME, ...inBonus(46)], [DAWN_NAME, ...inBonus(46)], [RAIN_NAME, ...inBonus(48)], [CAT_NAME, () => true, ''], [OWL_NAME, ...inBonus(49)], [FOX_NAME, ...inBonus(49)]
 ];
-const skinMask = n => [MASKS.find(M => M.n === n), MASKS.findIndex(M => M.n === n)];
+const skinMask = n => ANIMAL_SKIN[n] ? [ANIMAL_SKIN[n], -1] : [MASKS.find(M => M.n === n), MASKS.findIndex(M => M.n === n)];
 const skinsOpen = () => PLAY_AS.filter(([, ok]) => ok()).map(([n]) => n), skinNow = () => { const n = store.get('skin', PLAYER_NAME), row = PLAY_AS.find(s => s[0] === n); return row && row[1]() ? n : PLAYER_NAME; };
 
 // The walking picture of somebody: [texture, size]. Every one has the 4 frames of a person.
 function skinTex(scene, n) {
-    if (n === PLAYER_NAME) return ['playerTex', 1.5]; const [M, i] = skinMask(n), T = scene.textures;
+    if (n === PLAYER_NAME) return ['playerTex', 1.5]; if (ANIMAL_SKIN[n]) return [animalSkin(scene, ANIMAL_SKIN[n].kind), 1.8]; const [M, i] = skinMask(n), T = scene.textures;
     if (n === DOG_NAME) { if (!T.exists('skinDog')) { const t = T.createCanvas('skinDog', 128, 32), src = T.get('dogGolden'); [0, 2, 4, 1].forEach((f, k) => { const F = src.get(f); t.getContext().drawImage(src.getSourceImage(), F.cutX, F.cutY, 32, 32, k * 32, 0, 32, 32); t.add(k, 0, k * 32, 0, 32, 32); }); t.refresh(); } return ['skinDog', 1.8]; }
     if (M.f || M.art) return [maskFig(scene, M, i), n === BEHIND_NAME ? 0.46 : 98 / 300];      // costumes.js
     const k = maskPic(scene, M, i)[0]; if (['itTex', 'crawlTex', 'mummyTex'].includes(k)) { const t = T.get(k), F = t.get(0); if (!t.has(3)) t.add(3, 0, 0, 0, F.width, F.height); return [k, Math.min(100 / F.width, (k === 'itTex' ? 118 : 84) / F.height)]; }

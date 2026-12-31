@@ -92,7 +92,10 @@ const POWERS = {
     [LODGER_NAME]: { b: '🧱 Into the wall', what: 'You hide in the wall, everywhere, even when IT looks.', needs: 'it', wait: 30, hi: 'Ray, you do not have to live in the wall any more.', go() { player.path = []; player.goal = player.search = null; player.keysFree = false; player.sawHide = false; player.hidden = { room: player.room, kind: 'hide', name: 'wall', style: 'wall', gx: player.gx - 0.5, gy: player.gy - 0.5, w: 1, d: 1, h: 0 }; Sounds.creak(0.1); caption('Nobody looks behind the wallpaper...', 200); } },
     [NIGHT_NAME]: { b: '🌑 Midnight', what: 'It gets so dark that IT loses you, and walks slowly.', needs: 'it', wait: 35, hi: 'Nightgorge, please do not eat my flashlight. I need it.', go() { powSet('unseen', 11); powSet('slow', 11); pow.tint = 0x3a4a8a; stopLooking(); caption('Midnight! IT cannot see its own feet.', 200); } },
     [DAWN_NAME]: { b: '🌅 Sunrise', what: 'It gets bright, and IT must shut its eyes.', needs: 'it', wait: 35, hi: 'Good morning, Dawn! It is so nice and warm next to you.', go() { powSet('light', 14); holdIt(6, 0xffe08a); itSays('😎'); caption('Good morning! IT cannot look at you.', 200); } },
-    [RAIN_NAME]: { b: '☂️ Rain cloud', what: 'It rains on IT. IT runs away from the water, and you run faster.', needs: 'it', wait: 35, hi: 'Weepwell, please leave your umbrella at the door. It drips.', go() { powSet('flee', 8); powSet('fast', 6); itSays('🌧️'); caption('It rains inside the house, but only on IT.', 200); } }
+    [RAIN_NAME]: { b: '☂️ Rain cloud', what: 'It rains on IT. IT runs away from the water, and you run faster.', needs: 'it', wait: 35, hi: 'Weepwell, please leave your umbrella at the door. It drips.', go() { powSet('flee', 8); powSet('fast', 6); itSays('🌧️'); caption('It rains inside the house, but only on IT.', 200); } },
+    [CAT_NAME]: { b: '🌠 Star eyes', what: 'A cat sees in the dark: everything is bright.', bonus: true, wait: 20, hi: 'Galaxy, you walk in front today. But no mice, please!', go() { powSet('light', 18); Sounds.purr(); caption('Your green eyes shine, and the dark goes away.', 200); } },
+    [OWL_NAME]: { b: '🪶 Fly', what: 'You fly over the furniture without a sound, and fast.', bonus: true, wait: 22, hi: 'Juno, please do not say my name tonight.', go() { powSet('ghost', 12); powSet('fast', 12); Sounds.hoot(); } },
+    [FOX_NAME]: { b: '🦊 Clever nose', what: 'You smell the way to the clue.', needs: 'clue', wait: 25, hi: 'Good evening, Mr Russet. What a very nice coat!', go() { powSet('paws', 20); Sounds.yip(); caption('A clever fox finds everything. Follow the paws!', 200); } }
 };
 const powNo = why => { caption(why === 'clue' ? 'There is no clue to find now. Keep your power!' : why === 'rooms' ? 'There is no other room now. Keep your power!' : 'IT is not here now. Keep your power!', 170); return false; };
 const powHas = P => P.needs === 'it' ? itAwake() : P.needs === 'clue' ? !!powClue() : P.needs === 'rooms' ? !bonus && (P === POWERS[KID_NAME] ? nextRooms() : liftRooms()).length > 0 : true;
@@ -153,7 +156,8 @@ function updatePowers(scene) {
         scene.input.keyboard.on('keydown', e => { if (e.code === 'KeyQ' && !e.repeat) usePower(scene); });
     }
     const n = powerWho(), P = player, free = canPlay(), M = monster, was = pow.who; pow.who = n; if (was && n && was !== n) powClean();
-    powBtn.setVisible(!!n && free && !P.hidden); if (n) { const s = pow.cool > 0 ? `⚡ ${Math.ceil(pow.cool / 60)}` : POWERS[n].b; if (powBtn.label.text !== s) powBtn.label.setText(s); powBtn.setAlpha(pow.cool > 0 ? 0.5 : 1); }
+    powBtn.setVisible(!!n && free && !P.hidden && !(bonus && bonus.dog));      // (as Pluto in bonus 26 the WOOF button is there)
+    if (n) { const s = pow.cool > 0 ? `⚡ ${Math.ceil(pow.cool / 60)}` : POWERS[n].b; if (powBtn.label.text !== s) powBtn.label.setText(s); powBtn.setAlpha(pow.cool > 0 ? 0.5 : 1); }
     powG.clear();
     if (free) {
         pow.t++; if (pow.cool > 0) pow.cool--; for (const k in pow.on) if (pow.on[k] > 0) pow.on[k]--;
