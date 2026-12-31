@@ -56,8 +56,8 @@ function nightKit(scene, n, O) {
 }
 
 function nightStory(scene, n) {
-    const end = () => { const L = NIGHTS[n - 1][2]; runOver = true; useBtn.setVisible(false); Sounds.cheer(); endScreen(scene, `❤️ ${livesBack()} OF 9`, '#ffd76a', `${L > 1 ? `Two of your lives are` : 'One of your lives is'} back! 🐈\nSomebody else still has the others.`, `▶ Night ${n + 1}`, () => startNight(scene, n + 1)); endBits.push(bigButton(scene, 400, 490, '🏠 Title', () => location.reload(), { depth: 4501, w: 280, color: 0x6a6a78 })); };
-    const { B, K, G, soft, dread, back, words, rnd, one, hard, hush, me, shape, foe, put, far, dist, free, at, hit, plus, game, stop, win, only, tick } = nightKit(scene, n, { hero: 'cat', hud: () => `❤️ ${livesBack()}/9`, won: () => store.set('nights', [...new Set([...nightsWon(), n])]), end });
+    const end = () => { const L = NIGHTS[n - 1][2]; runOver = true; useBtn.setVisible(false); Sounds.cheer(); endScreen(scene, `❤️ ${livesBack()} OF 9`, '#ffd76a', `${L > 1 ? `Two of your lives are` : 'One of your lives is'} back! 🐈\nSomebody else still has the others.${eggNews()}`, `▶ Night ${n + 1}`, () => startNight(scene, n + 1)); endBits.push(bigButton(scene, 400, 490, '🏠 Title', () => location.reload(), { depth: 4501, w: 280, color: 0x6a6a78 })); };
+    const { B, K, G, soft, dread, back, words, rnd, one, hard, hush, me, shape, foe, put, far, dist, free, at, hit, plus, game, stop, win, only, tick } = nightKit(scene, n, { hero: 'cat', hud: () => `❤️ ${livesBack()}/9`, won: () => { if (!nightsWon().includes(n)) eggFind(); store.set('nights', [...new Set([...nightsWon(), n])]); }, end });
     const voice = { dust: { v: 'norman', rate: 0.72 }, vac: { v: 'bryce', rate: 0.8 }, dot: { v: 'kathleen', rate: 0.86 }, mice: { v: 'ryan', rate: 1.45 }, fish: { v: 'john', rate: 0.74 }, ecl: { v: GIRL.voice.v, rate: GIRL.voice.rate * 0.8 } };
 
     // ---- 1. Dustmaw: rolls in a straight line ----
