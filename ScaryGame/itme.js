@@ -15,13 +15,15 @@ function itSwap(scene) {
 }
 const itLines = () => { IT_LINES.splice(0, IT_LINES.length, ...SEEK_LINES); IT_VOICE.voice.rate = MY_VOICE.rate; };
 const plainHauntLines = hauntLines; hauntLines = () => { plainHauntLines(); if (itOn) itLines(); };
-const itPlainUpdate = updateMonster; updateMonster = scene => { itSwap(scene); itPlainUpdate(scene); if (itOn) itFind(scene); };
+const itPlainUpdate = updateMonster; updateMonster = scene => { itSwap(scene); itComes(); itPlainUpdate(scene); if (itOn) itFind(scene); };
+// Owner: "it is still locked from the basement and there is no suzy": nobody sleeps down there when IT is you. She comes in
+function itComes() { if (!itOn || monster.state !== 'locked' || phase !== 'house' || !runDone || !canPlay()) return; sendMonsterAway(60 * 6); caption('🔦 The front door creaks. IT has come to look for you!', 300); }
 // Her flashlight instead of two shining eyes
 const itPlainEyes = drawItEyes; drawItEyes = (M, angry) => {
     if (!itOn) { itPlainEyes(M, angry); return; } const g = M.eyes, s = M.sprite, k = s.flipX ? -1 : 1, x = s.x + k * 13, y = s.y - 26, L = angry ? 104 : 78, w = Math.sin(M.walkT / 34) * 9; g.clear(); g.fillStyle(0xfff0b0, angry ? 0.3 : 0.2).fillTriangle(x, y, x + k * L, y + 2 + w, x + k * L, y + 46 + w).fillStyle(0xfff6d0, 1).fillCircle(x, y, 3.5);
 };
 // Words: IT is you now, and the one who looks for you is Suzy
-const IT_SAID = { 'Will you play with him?': 'Will you play with IT?', 'It saw you! Run!': 'IT saw you! Run!', '...it is leaving.': '...IT is leaving.', 'Not yet! He is still hiding.': 'Not yet! IT is still hiding.', 'Someone is playing hide and seek...': 'Somebody is looking for you with a flashlight...' };
+const IT_SAID = { 'The basement is locked. Something is snoring down there...': 'The basement is locked. That is my old room! We need the key.', 'Will you play with him?': 'Will you play with IT?', 'It saw you! Run!': 'IT saw you! Run!', '...it is leaving.': '...IT is leaving.', 'Not yet! He is still hiding.': 'Not yet! IT is still hiding.', 'Someone is playing hide and seek...': 'Somebody is looking for you with a flashlight...' };
 const itPlainNames = realNames; realNames = text => { if (typeof text !== 'string' || !itMe()) return itPlainNames(text); const t = IT_SAID[text] || text; if (t === t.toUpperCase()) return itPlainNames(t); return itPlainNames(t.replace(/\bIT\b/g, '\u0001')).replace(/\u0001/g, PLAYER_NAME); };
 const itPlainEnd = endScreen; endScreen = (scene, title, ...a) => itPlainEnd(scene, itMe() && title === 'IT FOUND YOU' ? `${PLAYER_NAME.toUpperCase()} FOUND YOU` : title, ...a);
 // Her face when she has found you (🙂), and never your own face as a jump scare (😱/💀)
