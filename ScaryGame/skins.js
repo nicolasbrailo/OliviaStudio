@@ -36,6 +36,7 @@ function wearSkin(scene) {
     const n = bonus && bonus.n === 44 ? PLAYER_NAME : skinNow(), key = n + veryScary, s = player.sprite; if (key !== skinKey) { skinKey = key; skinGot = skinTex(scene, n); }
     if (player.skinned && player.skinned !== skinGot[0]) bePlayer('playerTex', MY_VOICE);
     if (n !== PLAYER_NAME && s.texture.key === 'playerTex') { bePlayer(skinGot[0], null, skinGot[1]); player.skinned = skinGot[0]; player.voice = { v: skinMask(n)[0].v[0], rate: skinMask(n)[0].v[1] }; }
+    if (n !== PLAYER_NAME && s.texture.key === 'littleTex') { const v = player.voice; bePlayer(skinGot[0], v, skinGot[1] * 0.75); player.skinned = skinGot[0]; }      // little Suzy (bonus 29)
     // you are Cody: then your partner is Suzy. You are Pluto: then there is no second Pluto
     const swap = n === PARTNER_NAME && player.skinned, P = partner.sprite; if (swap && P.texture.key === 'partnerTex') { P.setTexture('playerTex', 0); partner.voice = { ...MY_VOICE }; partner.swapped = true; } else if (!swap && partner.swapped) { P.setTexture('partnerTex', 0); partner.voice = { v: 'ryan', rate: 1.05 }; partner.swapped = false; }
     if (pluto) pluto.sprite.setAlpha(n === DOG_NAME && player.skinned ? 0 : 1);

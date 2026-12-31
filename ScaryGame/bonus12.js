@@ -67,7 +67,7 @@ function bonusOther(scene) {
     const back = (col = 0x4a5a6a) => { const g = K.open(); g.fillStyle(col, 1).fillRect(110, 44, 580, 318); return g; };
     const which = (q, wrongLeft, good, again) => { const bad = () => { Sounds.pop(); again(); }, yes = () => { Sounds.coin(); B.pairs++; updateHud(); good(); }; choose(q, '👈 The left one', wrongLeft ? yes : bad, '👉 The right one', wrongLeft ? bad : yes); };
     // Closes the eyes of a big person for a moment (eyes at pixels 17 and 21 of 32x48)
-    const lid = (g, s, tex, z) => { const k = s.flipX ? -1 : 1; for (const x of [17, 21]) { const c = scene.textures.getPixel(x, 15, tex, 0), l = s.x + k * (x - 16) * z - (k < 0 ? 2 * z : 0); g.fillStyle(c ? c.color : 0xe8b996, 1).fillRect(l - 0.5, s.y - 33.6 * z - 1, 2 * z + 1, 3 * z + 2).fillStyle(0x7a5040, 1).fillRect(l, s.y - 32 * z, 2 * z, 2); } };
+    const lid = (g, s, tex, z) => { if (s.asYou && s.frame.realWidth !== 32) { g.fillStyle(0x050308, 0.75).fillRect(s.x - s.displayWidth / 2, s.y - s.displayHeight * 0.95, s.displayWidth, s.displayHeight); return; } if (s.asYou) tex = s.texture.key; const k = s.flipX ? -1 : 1; for (const x of [17, 21]) { const c = scene.textures.getPixel(x, 15, tex, 0), l = s.x + k * (x - 16) * z - (k < 0 ? 2 * z : 0); g.fillStyle(c ? c.color : 0xe8b996, 1).fillRect(l - 0.5, s.y - 33.6 * z - 1, 2 * z + 1, 3 * z + 2).fillStyle(0x7a5040, 1).fillRect(l, s.y - 32 * z, 2 * z, 2); } };
     const blinking = (s, tex, z, every, from) => { const g = K.add(scene.add.graphics(), 1486); B.lids.push(t => { if (!g.active) return false; g.clear(); if ((t + from) % every < 11) lid(g, s, tex, z); return true; }); };
 
     const blink = () => {

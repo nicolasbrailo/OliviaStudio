@@ -50,6 +50,7 @@ function update() {
     if (titleOpen || gamePaused || runOver) return;
     if (!dreamEndT) updatePlayer(this);
     wearSkin(this);
+    youSync(this);
     updatePowers(this);
     updateMonster(this);
     if (runOver) return;

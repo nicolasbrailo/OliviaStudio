@@ -73,7 +73,7 @@ function bonusWrong(scene) {
     };
     const badges = (twin, chief) => {
         const g = K.open(), left = Math.random() < 0.5; g.fillStyle(0x4a5a6a, 1).fillRect(120, 50, 560, 340);
-        [0, 1].forEach(i => { const x = i ? 540 : 260, real = (i === 0) === left; K.who(x, 384, 'playerTex', 5).setFlipX(!!i); g.fillStyle(0xf2eee2, 1); K.add(scene.add.rectangle(x, 290, 86, 30, 0xf2eee2), 1486); K.text(x, 290, real ? PLAYER_NAME : rev(PLAYER_NAME), '22px', '#2a2a32').setStroke('#f2eee2', 0); });
+        [0, 1].forEach(i => { const x = i ? 540 : 260, real = (i === 0) === left; K.who(x, 384, 'playerTex', 5).setFlipX(!!i); g.fillStyle(0xf2eee2, 1); K.add(scene.add.rectangle(x, 290, 86, 30, 0xf2eee2), 1486); K.text(x, 290, real ? PLAYER_NAME : rev(realNames(PLAYER_NAME)), '22px', '#2a2a32').setStroke('#f2eee2', 0); });
         const wrong = () => { Sounds.pop(); caption('No! Look at the badge again.', 130); pick(); }, right = () => { K.wipe(); found(twin, chief); };
         const pick = () => choose('Which one is the REFLECTION?', '👈 The left one', left ? wrong : right, '👉 The right one', left ? right : wrong);
         pick();
@@ -197,11 +197,11 @@ function bonusWrong(scene) {
         B.twin.here = false; B.night = 0.25; appearIn(scene, 'flat', 3.5, 3.5, 1200); Object.assign(B.pup, { here: true, room: 'flat', gx: ROOMS.flat.x0 + 5.5, gy: 4.5 }); B.bark = 0;
         talk([[player, 'Home at last. Everything is good again.'], [player, `Hello, ${DOG_NAME}. Good boy. What is wrong? It is only me!`]], () => {
             B.bark = 1e9; dread(); const g = K.open(), top = K.add(scene.add.graphics(), 1488); K.who(400, 520, 'playerTex', 9); K.add(scene.add.rectangle(400, 345, 170, 56, 0xf2eee2), 1486); const badge = K.text(400, 345, '', '40px', '#2a2a32').setStroke('#f2eee2', 0);
-            K.wait(560, () => bonusEnd(scene, rev('HELLO'), `Somebody came home. 🏠\nBut her badge says: ${rev(PLAYER_NAME)}. 🪞`), t => {
+            K.wait(560, () => bonusEnd(scene, rev('HELLO'), `Somebody came home. 🏠\nBut her badge says: ${rev(realNames(PLAYER_NAME))}. 🪞`), t => {
                 if (t % 110 === 5 && t < 400) Sounds.woof(0.8);
                 if (t === 10) caption(`${DOG_NAME} does not stop barking. Why?`, 150);
                 if (t === 170) caption('Look at the badge...', 120);
-                if (t >= 200 && t % 28 === 0) badge.setText(rev(PLAYER_NAME).slice(0, Math.floor((t - 172) / 28)));
+                if (t >= 200 && t % 28 === 0) badge.setText(rev(realNames(PLAYER_NAME)).slice(0, Math.floor((t - 172) / 28)));
                 if (t === 330) dread();
                 top.clear(); const e = K.ramp(t, 340, 400); if (e) for (const x of [2, 6]) top.fillStyle(0x0a080c, e).fillRect(400 + x * 9 - 18, 520 - 34 * 9 + 2, 23, 32).fillStyle(eyeCol, e).fillCircle(400 + x * 9 - 7, 520 - 32 * 9 + 2, 7);
             });
