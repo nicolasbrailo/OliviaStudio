@@ -15,7 +15,7 @@ function itSwap(scene) {
 }
 const itLines = () => { IT_LINES.splice(0, IT_LINES.length, ...SEEK_LINES); IT_VOICE.voice.rate = MY_VOICE.rate; };
 const plainHauntLines = hauntLines; hauntLines = () => { plainHauntLines(); if (itOn) itLines(); };
-const itPlainUpdate = updateMonster; updateMonster = scene => { itSwap(scene); itComes(); itKey(); if (!itInDream(scene)) itPlainUpdate(scene); if (itOn) itFind(scene); };
+const itPlainUpdate = updateMonster; updateMonster = scene => { itSwap(scene); itComes(); itKey(); itOutside(scene); if (!itInDream(scene)) itPlainUpdate(scene); if (itOn) itFind(scene); };
 // Owner: "it is still locked from the basement and there is no suzy": nobody sleeps down there when IT is you. She comes in
 function itComes() { if (!itOn || monster.state !== 'locked' || phase !== 'house' || !runDone || !canPlay()) return; sendMonsterAway(60 * 4); caption('🔦 The front door creaks. IT has come to look for you!', 300); }
 // Her flashlight instead of two shining eyes
@@ -75,16 +75,36 @@ const itLeaveDoor = leaveDoor; leaveDoor = scene => {
 const itGo = goToRoom; goToRoom = (scene, to) => { if (itStart === 3) { itStart = 0; Sounds.creak(0.3); enterHouse(scene); updateHud(); return; } itGo(scene, to); if (itStart === 1) { itStart = 2; monster.timer = 60 * 4; goal('🙈 Hide from IT! Then find the front door, in the Hall'); caption('Shhh! IT is somewhere in the house, with her flashlight.', 260); } };
 // The clues that were taken away for this first part go back to their places
 function itLeave() { itStart = 0; itKeys.forEach(S => { S.hasKey = true; }); itKeys = []; spots.forEach(S => { S.searched = false; }); partner.here = true; pow.run && powStop(); }
-const itUse = storyUse; storyUse = S => { if (!itStart || S.kind !== 'exit') { itUse(S); return; } const scene = player.sprite.scene; itLeave(); goal(''); Sounds.creak(0.3); itDreamGo(scene); };
+const itUse = storyUse; storyUse = S => { if (!itStart || S.kind !== 'exit') { itUse(S); return; } const scene = player.sprite.scene; itLeave(); itOutGo(scene); };
 const itMorning = startMorning; startMorning = scene => { if (itStart) itLeave(); itMorning(scene); };
 const itHud = updateHud; updateHud = () => { itHud(); if (itStart) hud.setText('🏚️ My house'); };
-const itReset = resetStory; resetStory = scene => { itStart = 0; itKeys = []; itKeyAt = null; itHome = false; itReset(scene); };
+const itReset = resetStory; resetStory = scene => { itStart = 0; itKeys = []; itKeyAt = null; itHome = itOut = false; itReset(scene); };
+// Owner: "i went out of the basement into the hall and exited but ... they started acting like the dream and suzy didnt appear again".
+// So the front door leads into your own Street (no new beginning of the dream, no bomb), Cody meets you there, and Suzy comes out of the
+// door right after you (itOut; also in chapter 3). Later she always comes back from the room next door, never from the other end of the city.
+let itOut = false;
+function itOutGo(scene) {
+    itDreamGo(scene); hushTalk(); goal(''); Sounds.creak(0.3); appearIn(scene, 'street', 7.5, 2.5, 900);
+    talk([[player, 'I am outside! I have not been out here for a hundred years.'], [partner, 'Aaah! A monster! Oh... you only want to play hide and seek?'], [player, 'Yes! IT is looking for me. Will you hide with me?'], [partner, `Okay! I am ${PARTNER_NAME}. IT is my partner, and she never gives up!`]], () => { itOut = true; goal('🏥 Run! Hide in the Hospital'); });
+}
+const itOutside0 = goOutside; goOutside = scene => { itOutside0(scene); if (itIs()) itOut = true; };
+function itOutside(scene) {
+    const M = monster; if (!itOn || !canPlay() || bomb || fright || winT || finale || dreamEndT || !(phase === 'dream' && !itStart || phase === 'city')) return;
+    if (itOut) {
+        if (phase === 'city' && !outsideReady) return; itOut = false; const R = ROOMS.street; Sounds.creak(0.3);
+        Object.assign(M, { room: 'street', gx: R.x0 + 4.5, gy: R.y0 + 1.5, path: [], state: 'notice', timer: 110, shy: 0, lost: 0, name: 'It', voice: IT_VOICE.voice });
+        if (player.room !== 'street') { M.state = 'chase'; return; } M.sprite.setVisible(true).setFrame(0); placeSprite(M); talk([[M, 'There you are! You can not hide from me out here!']]); return;
+    }
+    if (M.state !== 'away' || M.timer > 1) return;
+    const near = Object.keys(ROOMS[player.room].links).filter(k => zoneRooms().includes(k) && !doorShut(k)), to = wPick(near); if (!to) return;
+    Object.assign(M, arrivalSpot(player.room, to), { room: to, path: [], state: 'idle', shy: 0 }); monsterWalksTo(player.room); caption('Someone is playing hide and seek...', 140);
+}
 let itDreamT = false;
 function itInDream(scene) {
     if (!itOn) return false; const M = monster; if (phase === 'morning' && M.room && M.state !== 'ask') sendMonsterAway(99999); if (phase !== 'dream') return false; if (itStart === 1 || dreamEndT) return true;
     if (M.state === 'away' && M.timer > 60 * 40) M.timer = 60 * 7; phase = 'city'; itDreamT = true; try { itPlainUpdate(scene); } finally { itDreamT = false; if (phase === 'city') phase = 'dream'; } return true;
 }
-const itCaught = caught; caught = scene => { if (!itDreamT) { itCaught(scene); return; } Sounds.coin(); floatText(scene, player.sprite.x, player.sprite.y - 120, '🔦 Found you!'); speak(IT_VOICE, 'Found you! That was fun. Now hide again, and I will count!'); caption('"Found you! That was fun. Now hide again, and I will count!"', 260); sendMonsterAway(60 * 25); };
+const itCaught = caught; caught = scene => { if (!itDreamT) { itCaught(scene); return; } Sounds.coin(); floatText(scene, player.sprite.x, player.sprite.y - 120, '🔦 Found you!'); speak(IT_VOICE, 'Found you! That was fun. Now hide again, and I will count!'); caption('"Found you! That was fun. Now hide again, and I will count!"', 260); sendMonsterAway(60 * 10); };
 const itShut = doorShut; doorShut = to => { if (itStart) return null; const w = itShut(to); return w && to === 'basement' && phase === 'house' && itIs() ? null : w; };
 function itKey() {
     if (!itOn || !(phase === 'house' || itStart) || frontKey) return; if (keysFound < KEYS_NEEDED) { const S = spots.find(S => S.hasFrontKey); if (S) { S.hasFrontKey = false; itKeyAt = S; } } else if (itKeyAt) { itKeyAt.hasFrontKey = true; itKeyAt.searched = false; itKeyAt = null; }
