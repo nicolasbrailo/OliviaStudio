@@ -120,7 +120,7 @@ function plutoManTex(scene) {
     for (let f = 0; f < 4; f++) { const x = f * PERSON_W, R = (a, b, w, h, q) => { c.fillStyle = q; c.fillRect(x + a, b, w, h); }, up = f % 2; R(8, 6, 4, 11, '#b87a2a'); R(7, 9, 3, 7, '#a0661e'); R(21, 5, 4, 9, '#b87a2a'); R(23, 8, 3, 6, '#a0661e'); R(11, 19, 11, 2, '#d8303a'); R(16, 20, 3, 3, '#ffd23a'); R(5, 30 - up * 2, 5, 3, '#dba24a'); R(3, 25 - up * 2, 3, 7, '#dba24a'); R(2, 23 - up * 2, 3, 4, '#f0c878'); R(22, 14, 2, 2, '#3a2418'); }
     t.refresh();
 }
-// Who can be a human when you play as them: [picture, the way back]
+// Who can be a human when you play as them: [picture, the way back, size]. All the others: human.js
 const HUMAN = { [DOG_NAME]: [s => { plutoManTex(s); return 'plutoMan'; }, '🐶 Be a dog'], [CAT_NAME]: [s => galaxyTex(s), '🐈 Be a cat'] };
 let wish = { on: false, t: 60 * 45, said: 0 };
 const wishTalk = L => { const l = wPick(L); if (!speechBusy) speak(PLUTO_MAN, l); caption(`🐶 "${l}"`, 300); };
@@ -135,7 +135,7 @@ updatePluto = scene => {
 };
 
 // ---- Every frame, after everybody has been put in place ----
-const wonScale = () => won.now && won.mask ? won.mask[1] : player.skinned ? (won.man && HUMAN[powerWho()] ? 1.5 : skinGot[1]) : 1.5;
+const wonScale = () => won.now && won.mask ? won.mask[1] : player.skinned ? (won.man && HUMAN[powerWho()] ? HUMAN[powerWho()][2] || 1.5 : skinGot[1]) : 1.5;
 function wonStop() { unbend(); const W = won.now && WONDERS[won.now.n]; if (W && W.end) W.end(); if (W && ['Skitterbone', BDAY_NAME, RAIN_NAME].includes(won.now.n)) { pow.on.ghost = 0; if (won.now.n === RAIN_NAME) pow.on.fast = 0; } won.now = null; won.mask = null; won.pic.forEach(o => o.setVisible(false)); won.twin.forEach(o => o.setVisible(false)); if (wG) { wG.clear(); wT.clear(); } }
 function useWonder(scene) {
     const n = powerWho(); if (!n || !canPlay() || player.hidden || won.cool > 0) return; const W = WONDERS[n]; wonStop(); if (W.go && W.go(scene) === false) return;
@@ -144,7 +144,7 @@ function useWonder(scene) {
 // Pluto as a boy, Aya as somebody else: only the picture changes
 function wonMask() {
     const s = player.sprite, n = powerWho(); if (!player.skinned || !skinGot) { if (won.man) won.man = false; return; }
-    const want = HUMAN[n] && won.man ? [HUMAN[n][0](s.scene), 1.5] : wIs(FACELESS_NAME) && won.mask ? won.mask : null, key = want ? want[0] : skinGot[0]; if (s.texture.key !== key && (want || won.masked)) { const f = +s.frame.name || 0; s.setTexture(key, f).setScale(want ? want[1] : skinGot[1]); } won.masked = !!want;
+    const want = HUMAN[n] && won.man ? [HUMAN[n][0](s.scene), HUMAN[n][2] || 1.5] : wIs(FACELESS_NAME) && won.mask ? won.mask : null, key = want ? want[0] : skinGot[0]; if (s.texture.key !== key && (want || won.masked)) { const f = +s.frame.name || 0; s.setTexture(key, f).setScale(want ? want[1] : skinGot[1]); } won.masked = !!want;
 }
 function updateWonders(scene) {
     if (!wonBtn) {
@@ -152,7 +152,7 @@ function updateWonders(scene) {
         scene.input.keyboard.on('keydown', e => { if (e.code === 'KeyF' && !e.repeat) useWonder(scene); });
     }
     const n = powerWho(), free = canPlay(), s = player.sprite; unbend(); if (won.who !== n) { if (won.who !== undefined) { wonStop(); won.cool = 0; won.man = false; } won.who = n; } wonMask();
-    wonBtn.setVisible(!!n && free && !player.hidden && !(bonus && bonus.dog)); if (n) { const b = won.cool > 0 ? `🌟 ${Math.ceil(won.cool / 60)}` : HUMAN[n] && won.man ? HUMAN[n][1] : WONDERS[n].b; if (wonBtn.label.text !== b) wonBtn.label.setText(b); wonBtn.setAlpha(won.cool > 0 ? 0.5 : 1); } if (won.cam && !free) won.cam.setVisible(false);
+    wonBtn.setVisible(!!n && free && !player.hidden && !(bonus && bonus.dog)); if (n) { const b = won.cool > 0 ? `🌟 ${Math.ceil(won.cool / 60)}` : wonderIsHuman(n) && won.man ? HUMAN[n][1] : WONDERS[n].b; if (wonBtn.label.text !== b) wonBtn.label.setText(b); wonBtn.setAlpha(won.cool > 0 ? 0.5 : 1); } if (won.cam && !free) won.cam.setVisible(false);
     if (free) { if (won.cool > 0) won.cool--; won.hist.push({ room: player.room, x: s.x, y: s.y, frame: +s.frame.name || 0, flip: s.flipX, d: s.depth }); if (won.hist.length > 90) won.hist.shift(); }
     wG.clear(); wT.clear(); won.np = won.nt = 0; const N = won.now;
     if (N) { const W = WONDERS[N.n]; if (free) N.t++; if (N.t >= W.s * 60 || player.hidden) wonStop(); else { if (W.light) pow.light = Math.max(pow.light, W.light * fadeInOut(N.t, W.s, 60)); if (W.draw && (free || talking.on) && (free || N.t > 0)) W.draw(free ? N.t : N.t + 0.5); } }

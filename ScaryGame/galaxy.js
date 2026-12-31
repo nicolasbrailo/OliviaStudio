@@ -4,7 +4,7 @@
 // Owner: "make a cat come along called galaxy who can also turn into human after also make her tortisshell"
 // and the extra ideas: pets, be an animal (animals.js, skins.js), an animal book.
 // 🐾 Pets on the title screen: ONE of PETS comes along in the story chapters, next to Pluto; from the first
-// minute on it is Galaxy (store 'mate': 'cat' | 'owl' | 'bunny' | 'fox' | 'none'). They follow you, IT does not
+// minute on it is Galaxy (store 'mate': 'cat' | 'owl' | 'bunny' | 'hedgehog' | 'fox' | 'none'). They follow you, IT does not
 // see them, click = they are happy. Galaxy turns into a girl when SHE wants (like plutoWish in wonders.js), for
 // half a minute, and talks. Play as her, and 🌟 does it. Nothing ever happens to any of them.
 // 📖 BOOK: in 12 story rooms sits a small animal in the dark. Walk to it and it is in your book (store
@@ -12,19 +12,28 @@
 
 const PETS = {
     cat: { name: CAT_NAME, icon: '🐈', call: 'Meow!', sound: () => Sounds.meow(), happy: () => Sounds.purr(), about: 'A tortoiseshell cat. She can turn into a girl when she wants!' },
-    owl: { name: OWL_NAME, icon: '🦉', call: 'Hoo-hoo!', sound: () => Sounds.hoot(), happy: () => Sounds.hoot(), about: 'An owl. She flies next to you without a sound.', up: 44 },
-    bunny: { name: BUNNY_NAME, icon: '🐰', call: 'Thump!', sound: () => Sounds.knock(1), happy: () => Sounds.pop(), about: 'A bunny. Hop, hop, hop! He is afraid of nothing.' },
-    fox: { name: FOX_NAME, icon: '🦊', call: 'Yip!', sound: () => Sounds.yip(), happy: () => Sounds.yip(), about: 'A very polite fox. Please do not look at his tail.' }
+    owl: { name: OWL_NAME, icon: '🦉', call: 'Hoo-hoo!', sound: () => Sounds.hoot(), happy: () => Sounds.hoot(), about: 'An owl. She flies without a sound, or walks as a lady.', up: 44 },
+    bunny: { name: BUNNY_NAME, icon: '🐰', call: 'Thump!', sound: () => Sounds.knock(1), happy: () => Sounds.pop(), about: 'A bunny. Hop, hop, hop! Sometimes he hops as a boy.' },
+    hedgehog: { name: KID_NAME, icon: '🦔', call: 'Snuffle!', sound: () => Sounds.breath(), happy: () => Sounds.pop(), about: 'A hedgehog. Sometimes he is a boy. He never blinks.' },
+    fox: { name: FOX_NAME, icon: '🦊', call: 'Yip!', sound: () => Sounds.yip(), happy: () => Sounds.yip(), about: 'A very polite fox, or a very polite gentleman.' }
 };
 const petNow = () => { const k = store.get('mate', 'cat'); return PETS[k] ? k : null; };
 let mate = null, girlWish = { on: false, t: 60 * 30, said: 0 };
 const GALAXY_TALK = ['Hello, Suzy. I only turned into a girl because I wanted to.', 'I pushed the glass off the table. It was looking at me.', 'I can see in the dark. You really do not want to know what I see.', 'Pluto is a good boy. Please never tell him that I said that.', 'My fur is a map of the stars, and that is why I am called Galaxy.', 'You may scratch my ear now. That is enough, thank you.', 'I have nine lives, and I have only used two of them so far.', 'Having hands is wonderful. I can open the fridge by myself.'];
 const GIRL = { name: CAT_NAME, voice: { v: 'ljspeech', rate: 1 } };
-function girlOver(puff = true) { if (girlWish.on && puff && mate.sprite.visible) { plutoPuff(mate.sprite); Sounds.meow(); } Object.assign(girlWish, { on: false, t: 60 * Phaser.Math.Between(50, 130), said: 0 }); }
+// Owner: "make everyone turn into a human when they want": [picture (human.js), who speaks, what they say]
+const PET_MAN = {
+    cat: [s => galaxyTex(s), GIRL, GALAXY_TALK],
+    owl: [s => humanTex(s, 'owl'), { name: OWL_NAME, voice: { v: 'cori', rate: 0.85 } }, ['Good evening, Suzy. I only use these legs on special days.', 'I can turn my head all the way round. People do not like that.', 'You have been awake for a long time. I approve of that.', 'I have read every book in the library, always at night.']],
+    bunny: [s => humanTex(s, 'bunny'), { name: BUNNY_NAME, voice: { v: 'ryan', rate: 1.3 } }, ['Look, I have got thumbs! I can carry two carrots at once!', 'I still hop when nobody is looking. It is much faster.', 'These ears do not fit under any hat. I have tried them all.', 'Can we have dinner now? It is nearly dinner time somewhere.']],
+    hedgehog: [s => humanTex(s, 'hedgehog'), { name: KID_NAME, voice: { v: 'lessac', rate: 1.2 } }, ['Hello, Suzy. I am a boy at school, and a hedgehog at night.', 'Please do not hug me too fast. My hair is very pointy.', 'When I am scared I roll up. It looks strange with trousers on.', 'I can look at you for a whole hour without blinking once.']],
+    fox: [s => humanTex(s, 'fox'), { name: FOX_NAME, voice: { v: 'alan', rate: 1.02 } }, ['Good evening. May I walk next to you for a little while?', 'Two legs are not very elegant, but the pockets are wonderful.', 'I have never stolen a chicken. I have only borrowed some.', 'If you see my tail, please pretend that you did not.']]
+};
+function girlOver(puff = true) { if (girlWish.on && puff && mate.sprite.visible) { plutoPuff(mate.sprite); if (petNow()) PETS[petNow()].sound(); } Object.assign(girlWish, { on: false, t: 60 * Phaser.Math.Between(50, 130), said: 0 }); }
 
 function updateMate(scene) {
     if (!mate) { mate = { name: 'Pet', room: null, gx: 0, gy: 0, path: [], t: 0, delay: 30, look: 0, happy: 0, sprite: scene.add.sprite(0, 0, animalTex(scene, 'cat'), 0).setOrigin(0.5, 0.92).setScale(1.5).setVisible(false).setInteractive({ useHandCursor: true }) };
-        mate.sprite.on('pointerdown', (p, x, y, e) => { const k = petNow(); if (!canPlay() || !k) return; e.stopPropagation(); mate.happy = 100; mate.path = []; PETS[k].happy(); floatText(scene, mate.sprite.x, mate.sprite.y - 44, girlWish.on ? 'Mrrr. Thank you.' : '💛'); }); }
+        mate.sprite.on('pointerdown', (p, x, y, e) => { const k = petNow(); if (!canPlay() || !k) return; e.stopPropagation(); mate.happy = 100; mate.path = []; PETS[k].happy(); floatText(scene, mate.sprite.x, mate.sprite.y - 44, girlWish.on ? 'Thank you!' : '💛'); }); }
     const D = mate, P = player, s = D.sprite, k = petNow(), who = powerWho();
     if (!k || (bonus && !bonus.den) || who === PETS[k].name) { s.setVisible(false); D.room = null; girlOver(false); return; }
     if (D.room !== P.room) { s.setVisible(false); if (--D.delay <= 0) { const T = freeTiles(P.room).filter(t => Math.hypot(t.gx - P.gx, t.gy - P.gy) < 2.2).sort((a, b) => Math.hypot(a.gx - P.gx, a.gy - P.gy) - Math.hypot(b.gx - P.gx, b.gy - P.gy)), t = T.find(q => Math.hypot(q.gx - P.gx, q.gy - P.gy) > 0.7 && !(pluto.room === P.room && Math.hypot(q.gx - pluto.gx, q.gy - pluto.gy) < 0.7)) || T[0] || P; Object.assign(D, { room: P.room, gx: t.gx, gy: t.gy, path: [], delay: 60, look: 0 }); } return; }
@@ -34,9 +43,9 @@ function updateMate(scene) {
     if (!busy && !D.path.length && !P.path.length && (dist(P) < 0.6 || pluto.room === D.room && pluto.sprite.visible && dist(pluto) < 0.5)) D.path = findPath(D, (x, y) => [P, pluto].every(o => o.room !== D.room || Math.hypot(R.x0 + x + 0.5 - o.gx, R.y0 + y + 0.5 - o.gy) >= 1)) || [];
     const m = busy ? null : stepPath(D, 0.055), T = PETS[k]; if (m) faceTowards(s, m.dx, m.dy);
     if (found && !D.path.length && D.t % 200 === 0) { T.sound(); floatText(scene, s.x, s.y - 44, girlWish.on ? 'Look, over there!' : T.call, '#ffd76a'); if (D.told !== D.room) { D.told = D.room; caption(`${T.name} has seen something small in here.`, 200); } }
-    if (canPlay() && k === 'cat') { if (--girlWish.t <= 0) { if (girlWish.on) girlOver(); else { Object.assign(girlWish, { on: true, t: 60 * 35, said: 60 * 2 }); plutoPuff(s); } } if (girlWish.on && --girlWish.said <= 0) { girlWish.said = 60 * 15; const l = wPick(GALAXY_TALK); if (!speechBusy) speak(GIRL, l); caption(`🐈 "${l}"`, 300); } } else if (k !== 'cat' && girlWish.on) girlOver(false);
-    const step = Math.floor(D.t / 7) % 4; if (girlWish.on) s.setTexture(galaxyTex(scene), m ? 1 + Math.floor(D.t / 8) % 2 : D.happy > 0 ? 3 : 0); else s.setTexture(animalTex(scene, k), T.up ? [2, 3, 2, 4][step] : m ? [2, 3, 2, 4][step] : D.happy > 0 ? (D.t % 20 < 10 ? 1 : 0) : D.t % 260 > 215 ? 6 : 5);
-    s.setVisible(!P.hidden); if (phase === 'dream') s.setTint(0xb4c4ff).setAlpha(0.85); else s.clearTint().setAlpha(1); placeSprite(D); if (T.up) { s.y -= T.up + Math.sin(D.t / 18) * 6; s.depth += 1.5; }
+    if (canPlay()) { if (--girlWish.t <= 0) { if (girlWish.on) girlOver(); else { Object.assign(girlWish, { on: true, t: 60 * 35, said: 60 * 2 }); plutoPuff(s); } } if (girlWish.on && --girlWish.said <= 0) { girlWish.said = 60 * 15; const l = wPick(PET_MAN[k][2]); if (!speechBusy) speak(PET_MAN[k][1], l); caption(`${T.icon} "${l}"`, 300); } }
+    const step = Math.floor(D.t / 7) % 4; if (girlWish.on) s.setTexture(PET_MAN[k][0](scene), m ? 1 + Math.floor(D.t / 8) % 2 : D.happy > 0 ? 3 : 0); else s.setTexture(animalTex(scene, k), T.up ? [2, 3, 2, 4][step] : m ? [2, 3, 2, 4][step] : D.happy > 0 ? (D.t % 20 < 10 ? 1 : 0) : D.t % 260 > 215 ? 6 : 5);
+    s.setVisible(!P.hidden); if (phase === 'dream') s.setTint(0xb4c4ff).setAlpha(0.85); else s.clearTint().setAlpha(1); placeSprite(D); if (T.up && !girlWish.on) { s.y -= T.up + Math.sin(D.t / 18) * 6; s.depth += 1.5; }
     if (booked().length >= BOOK_ALL && m && D.t % 7 === 0) starTrail(scene, s);
 }
 const starTrail = (scene, s) => { const t = scene.add.text(s.x + Phaser.Math.Between(-10, 10), s.y - Phaser.Math.Between(4, 26), wPick(['✨', '⭐', '💫']), { fontSize: '13px', padding: { x: 3, y: 4 } }).setOrigin(0.5).setDepth(1306); scene.tweens.add({ targets: t, alpha: 0, y: t.y + 10, duration: 1300, onComplete: () => t.destroy() }); };
@@ -68,11 +77,11 @@ const petsLabel = () => `🐾 Pets\n${petNow() ? PETS[petNow()].name : 'Nobody'}
 function petsButton(scene) { const b = bigButton(scene, 132, 186, petsLabel(), () => openPets(scene, () => { if (b.active) b.label.setText(petsLabel()); }), { depth: 5001, w: 200, h: 84, color: 0x3a7a4a }); b.label.setAlign('center'); return b; }
 const petsTitle = openTitle; openTitle = scene => { petsTitle(scene); titleBits.push(petsButton(scene)); };
 function openPets(scene, closed) {
-    const D = 5300, bits = [dimScreen(scene, D, 0.97)], put = (o, d = 2) => { o.setScrollFactor(0).setDepth(D + d); bits.push(o); return o; }, text = (x, y, s, size, col = '#ffd76a') => put(scene.add.text(x, y, s, { fontSize: size, color: col, fontStyle: 'bold', align: 'center', stroke: '#0a080c', strokeThickness: 4 }).setOrigin(0.5), 3), g = put(scene.add.graphics(), 1), L = [...Object.keys(PETS), 'none'], X = i => 96 + i * 152;
+    const D = 5300, bits = [dimScreen(scene, D, 0.97)], put = (o, d = 2) => { o.setScrollFactor(0).setDepth(D + d); bits.push(o); return o; }, text = (x, y, s, size, col = '#ffd76a') => put(scene.add.text(x, y, s, { fontSize: size, color: col, fontStyle: 'bold', align: 'center', stroke: '#0a080c', strokeThickness: 4 }).setOrigin(0.5), 3), g = put(scene.add.graphics(), 1), L = [...Object.keys(PETS), 'none'], X = i => 70 + i * 132;
     text(400, 40, '🐾 Who comes along?', '30px'); const note = text(400, 368, '', '18px', '#eae4d8').setWordWrapWidth(700), pics = L.map((k, i) => { text(X(i), 282, PETS[k] ? PETS[k].name : 'Nobody', '20px', '#eae4d8'); return PETS[k] ? put(scene.add.sprite(X(i), 250, animalTex(scene, k), 5).setOrigin(0.5, 0.95).setScale(4)) : (text(X(i), 190, '🚫', '50px'), null); });
-    const show = () => { const now = petNow() || 'none'; g.clear(); L.forEach((k, i) => g.fillStyle(k === now ? 0x2a5a3a : 0x2a2236, 1).fillRoundedRect(X(i) - 70, 96, 140, 214, 16).lineStyle(k === now ? 5 : 2, k === now ? 0x8af0a8 : 0x8a6ab0, 1).strokeRoundedRect(X(i) - 70, 96, 140, 214, 16)); note.setText(now === 'none' ? 'You go without a pet. (Pluto still comes!)' : `${PETS[now].icon} ${PETS[now].about}`); };
-    L.forEach((k, i) => { const z = put(scene.add.rectangle(X(i), 203, 140, 214, 0xffffff, 0.001).setInteractive({ useHandCursor: true }), 4); z.on('pointerdown', () => { store.set('mate', k); girlOver(false); if (PETS[k]) PETS[k].happy(); else Sounds.pop(); show(); }); });
-    let t = 0; const move = scene.time.addEvent({ delay: 160, loop: true, callback: () => { t++; const now = L.indexOf(petNow() || 'none'); pics.forEach((p, i) => { if (!p) return; const girl = L[i] === 'cat' && i === now && t % 44 > 24; p.setTexture(girl ? galaxyTex(scene) : animalTex(scene, L[i]), girl ? (t % 4 < 2 ? 3 : 0) : i === now ? [2, 3, 2, 4][t % 4] : t % 20 > 16 ? 6 : 5).setScale(girl ? 3 : 4); }); } });
+    const show = () => { const now = petNow() || 'none'; g.clear(); L.forEach((k, i) => g.fillStyle(k === now ? 0x2a5a3a : 0x2a2236, 1).fillRoundedRect(X(i) - 62, 96, 124, 214, 16).lineStyle(k === now ? 5 : 2, k === now ? 0x8af0a8 : 0x8a6ab0, 1).strokeRoundedRect(X(i) - 62, 96, 124, 214, 16)); note.setText(now === 'none' ? 'You go without a pet. (Pluto still comes!)' : `${PETS[now].icon} ${PETS[now].about}`); };
+    L.forEach((k, i) => { const z = put(scene.add.rectangle(X(i), 203, 124, 214, 0xffffff, 0.001).setInteractive({ useHandCursor: true }), 4); z.on('pointerdown', () => { store.set('mate', k); girlOver(false); if (PETS[k]) PETS[k].happy(); else Sounds.pop(); show(); }); });
+    let t = 0; const move = scene.time.addEvent({ delay: 160, loop: true, callback: () => { t++; const now = L.indexOf(petNow() || 'none'); pics.forEach((p, i) => { if (!p) return; const girl = i === now && t % 44 > 24; p.setTexture(girl ? PET_MAN[L[i]][0](scene) : animalTex(scene, L[i]), girl ? (t % 4 < 2 ? 3 : 0) : i === now ? [2, 3, 2, 4][t % 4] : t % 20 > 16 ? 6 : 5).setScale(girl ? 3 : 4); }); } });
     const close = () => { move.remove(); bits.forEach(b => b.destroy()); closed(); };
     bits.push(bigButton(scene, 260, 470, `📖 Animal book  ${booked().length}/${BOOK_ALL}`, () => openBook(scene), { depth: D + 5, w: 380, h: 76, color: 0x8a5a1e }), bigButton(scene, 610, 470, '⬅ Back', close, { depth: D + 5, w: 240, h: 76, color: 0x6a6a78 })); show();
 }
