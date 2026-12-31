@@ -35,7 +35,7 @@ function startTale(scene, part = 1) {
 }
 
 function taleStory(scene, part) {
-    const { B, K, soft, dread, next: nextNo, hush, back, top, words, btn, oops, chat, tell, jump, rnd, one, shuffle, hard, hearts } = chapterKit(scene, 'gnarl');
+    const { B, K, soft, dread, next: nextNo, again, hush, back, top, words, btn, oops, chat, tell, jump, rnd, one, shuffle, hard, hearts } = chapterKit(scene, 'gnarl');
     const CAT = GIRL.voice, DOG = PLUTO_MAN.voice, MOUSE = { name: 'Toy mouse', voice: { v: 'kathleen', rate: 1.25 } }, OWL = { v: 'cori', rate: 0.85 }, GNARL = { v: 'reza_ibrahim', rate: 0.76 }, FAKE = { name: PLAYER_NAME, voice: { v: 'amy', rate: 0.8 } };
     skinTex(scene, DOG_NAME); plutoManTex(scene); galaxyTex(scene); animalSkin(scene, 'cat');
     const next = n => { nextNo(n); store.set('tale', n); }, me = player;
@@ -52,7 +52,7 @@ function taleStory(scene, part) {
     const shapeBtn = bigButton(scene, 690, 552, '🧑 Be a girl', () => { if (!canPlay()) return; if (me.hidden) { caption('Not in here! A girl is much too big.', 160); return; } shape(!B.girl); plutoPuff(me.sprite); Sounds.meow(); }, { depth: 1500, w: 190, h: 60, fontSize: '20px', color: 0x2a6a7a }); bonusBits.push(shapeBtn); shape(false);
     const at = (room, x, y, fade = 1000) => { appearIn(scene, room, x, y, fade); if (pup.here) standNear(pup); if (zack.here) standNear(zack, 1); };
     const join = () => { zack.here = zack.follow = true; };
-    const hands = f => { if (B.girl) f(); else { Sounds.knock(1); caption('A door needs HANDS. Press 🧑 Be a girl!', 220); } }, paws = f => { if (!B.girl) f(); else { Sounds.pop(); caption('A girl is too big for that. Press 🐈 Be a cat!', 220); } };
+    const back2 = () => { if (team.kind !== 'cat') team.set('cat'); }, hands = f => { back2(); if (B.girl) f(); else { Sounds.knock(1); caption('A door needs HANDS. Press 🧑 Be a girl!', 220); } }, paws = f => { back2(); if (!B.girl) f(); else { Sounds.pop(); caption('A girl is too big for that. Press 🐈 Be a cat!', 220); } };
 
     // ---- The furniture and the doors ----
     B.label = S => me.hidden ? '👣 Come out' : S.kind === 'leave' && B.door ? '🚪 Open the door' : S.kind === 'house' && B.no === 3 && B.flap ? '🐈 Through the cat flap' : S.kind === 'exit' && B.no === 7 ? '🚪 Open the door' : S.kind === 'power' && B.no === 7 && B.tower ? '💡 Switch it on' : S.kind === 'hide' && B.hunt ? '🙈 Hide' : null;
@@ -66,7 +66,13 @@ function taleStory(scene, part) {
         if (!inside2++) { friends().forEach(o => walkTo(o, me.gx, me.gy)); caption(`${friends().map(o => o.name).join(' and ')} squeeze in next to you. Shhh!`, 200); }
         for (const o of friends()) if (inside2 > 90 || !o.path.length) o.sprite.setVisible(false);
     };
-    B.draw = () => { squeeze(); wishes(); shapeBtn.setVisible(!talking.on && !fright && !runOver); if (me.room === 'office') boss.sprite.setVisible(false); const s = him.sprite; if (!s.visible) return; const z = Math.abs(s.scaleX), k = s.flipX ? -1 : 1, X = q => s.x + k * (q - 16) * z, y = s.y - 19.4 * z; bonusG.fillStyle(0xffe9a8, 0.95).fillCircle(X(22.1), y, 1.7 * z).fillStyle(0xc8e85a, 0.95).fillCircle(X(26.3), y - z * 0.4, 1.2 * z).fillStyle(0x0a0608, 1).fillCircle(X(22.1), y, 0.7 * z).fillCircle(X(26.3), y - z * 0.4, 0.5 * z); };
+    // "you can swap between them any time": you become Pluto, Zack or Juno (team.js) and Galaxy follows; for a talk, a door or
+    // a hiding place it is Galaxy again. Pluto points to the next thing, Zack rolls, Juno flies, Galaxy purrs
+    const TW = (o, k) => { const w = wishers.find(q => q.o === o), H = HERO[k]; Object.assign(w, { tex: H.tex(scene), z: H.z, man: () => H.man(scene), on: false, t: 60 * rnd(12, 26) }); o.sprite.setTexture(w.tex, 0).setScale(w.z); };
+    const team = teamBar(scene, { can: () => B.no > 1 && B.no < 8 && pup.here && zack.here && !me.hidden, swap: k => { B.girl = false; shapeBtn.label.setText('🧑 Be a girl'); TW(pup, k === 'dog' ? 'cat' : 'dog'); TW(zack, k === 'hedgehog' ? 'cat' : 'hedgehog'); }, power: {
+        cat: () => { Sounds.purr(); if (him.here && him.room === me.room) him.wait = Math.max(him.wait, 300); caption('Purrrr... Everybody feels much better now.', 150); }, hedgehog: teamRoll, owl: teamFly,
+        dog: () => { const L = B.items.filter(o => !(B.have || []).includes(o.room) && o.t.active), o = L.find(q => q.room === me.room) || L[0]; Sounds.woof(); if (!o) { caption('Sniff, sniff. Nothing is hidden here.', 150); return; } if (o.room === me.room) { floatText(scene, o.t.x, o.t.y - 20, '🐾 Here!'); caption('Sniff, sniff! It is right here, in this room!', 180); } else caption(`Sniff, sniff! Something is in the ${ROOMS[o.room].name}!`, 220); } } });
+    B.two = pup; B.draw = () => { if (!talking.on && !fright) again(); if (team.kind !== 'cat' && (talking.on || fright)) { team.kind = 'cat'; TW(pup, 'dog'); TW(zack, 'hedgehog'); shape(false); } team.draw(); if (team.kind === 'cat') petTwo(() => { Sounds.woof(); floatText(scene, pup.sprite.x, pup.sprite.y - 50, 'WOOF!'); if (him.here && him.room === me.room && B.no === 3) him.wait = Math.max(him.wait, 180); }); squeeze(); wishes(); shapeBtn.setVisible(!talking.on && !fright && !runOver && team.kind === 'cat'); if (me.room === 'office') boss.sprite.setVisible(false); const s = him.sprite; if (!s.visible) return; const z = Math.abs(s.scaleX), k = s.flipX ? -1 : 1, X = q => s.x + k * (q - 16) * z, y = s.y - 19.4 * z; bonusG.fillStyle(0xffe9a8, 0.95).fillCircle(X(22.1), y, 1.7 * z).fillStyle(0xc8e85a, 0.95).fillCircle(X(26.3), y - z * 0.4, 1.2 * z).fillStyle(0x0a0608, 1).fillCircle(X(22.1), y, 0.7 * z).fillCircle(X(26.3), y - z * 0.4, 0.5 * z); };
 
     // ---- He looks for you. Always slower than you, through doors too; a hidden cat he only smells ----
     const REST = () => hard(3600, 2700, 2100) + rnd(0, 900), DOWN = () => { const f = randomFreeTile('basement', 0); return { here: true, room: 'basement', gx: f.gx, gy: f.gy, path: [], hunted: 0, sniff: 0 }; };      // Owner: "make gnarlthroat like skitter bones so he doesnt come often": he lives in the locked basement and only comes up now and then
@@ -187,5 +193,12 @@ function taleStory(scene, part) {
 }
 
 // ---- The button, and what the other files need to know ----
-const taleTitle = openTitle; openTitle = scene => { taleTitle(scene); const b = bigButton(scene, 132, 518, '🐾 Animal story\n🌙 Galaxy\'s nights', () => { const n = store.get('tale', 1), more = n > 1, bits = [], close = () => bits.forEach(q => q.destroy()); bits.push(dimScreen(scene, 5200, 0.9), scene.add.text(400, 110, `🐾 ${TALE_NAME}`, { fontSize: '30px', color: '#ffd76a', fontStyle: 'bold' }).setOrigin(0.5).setScrollFactor(0).setDepth(5201), bigButton(scene, 400, 195, more ? `▶ Go on: part ${n} of ${TALE_PARTS}` : '▶ Play the story', () => { close(); startTale(scene, n); }, { depth: 5201, w: 420, color: 0x2a6a4a }), ...(more ? [bigButton(scene, 400, 275, '✨ From the beginning', () => { close(); startTale(scene, 1); }, { depth: 5201, w: 420, color: 0x3a4a6a })] : []), bigButton(scene, 400, 375, `🌙 Galaxy's Nine Lives  ❤️ ${livesBack()}/9`, () => { close(); openNights(scene); }, { depth: 5201, w: 480, h: 80, color: 0x4a3a7a }), bigButton(scene, 400, 485, '⬅ Back', close, { depth: 5201, w: 220, color: 0x6a6a78 })); }, { depth: 5001, w: 200, h: 58, fontSize: '17px', color: 0x2a7a5a }); b.label.setAlign('center'); titleBits.push(b); };
+const taleTitle = openTitle; openTitle = scene => { taleTitle(scene); const b = bigButton(scene, 132, 518, '🐾 Animal stories\nand animal house', () => openAnimals(scene), { depth: 5001, w: 200, h: 58, fontSize: '17px', color: 0x2a7a5a }); b.label.setAlign('center'); titleBits.push(b); };
+function openAnimals(scene) {
+    const n = store.get('tale', 1), more = n > 1, bits = [], close = () => bits.forEach(q => q.destroy()), D = 5201, go = f => () => { close(); f(); }, B = (y, s, f, color, w = 520, x = 400, h = 66) => { const b = bigButton(scene, x, y, s, f, { depth: D, w, h, fontSize: '21px', color }); b.label.setAlign('center'); bits.push(b); return b; };
+    bits.push(dimScreen(scene, 5200, 0.95), scene.add.text(400, 44, '🐾 The animals', { fontSize: '30px', color: '#ffd76a', fontStyle: 'bold' }).setOrigin(0.5).setScrollFactor(0).setDepth(D));
+    B(112, more ? `▶ ${TALE_NAME}: part ${n}` : `▶ ${TALE_NAME}`, go(() => startTale(scene, n)), 0x2a6a4a, more ? 500 : 640, more ? 330 : 400); if (more) B(112, '✨ From the\nstart', go(() => startTale(scene, 1)), 0x3a4a6a, 130, 655);
+    B(192, `🌙 Galaxy's Nine Lives   ❤️ ${livesBack()}/9`, go(() => openNights(scene)), 0x4a3a7a, 640); B(272, `🏷️ Eight Tags: 8 animals, 8 monsters   ${packWon().length}/8`, go(() => openPack(scene)), 0x7a4a2a, 640); B(352, '🏡 The animal house', go(() => openZoo(scene)), 0x8a3a6a, 640);
+    const two = () => twoOn() ? '👫 2 players: you are Galaxy, a friend is Pluto (W A S D + E)' : '🧍 1 player   (tap for 2: Galaxy and Pluto)', t = B(432, two(), () => { store.two = !twoOn(); store.set('twoPlayers', store.two); t.label.setText(two()); Sounds.pop(); }, 0x2a5a8a, 640); t.label.setFontSize('17px'); B(522, '⬅ Back', close, 0x6a6a78, 240);
+}
 const taleHud = updateHud; updateHud = () => { if (taleOn()) hud.setText(`🐾 ${bonus.no}/${TALE_PARTS}   ${bonus.hud()}`); else taleHud(); };
