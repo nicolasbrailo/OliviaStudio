@@ -28,6 +28,7 @@ const MY_STORY = {
         [`Goodbye, ${DOLL_NAME}. We will never forget you.`]: 'Goodbye, Mum. Goodbye, Dad. I will never forget you.', 'Goodbye, little one. We will never forget you.': 'Goodbye, Mum. Goodbye, Dad. I will never forget you.', 'I wish that somebody had found my name.': null
     },
     IT: {          // here IT = Suzy, who looks for you (itme.js)
+        [`${PLAYER_NAME}, where are we? The whole city is empty.`]: [['pal', 'Aaah! A monster! Oh... you only want to play hide and seek?'], ['me', 'Yes! Will you play with me? Nobody ever does.'], ['pal', `Okay! I am ${PARTNER_NAME}. But where are we? The whole city is empty.`]],
         'There is a monster in the locked house.': 'Somebody with a flashlight is in the locked house.',
         'It is down in the basement. Be careful!': 'IT wants to find you in there. Be careful!',
         'A monster? In a locked house?': 'But the monster is standing right next to me!',

@@ -33,7 +33,7 @@ const itPlainShow = showFace; showFace = (scene, key, ...a) => itPlainShow(scene
 // ---- ⚡ My turn ----
 const itFar = () => { const L = zoneRooms().filter(k => !doorShut(k) && k !== player.room).sort((a, b) => roomRoute(player.room, a).length - roomRoute(player.room, b).length); return wPick(L.slice(0, 3)) || player.room; };
 function itHide() { const to = itFar(), T = freeTiles(to), t = wPick(T); pow.lure = to; Object.assign(monster, { room: to, gx: t.gx, gy: t.gy, path: [], state: 'idle', timer: 60 }); }
-Object.assign(POWERS.IT, { b: '🙈 My turn', what: 'You count to ten, and Suzy has to hide. Go and find her!', needs: null, see: 'Found you! I am the seeker today, and you are IT.', go() { if (!['dream', 'house', 'city'].includes(phase) || itStart) { caption('IT is not here yet. Keep your power!', 170); return false; } powSet('lure', 60); powSet('unseen', 60); pow.found = 0; Sounds.pop(); itHide(); caption(`🙈 You count: eight, nine, ten! IT hides in the ${ROOMS[pow.lure].name}.`, 260); } });
+Object.assign(POWERS.IT, { b: '🙈 My turn', what: 'You count to ten, and Suzy has to hide. Go and find her!', needs: null, see: 'Found you! I am the seeker today, and you are IT.', go() { if (!['dream', 'house', 'city'].includes(phase) || itStart === 1) { caption('IT is not here yet. Keep your power!', 170); return false; } powSet('lure', 60); powSet('unseen', 60); pow.found = 0; Sounds.pop(); itHide(); caption(`🙈 You count: eight, nine, ten! IT hides in the ${ROOMS[pow.lure].name}.`, 260); } });
 function itFind(scene) {
     if (!powOn('lure') || !canPlay() || !itHere() || Math.hypot(monster.gx - player.gx, monster.gy - player.gy) > 1.2) return;
     pow.found = (pow.found || 0) + 1; Sounds.coin(); floatText(scene, monster.sprite.x, monster.sprite.y - 90, '🙌'); itHide(); caption(`🙌 You found IT ${pow.found} time${pow.found > 1 ? 's' : ''}! Now IT hides in the ${ROOMS[pow.lure].name}.`, 260);
@@ -53,19 +53,25 @@ const itPlainFound = foundHim; foundHim = () => {
 
 // ---- From chapter 1 on ----
 // Owner: "i played from chapter 1 as IT but were is suzy and the basement". So as IT the game begins in YOUR basement; the stairs
-// lead into the dream, Suzy looks for you in the dream city as well (there she only finds you, nothing starts again), and in the
+// lead to the Hall ("i went out of the basement and there was cody and i was on the street"), Suzy looks for you in the house, and
+// the front door leads into the dream city, where you meet Cody. Suzy is in the city as well (there she only finds you, nothing starts again), and in the
 // house the basement is open for you. The front door key is hidden in there only after the third clue.
-let itStart = false, itKeyAt = null, itHome = false;
+let itStart = 0, itKeys = [], itKeyAt = null, itHome = false;
 const itIs = () => !bonus && skinNow() === 'IT';
 const itDreamGo = startDream; startDream = scene => {
-    if (!itIs()) { itDreamGo(scene); return; } itDreamGo(scene); hushTalk(); itStart = true; appearIn(scene, 'basement', 5.5, 5.5, 1800); partner.here = false; partner.sprite.setVisible(false); if (doll) doll.g.setVisible(false);
-    talk([[null, '(It is dark. It is quiet. This is your room, down in the basement.)'], [player, 'Eight... nine... ten. I have counted for such a long time.'], [player, 'Nobody ever came to find me. But listen! Somebody is walking up there!'], [player, 'It is a detective with a flashlight. Her name is IT, and she is looking for me!']], () => goal('🚪 Go up the stairs, out of your basement'));
+    if (!itIs()) { itDreamGo(scene); return; } itDreamGo(scene); hushTalk(); itStart = 1; itKeys = spots.filter(S => S.hasKey); itKeys.forEach(S => { S.hasKey = false; }); appearIn(scene, 'basement', 5.5, 5.5, 1800); partner.here = false; partner.sprite.setVisible(false); if (doll) doll.g.setVisible(false);
+    talk([[null, '(It is dark. It is quiet. This is your room, down in the basement.)'], [player, 'Eight... nine... ten. I have counted for such a long time.'], [player, 'Nobody ever came to find me. But listen! Somebody is walking up there!'], [player, 'It is a detective with a flashlight. Her name is IT, and she is looking for me!']], () => { goal('🚪 Go up the stairs, out of your basement'); updateHud(); });
 };
-const itGo = goToRoom; goToRoom = (scene, to) => { if (!itStart) { itGo(scene, to); return; } itStart = false; Sounds.creak(0.3); partner.here = true; itDreamGo(scene); };
-const itReset = resetStory; resetStory = scene => { itStart = false; itKeyAt = null; itHome = false; itReset(scene); };
+const itGo = goToRoom; goToRoom = (scene, to) => { itGo(scene, to); if (itStart === 1) { itStart = 2; monster.timer = 60 * 4; goal('🙈 Hide from IT! Then find the front door, in the Hall'); caption('Shhh! IT is somewhere in the house, with her flashlight.', 260); } };
+// The clues that were taken away for this first part go back to their places
+function itLeave() { itStart = 0; itKeys.forEach(S => { S.hasKey = true; }); itKeys = []; spots.forEach(S => { S.searched = false; }); partner.here = true; pow.run && powStop(); }
+const itUse = storyUse; storyUse = S => { if (!itStart || S.kind !== 'exit') { itUse(S); return; } const scene = player.sprite.scene; itLeave(); goal(''); Sounds.creak(0.3); itDreamGo(scene); };
+const itMorning = startMorning; startMorning = scene => { if (itStart) itLeave(); itMorning(scene); };
+const itHud = updateHud; updateHud = () => { itHud(); if (itStart) hud.setText('🏚️ My house'); };
+const itReset = resetStory; resetStory = scene => { itStart = 0; itKeys = []; itKeyAt = null; itHome = false; itReset(scene); };
 let itDreamT = false;
 function itInDream(scene) {
-    if (!itOn) return false; const M = monster; if (phase === 'morning' && M.room && M.state !== 'ask') sendMonsterAway(99999); if (phase !== 'dream') return false; if (itStart || dreamEndT) return true;
+    if (!itOn) return false; const M = monster; if (phase === 'morning' && M.room && M.state !== 'ask') sendMonsterAway(99999); if (phase !== 'dream') return false; if (itStart === 1 || dreamEndT) return true;
     if (M.state === 'away' && M.timer > 60 * 40) M.timer = 60 * 7; phase = 'city'; itDreamT = true; try { itPlainUpdate(scene); } finally { itDreamT = false; if (phase === 'city') phase = 'dream'; } return true;
 }
 const itCaught = caught; caught = scene => { if (!itDreamT) { itCaught(scene); return; } Sounds.coin(); floatText(scene, player.sprite.x, player.sprite.y - 120, '🔦 Found you!'); speak(IT_VOICE, 'Found you! That was fun. Now hide again, and I will count!'); caption('"Found you! That was fun. Now hide again, and I will count!"', 260); sendMonsterAway(60 * 25); };
