@@ -72,7 +72,9 @@ function galaxyTex(scene) {
     t.refresh(); return 'galaxyGirl';
 }
 // For skins.js: these are not in the box of masks (bonus 44 is full)
-const ANIMAL_SKIN = { [CAT_NAME]: { kind: 'cat', v: ['jenny_dioco', 1.12] }, [OWL_NAME]: { kind: 'owl', v: ['cori', 0.85] }, [FOX_NAME]: { kind: 'fox', v: ['alan', 1.02] } };
+const ANIMAL_SKIN = { [CAT_NAME]: { kind: 'cat', v: ['jenny_dioco', 1.12] }, [OWL_NAME]: { kind: 'owl', v: ['cori', 0.85] }, [FOX_NAME]: { kind: 'fox', v: ['alan', 1.02] },
+    [NORA_NAME]: { tex: noraSkin, v: ['jenny_dioco', 1.18] } };      // Nora of bonus 48 (owner: "nora isnt unlocked")
+function noraSkin(scene) { if (!scene.textures.exists('noraSkin')) makePersonTexture(scene, 'noraSkin', NORA_LOOK); return 'noraSkin'; }
 Object.assign(Sounds, {
     meow(up = 1) { if (this.ready('meow', 500)) { this.tone(520 * up, 0.16, 'triangle', 0.16, 0, 800 * up); this.tone(800 * up, 0.34, 'triangle', 0.16, 0.14, 430 * up); } },
     purr() { if (this.ready('purr', 1200)) for (let i = 0; i < 14; i++) this.tone(58, 0.05, 'sawtooth', 0.09, i * 0.075); },

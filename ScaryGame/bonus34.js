@@ -87,17 +87,18 @@ function bonusAnimals(scene) {
         });
     };
 
-    // ---- 5. The crows bring presents ----
+    // ---- 5. The crows bring presents (👀 Again shows them once more, as often as you want) ----
     const GIFTS = ['🔘', '🗝️', '💍', '🦷', '🧦', '🔔', '🥄', '🖼️'];
     const crows = r => {
-        next(5); if (!r) B.miss5 = 0; back(ART.nightRoom(scene)); const g = top(1483.5), w = words(), LEN = hard([3, 3, 4], [4, 5, 6], [5, 6, 7])[r], L = r === 2 ? [...shuffle(GIFTS.slice(0, 7)).slice(0, LEN - 1), '🖼️'] : shuffle(GIFTS.slice(0, 7)).slice(0, LEN), ALL = shuffle(GIFTS.slice()), SEE = hard(66, 48, 40), it = K.text(400, 214, '', '70px'); let at = 0, open = 0, end = 0;
-        w.setText(tell(`${r + 1}/3   They bring something. And again.`, `${r + 1}/3   Remember what they bring, and in which order!`)); const B5 = ALL.map((e, i) => btn(e, 142 + (i % 8) * 74, 500, () => B.tap5(e), 66, 66, 0x3a3a56)); B5.forEach(b => b.setAlpha(0.3)); B.next5 = () => open && !end ? L[at] : null;
+        next(5); B.miss5 = 0; back(ART.nightRoom(scene)); const g = top(1483.5), w = words(), LEN = hard([2, 3, 3], [3, 3, 4], [3, 4, 5])[r], L = r === 2 ? [...shuffle(GIFTS.slice(0, 7)).slice(0, LEN - 1), '🖼️'] : shuffle(GIFTS.slice(0, 7)).slice(0, LEN), ALL = shuffle([...L, ...shuffle(GIFTS.filter(e => !L.includes(e))).slice(0, 2)]), SEE = hard(90, 76, 64), it = K.text(400, 214, '', '70px'); let at = 0, open = 0, end = 0, t0 = 70, again5 = 0;
+        w.setText(tell(`${r + 1}/3   They bring something. And again.`, `${r + 1}/3   Remember what they bring, and in which order!`)); const B5 = ALL.map((e, i) => btn(e, 400 + (i - (ALL.length - 1) / 2) * 92, 500, () => B.tap5(e), 80, 80, 0x3a3a56)); B5.forEach(b => b.setAlpha(0.3)); B.more5 = () => { if (open && !end) again5 = 1; }; const more = btn('👀 Again', 676, 200, () => B.more5(), 150, 60, 0x3a5a4a).setAlpha(0.3); B.next5 = () => open && !end ? L[at] : null;
         B.tap5 = e => { if (!open || end) return; if (e === L[at]) { at++; Sounds.pop(); w.setText(L.slice(0, at).join(' ')); if (at === LEN) { end = 1; Sounds.keyFound(); } } else { B.miss5++; Sounds.caw(); w.setText(`The crow shakes its head. ${hearts(B.miss5)}`); } };
         beginFright('bonusCrows', t => {
-            const u = t - 70, i = Math.floor(u / SEE), v = u % SEE, on = u >= 0 && i < LEN; if (on && v === 0) Sounds.caw(); it.setText(on && v < SEE - 9 ? L[i] : '').setY(214); if (i >= LEN && !open && u > 0) { open = 1; w.setText('What did they bring? The first one first!'); B5.forEach(b => b.setAlpha(1)); }
+            if (again5) { again5 = open = at = 0; t0 = t + 20; w.setText('Look again!'); B5.forEach(b => b.setAlpha(0.3)); more.setAlpha(0.3); }
+            const u = t - t0, i = Math.floor(u / SEE), v = u % SEE, on = u >= 0 && i < LEN; if (on && v === 0) Sounds.caw(); it.setText(on && v < SEE - 9 ? L[i] : '').setY(214); if (i >= LEN && !open && u > 0) { open = 1; w.setText('What did they bring? The first one first!'); B5.forEach(b => b.setAlpha(1)); more.setAlpha(1); }
             g.clear().fillStyle(0x0a0e1a, 1).fillRect(250, 62, 300, 220).fillStyle(0x3a4a7a, 0.35).fillCircle(470, 120, 40).fillStyle(0x3a2a20, 1).fillRect(236, 278, 328, 18).fillRect(238, 54, 12, 230).fillRect(550, 54, 12, 230).fillRect(238, 50, 324, 12);
             for (let k = 0; k < (on ? 1 : 3); k++) { const x = on ? 400 + (v < 9 ? (9 - v) * 26 : 0) : 310 + k * 90, y = (on ? 160 : 258) - Math.abs(Math.sin(t / 12 + k)) * 5; g.fillStyle(0x06060a, 1).fillEllipse(x, y, 62, 30).fillCircle(x - 28, y - 12, 13).fillTriangle(x - 38, y - 15, x - 58, y - 8, x - 38, y - 7).fillTriangle(x + 22, y - 6, x + 56, y + 8, x + 20, y + 8); if (on) { const f = Math.sin(t / 4) * 24; g.fillTriangle(x - 8, y, x + 16, y, x + 14, y - 42 - f); } g.fillStyle(0xffffff, 1).fillCircle(x - 32, y - 14, 2.6); }
-            if (B.miss5 > 2) { oops('They take everything back. And your left shoe.', () => crows(0)); return; }
+            if (B.miss5 > 2) { oops('They take everything back. And your left shoe.', () => crows(r)); return; }
             if (end && ++end > 70) { if (r < 2) { endFright(); crows(r + 1); return; } chat([[player, 'The last one is a photo. That is me! I am asleep in my bed!'], [partner, 'And who took the photo? Look, there is a hand on your blanket. It has fur, and feathers.'], [player, 'The crows are not mean. They steal the things back from him, and they bring them to me.'], [null, '(On the back of the photo it says: LAST BUS, MIDNIGHT. BE POLITE.)']], () => fox(0)); }
         });
     };
