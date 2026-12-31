@@ -46,7 +46,7 @@ function taleStory(scene, part) {
     // Owner: "make zack a hedoge and make everyone turn into a human when they want": Zack comes along, and they all change when THEY want
     const zack = addCast(KID_NAME, animalSkin(scene, 'hedgehog'), { v: 'lessac', rate: 1.2 }, 'flat', 5.5, 4.5, { follow: false, speed: 0.05, delay: 20 }); zack.sprite.setScale(1.5); zack.here = false;
     const wishers = [], canWish = (o, tex, z, man, wait = rnd(8, 20)) => { wishers.push({ o, tex, z, man, on: false, t: wait * 60 }); return o; }; canWish(pup, 'skinDog', 1.7, () => 'plutoMan'); canWish(zack, animalSkin(scene, 'hedgehog'), 1.5, () => humanTex(scene, 'hedgehog'));
-    const wishes = () => { if (!canPlay()) return; for (const w of wishers) { if (!w.o.here || w.o.room !== me.room || --w.t > 0) continue; w.on = !w.on; w.t = 60 * rnd(12, 26); w.o.sprite.setTexture(w.on ? w.man() : w.tex, 0).setScale(w.on ? 1.5 : w.z); plutoPuff(w.o.sprite); } };
+    const wishes = () => { if (!canPlay() || me.hidden) return; for (const w of wishers) { if (!w.o.here || w.o.room !== me.room || --w.t > 0) continue; w.on = !w.on; w.t = 60 * rnd(12, 26); w.o.sprite.setTexture(w.on ? w.man() : w.tex, 0).setScale(w.on ? 1.5 : w.z); plutoPuff(w.o.sprite); } };
     const him = addCast(GNARL_NAME, animalSkin(scene, 'gnarl'), GNARL, 'hall', 1.5, 1.5); him.sprite.setScale(3); him.here = false; Object.assign(him, { wait: 0, hunted: 0, sniff: 0, speed: hard(0.022, 0.031, 0.037) });
     const shape = girl => { B.girl = girl; bePlayer(girl ? 'galaxyGirl' : 'skin_cat', CAT, girl ? 1.5 : 1.8); shapeBtn.label.setText(girl ? '🐈 Be a cat' : '🧑 Be a girl'); };
     const shapeBtn = bigButton(scene, 690, 552, '🧑 Be a girl', () => { if (!canPlay()) return; if (me.hidden) { caption('Not in here! A girl is much too big.', 160); return; } shape(!B.girl); plutoPuff(me.sprite); Sounds.meow(); }, { depth: 1500, w: 190, h: 60, fontSize: '20px', color: 0x2a6a7a }); bonusBits.push(shapeBtn); shape(false);
@@ -59,7 +59,14 @@ function taleStory(scene, part) {
     B.use = S => { if (S.kind === 'leave') hands(B.door); else if (S.kind === 'house') paws(B.flap); else if (S.kind === 'exit') hands(street); else if (S.kind === 'power') hands(B.tower); else if (S.kind === 'hide') paws(() => { hideIn(S); him.sniff = 0; }); };
     B.shut = to => B.no === 1 || B.no === 7 ? null : B.no === 3 && to === 'basement' ? 'The basement is locked. Something in there is breathing.' : null;
     // Two eyes in the dark. They are never quite the same
-    B.draw = () => { wishes(); shapeBtn.setVisible(!talking.on && !fright && !runOver); if (me.room === 'office') boss.sprite.setVisible(false); const s = him.sprite; if (!s.visible) return; const z = Math.abs(s.scaleX), k = s.flipX ? -1 : 1, X = q => s.x + k * (q - 16) * z, y = s.y - 19.4 * z; bonusG.fillStyle(0xffe9a8, 0.95).fillCircle(X(22.1), y, 1.7 * z).fillStyle(0xc8e85a, 0.95).fillCircle(X(26.3), y - z * 0.4, 1.2 * z).fillStyle(0x0a0608, 1).fillCircle(X(22.1), y, 0.7 * z).fillCircle(X(26.3), y - z * 0.4, 0.5 * z); };
+    // Owner: "pluto and zack wont hide with me": they run to you and squeeze in, and come out again with you
+    let inside2 = 0; const friends = () => [pup, zack].filter(o => o.here && o.room === me.room);
+    const squeeze = () => {
+        if (!me.hidden) { if (inside2) { inside2 = 0; friends().forEach((o, i) => standNear(o, i)); } return; }
+        if (!inside2++) { friends().forEach(o => walkTo(o, me.gx, me.gy)); caption(`${friends().map(o => o.name).join(' and ')} squeeze in next to you. Shhh!`, 200); }
+        for (const o of friends()) if (inside2 > 90 || !o.path.length) o.sprite.setVisible(false);
+    };
+    B.draw = () => { squeeze(); wishes(); shapeBtn.setVisible(!talking.on && !fright && !runOver); if (me.room === 'office') boss.sprite.setVisible(false); const s = him.sprite; if (!s.visible) return; const z = Math.abs(s.scaleX), k = s.flipX ? -1 : 1, X = q => s.x + k * (q - 16) * z, y = s.y - 19.4 * z; bonusG.fillStyle(0xffe9a8, 0.95).fillCircle(X(22.1), y, 1.7 * z).fillStyle(0xc8e85a, 0.95).fillCircle(X(26.3), y - z * 0.4, 1.2 * z).fillStyle(0x0a0608, 1).fillCircle(X(22.1), y, 0.7 * z).fillCircle(X(26.3), y - z * 0.4, 0.5 * z); };
 
     // ---- He looks for you. Always slower than you, through doors too; a hidden cat he only smells ----
     const goAway = say => { const L = ['bedroom', 'kitchen', 'library', 'nursery'].filter(r => r !== me.room && !Object.keys(ROOMS[me.room].links).includes(r)), room = one(L.length ? L : ['bedroom']), f = randomFreeTile(room, 0); Object.assign(him, { room, gx: f.gx, gy: f.gy, path: [], wait: hard(840, 540, 400), hunted: 0, sniff: 0, call: 0 }); placeSprite(him); Sounds.creak(0.2); caption(say, 200); };
