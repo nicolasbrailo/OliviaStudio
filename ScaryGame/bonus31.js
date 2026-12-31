@@ -48,7 +48,7 @@ function chapterKit(scene, face) {
     };
 }
 // Suzy, small, from behind or with her face
-const kitGirl = (g, x, y, z, front) => { g.fillStyle(0xb08a50, 1).fillRoundedRect(x - 25 * z, y - 62 * z, 50 * z, 62 * z, 10 * z).fillStyle(0x6a4426, 1).fillRoundedRect(x - 20 * z, y - 114 * z, 40 * z, 58 * z, 14 * z); if (front) { g.fillStyle(0xe8b996, 1).fillEllipse(x, y - 88 * z, 29 * z, 37 * z); for (const k of [-1, 1]) g.fillStyle(0xffffff, 1).fillCircle(x + k * 7 * z, y - 92 * z, 4 * z).fillStyle(0x100808, 1).fillCircle(x + k * 7 * z, y - 92 * z, 2 * z); g.lineStyle(2 * z, 0x8a4a3a, 1).lineBetween(x - 5 * z, y - 77 * z, x + 5 * z, y - 77 * z); } };
+const kitGirl = (g, x, y, z, front) => { g.fillStyle(Phaser.Display.Color.HexStringToColor(player.look.shirt).color, 1).fillRoundedRect(x - 25 * z, y - 62 * z, 50 * z, 62 * z, 10 * z).fillStyle(0x6a4426, 1).fillRoundedRect(x - 20 * z, y - 114 * z, 40 * z, 58 * z, 14 * z); if (front) { g.fillStyle(0xe8b996, 1).fillEllipse(x, y - 88 * z, 29 * z, 37 * z); for (const k of [-1, 1]) g.fillStyle(0xffffff, 1).fillCircle(x + k * 7 * z, y - 92 * z, 4 * z).fillStyle(0x100808, 1).fillCircle(x + k * 7 * z, y - 92 * z, 2 * z); g.lineStyle(2 * z, 0x8a4a3a, 1).lineBetween(x - 5 * z, y - 77 * z, x + 5 * z, y - 77 * z); } };
 const DAWN_LOOK = { skin: '#ffe2b8', hair: '#ffcf4a', shirt: '#ff9a4a', pants: '#e06a5a', sex: 'girl', age: 5 };
 
 function bonusMorning(scene) {

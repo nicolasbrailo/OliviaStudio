@@ -83,6 +83,11 @@ const COSTUMES = {
 COSTUMES[NIGHT_NAME] = { coat: '#202c5e', dark: '#131a3c', legs: '#1a2146', shoes: '#0d1128', hand: '#3a4a8a', long: 238, wide: 60, on: c => {
     artOval(c, 100, 200, 48, 38, '#2b3a78'); for (const [x, y, r] of [[70, 172, 5], [128, 166, 6], [64, 208, 6], [136, 206, 5], [84, 226, 5], [118, 228, 6]]) artPoly(c, Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.283 - 1.571, k = i % 2 ? r * 0.45 : r * 1.3; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; }), '#f0dc8a'); artOval(c, 100, 198, 16, 16, '#f0dc8a'); artOval(c, 107, 193, 14, 14, '#2b3a78'); } };
 
+// the man in the rain: a long wet coat, and yellow boots that he has borrowed; legs of clear water
+COSTUMES[RAIN_NAME] = { coat: '#1c2430', dark: '#10151e', legs: '#6a98c0', shoes: '#f0c83a', hand: '#9ab4c8', long: 250, wide: 46, on: (c, P) => {
+    artLine(c, [[100, 150], [100, 248]], 3, '#0a0e14'); for (let i = 0; i < 4; i++) artOval(c, 108, 172 + i * 20, 4, 4, '#8aa0b4'); for (const [x, y] of [[68, 184], [84, 222], [126, 196], [136, 230], [74, 246], [118, 246]]) { artOval(c, x, y, 3, 6, '#8ac0f0'); }
+    const [x, y] = P.other; artLine(c, [[x, y - 14], [x - 4, y + 56]], 5, '#0a0e14'); artPoly(c, [[x - 11, y + 2], [x + 8, y + 2], [x - 4, y + 58]], '#2a3240'); artLine(c, [[x, y - 14], [x + 8, y - 22], [x + 14, y - 14]], 5, '#8a5a2a'); } };
+
 // One frame of somebody. head = a canvas with the head on it, 460 x 560
 function drawCostume(c, S, f, head, soft) {
     const sw = f === 1 ? 15 : f === 2 ? -15 : 0, bob = sw ? 2 : 0, L = S.long || 206, W = S.wide || 40;

@@ -21,8 +21,9 @@ Object.assign(ART, {
 });
 
 function bonusBosses(scene) {
-    const { B, K, soft, FR, dread, next, hush, back, top, words, btn, tap, oops, chat, tell, rnd, one, shuffle, hard, hearts, ease, tale, again } = chapterKit(scene, 'rattle');
+    const { B, K, soft, FR, dread, next, hush, back, top, words, btn, tap, oops, chat: chatPlain, tell, rnd, one, shuffle, hard, hearts, ease, tale, again } = chapterKit(scene, 'rattle');
     const RATTLE = { name: 'Rattlegrim', voice: { v: 'kathleen', rate: 0.7 } }, HUSH = { name: NURSE_NAME, voice: { v: 'southern_english_female', rate: 0.8 } }, MAW = { name: HOUSE_NAME, voice: { v: 'norman', rate: 0.72 } }, CLOCK = { name: HOUR_NAME, voice: { v: 'norman', rate: 0.9 } }, KATE = { name: DOLL_NAME, voice: KATE_VOICE }, MAX = { name: BOY_NAME, voice: BOY_VOICE };
+    const chat = (lines, then) => { if (!bossRush) { chatPlain(lines, then); return; } endFright(); K.wipe(); hush(0); bossNext(scene, then); };       // bosses.js: only the fights
     // [who, face, colour on 🙂, the button that helps]
     const FOES = [[RATTLE, 'rattle', 0xffb0b0, '7️⃣ SEVEN!'], [HUSH, 'hush', 0xffffff, '🐶 WOOF!'], [MAW, 'house', 0xd8b080, '🦋 Butterfly'], [CLOCK, 'hour', 0xb0ffd0, '🕛 Twelve!']];
     const masked = o => { const m = scene.make.graphics().setScrollFactor(0); m.fillStyle(0xffffff, 1).fillRect(...FR); bonusBits.push(m); return o.setMask(m.createGeometryMask()); }, foe = (i, x, y, s, d = 1484) => { const o = masked(K.add(scene.add.image(x, y, i || soft ? monsterPic(scene, FOES[i][1]) : maskHead(scene, { f: 'rattle' }, 0)), d)).setScale(s); if (soft) o.setTint(FOES[i][2]); return o; };
@@ -78,7 +79,7 @@ function bonusBosses(scene) {
     };
 
     // ---- 5. All of them ----
-    const jumpAll = () => { endFright(); K.wipe(); jumpThen(scene, 'rattle', 60, () => talk([[player, 'Then we do it all together! Everybody helps!'], [KATE, 'I say SEVEN to her!'], [partner, 'And Pluto barks at the nurse. I... I will take the butterflies.'], [MAX, 'And I shout TWELVE!']], finale5)); };
+    const jumpAll = () => { endFright(); K.wipe(); if (bossRush) { finale5(); return; } jumpThen(scene, 'rattle', 60, () => talk([[player, 'Then we do it all together! Everybody helps!'], [KATE, 'I say SEVEN to her!'], [partner, 'And Pluto barks at the nurse. I... I will take the butterflies.'], [MAX, 'And I shout TWELVE!']], finale5)); };
     // Owner: "make the all thogether one 12x" (it was 18, and 22 on 💀)
     const finale5 = () => {
         next(5); back(ART.evilTable(scene)); const F = [0, 1, 2, 3].map(i => foe(i, 200 + i * 133, 130, 0.17)), g = top(1486), w = words(446, '19px'), NEED = 12; let n = 0, miss = 0, who = -1, u = -50, hit = 0, last = -1; const T = () => hard(230, 128, 104) - n * 2.4, show = s => w.setText(`${s ? s + '   ' : ''}⭐ ${n}/${NEED}   ${hearts(miss)}`); w.setText(tell('Who is coming? Who can help?', 'Which face gets BIG? Tap the friend who can stop it!')); B.who5 = () => u > 8 && !hit ? who : -1; B.help5 = i => { if (hit || who < 0 || u < 4) return; if (i === who) { hit = 1; n++; [() => Sounds.keyFound(), () => Sounds.woof(1), () => Sounds.coin(), () => Sounds.tone(660, 0.6, 'triangle', 0.3)][i](); show(); } else { hit = -1; miss++; Sounds.boo(); show(`That does not help against ${FOES[who][0].name}!`); } };
@@ -104,5 +105,5 @@ function bonusBosses(scene) {
     };
 
     B.label = () => null; B.use = () => {}; B.shut = () => 'Not now!'; B.start = { start, table, rattle, noise, moths, twelve, jumpAll, finale5, won, fin, after };       // for the tests
-    B.run = again; start();
+    B.run = again; if (bossRush) { appearIn(scene, 'flat', 4.5, 4.5, 300); bossClock(B); [rattle, noise, moths, twelve, finale5][Math.max(0, bossRush.i)](); } else start();
 }

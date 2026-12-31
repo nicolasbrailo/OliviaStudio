@@ -38,6 +38,7 @@ function create() {
     createHaunt(scene);
     createPause(scene);
     createTrophies(scene);
+    wearDress(scene);
     iconButton(scene, 720, 30, Sounds.muted ? '🔇' : '🔊', b => { Sounds.setMuted(!Sounds.muted); b.setText(Sounds.muted ? '🔇' : '🔊'); });
     lookAtRoom(scene, currentRoomKey);
     updateHud();
