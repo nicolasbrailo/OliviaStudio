@@ -22,10 +22,16 @@ function itComes() { if (!itOn || monster.state !== 'locked' || phase !== 'house
 const itPlainEyes = drawItEyes; drawItEyes = (M, angry) => {
     if (!itOn) { itPlainEyes(M, angry); return; } const g = M.eyes, s = M.sprite, k = s.flipX ? -1 : 1, x = s.x + k * 13, y = s.y - 26, L = angry ? 104 : 78, w = Math.sin(M.walkT / 34) * 9; g.clear(); g.fillStyle(0xfff0b0, angry ? 0.3 : 0.2).fillTriangle(x, y, x + k * L, y + 2 + w, x + k * L, y + 46 + w).fillStyle(0xfff6d0, 1).fillCircle(x, y, 3.5);
 };
-// Words: IT is you now, and the one who looks for you is Suzy
-const IT_SAID = { 'The light is on! It is running home!': 'The light is on! IT turns off her flashlight and goes home.', 'Will you play with him?': 'Will you play with IT?', 'It saw you! Run!': 'IT saw you! Run!', '...it is leaving.': '...IT is leaving.', 'Not yet! He is still hiding.': 'Not yet! IT is still hiding.', 'Someone is playing hide and seek...': 'Somebody is looking for you with a flashlight...' };
+// Words: IT is you now, and the one who looks for you is Suzy. Owner: "suzy is not a it": she is always she / her, so every line that
+// calls the seeker it / him needs a row here (or in MY_STORY.IT in me.js). Write IT for her name
+const IT_SAID = { 'The light is on! It is running home!': 'The light is on! IT turns off her flashlight and goes home.', 'Will you play with him?': 'Will you play with IT?', 'It saw you! Run!': 'IT saw you! Run!', '...it is leaving.': '...IT is leaving.', 'Not yet! He is still hiding.': 'Not yet! IT is still hiding.',
+    'Uh oh, it saw you hide!': 'Uh oh, IT saw you hide!', 'It is still in the house. And so are you.': 'IT is still in the house. And so are you.', 'It is gone! We lost it! We are safe now.': 'IT is gone! We lost her! We are safe now.', 'The sun is coming up! It ran away!': 'The sun is coming up! IT went home!',
+    '🔍 Find him! Look in the hiding places outside': '🔍 Find IT! Look in the hiding places outside', 'Somebody finally found him.\nEverybody went home.': 'Somebody finally said sorry to you.\nEverybody went home.', 'You all got away.\n🤫 But what if you say YES to him?': 'You all got away.\n🤫 But what if you say YES to IT?', 'Someone is playing hide and seek...': 'Somebody is looking for you with a flashlight...' };
 const itPlainNames = realNames; realNames = text => { if (typeof text !== 'string' || !itMe()) return itPlainNames(text); const t = IT_SAID[text] || text; if (t === t.toUpperCase()) return itPlainNames(t); return itPlainNames(t.replace(/\bIT\b/g, '\u0001')).replace(/\u0001/g, PLAYER_NAME); };
-const itPlainEnd = endScreen; endScreen = (scene, title, ...a) => itPlainEnd(scene, itMe() && title === 'IT FOUND YOU' ? `${PLAYER_NAME.toUpperCase()} FOUND YOU` : title, ...a);
+const itPlainEnd = endScreen; endScreen = (scene, title, color, line, ...a) => {
+    if (itMe()) { if (title === 'IT FOUND YOU') title = `${PLAYER_NAME.toUpperCase()} FOUND YOU`; const k = Object.keys(IT_SAID).find(k => line.endsWith(k)); if (k) line = line.slice(0, -k.length) + realNames(k); }      // (the end of the story has the boss clues in front)
+    itPlainEnd(scene, title, color, line, ...a);
+};
 // Her face when she has found you (🙂), and never your own face as a jump scare (😱/💀)
 const itPlainFace = makeFace; makeFace = (scene, depth) => { if (!itMe()) return itPlainFace(scene, depth); const c = scene.add.container(0, 0).setScrollFactor(0).setDepth(depth), p = scene.add.image(0, 60, 'playerTex', 3); p.setScale(7.6); c.add([p, scene.add.text(0, -190, '🔦 Found you!', { fontSize: '44px', color: '#ffd76a', fontStyle: 'bold', stroke: '#000', strokeThickness: 8 }).setOrigin(0.5)]); return c; };
 const itPlainShow = showFace; showFace = (scene, key, ...a) => itPlainShow(scene, key === 'it' && itMe() ? wPick(['grin', 'porcelain', 'hair', 'moth']) : key, ...a);
@@ -60,7 +66,7 @@ let itStart = 0, itKeys = [], itKeyAt = null, itHome = false;
 const itIs = () => !bonus && skinNow() === 'IT';
 const itDreamGo = startDream; startDream = scene => {
     if (!itIs()) { itDreamGo(scene); return; } itDreamGo(scene); hushTalk(); itStart = 1; itKeys = spots.filter(S => S.hasKey); itKeys.forEach(S => { S.hasKey = false; }); appearIn(scene, 'basement', 5.5, 5.5, 1800); partner.here = false; partner.sprite.setVisible(false); if (doll) doll.g.setVisible(false);
-    talk([[null, '(It is dark. It is quiet. This is your room, down in the basement.)'], [player, 'Eight... nine... ten. I have counted for such a long time.'], [player, 'Nobody ever came to find me. But listen! Somebody is walking up there!'], [player, 'It is a detective with a flashlight. Her name is IT, and she is looking for me!']], () => { goal('🚪 Go up the stairs, out of your basement'); updateHud(); });
+    talk([[null, '(It is dark. It is quiet. This is your room, down in the basement.)'], [player, 'Eight... nine... ten. I have counted for such a long time.'], [player, 'Nobody ever came to find me. But listen! Somebody is walking up there!'], [player, 'She is a detective with a flashlight. Her name is IT, and she is looking for me!']], () => { goal('🚪 Go up the stairs, out of your basement'); updateHud(); });
 };
 // Owner: "but what if you start at chapter 3 or2 as IT": chapter 2 (part 5) begins in your basement as well, and up in the Hall Cody
 // comes in. In chapter 3 (part 12) Suzy is there after a few seconds

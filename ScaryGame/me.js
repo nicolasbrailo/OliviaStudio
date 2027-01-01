@@ -55,6 +55,10 @@ const MY_STORY = {
         'Yes. Your boss is in our family too.': [['pal', 'That is my boss!'], ['doll', 'Yes. The boss is in our family too.']],
         'So there really is a monster in the basement.': [['pal', 'So the monster from the basement is... you?!'], ['me', 'Shhh! I do not live down there any more. And now IT is looking for me.']],
         'I hope they got there... And this is the basement key.': 'I hope they got there... And this is the old key of your basement.',
+        // Owner: "why would scitterbones drop a chandleir on IT if he knows its a monster": it knows you, and wants to win the old game
+        'It did not just fall. Look, somebody cut the chain.': 'Skitterbone cut the chain! It knows me. It wants to trap me, because I always win at hide and seek.',
+        'Oops. I missed you. I will try again.': 'I know who you are, old friend. A hundred years, and I never caught you. Next time I will win.',
+        'There it is! Just like the doll said!': 'So this is your room? How cosy!', 'Shhh. It is asleep. Find the key quietly.': 'Yes! Now let us find the key, quietly.',
         'Uh oh. It is waking up!': 'Uh oh. I can see a flashlight up there!'
     },
     'The Boss': {
