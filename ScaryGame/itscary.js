@@ -26,7 +26,7 @@ function iwMake(scene) {
         const S = { name: kind === 'itring' ? 'old ring' : 'trapdoor', kind, room: 'basement', x, y, w: 1, d: 1, h: 6, gx: R.x0 + x, gy: R.y0 + y, searched: false, hasKey: false }, p = gridToWorld(S.gx + 0.5, S.gy + 0.5);
         S.zone = scene.add.zone(p.x, p.y, 60, 34).setInteractive({ cursor: 'pointer' }); S.zone.on('pointerdown', (q, lx, ly, ev) => { ev.stopPropagation(); if (canPlay()) playerUse(S); }); return S;
     });
-    iwBtn = bigButton(scene, 130, 490, '', iwRing, { depth: 1500, w: 200, h: 54, fontSize: '17px', color: 0x8a6a1e });
+    iwBtn = bigButton(scene, 110, 444, '', iwRing, { depth: 1500, w: 170, h: 48, fontSize: '17px', color: 0x8a6a1e });
     scene.input.keyboard.on('keydown', e => { if (e.code === 'KeyR' && !e.repeat && iwBtn.visible) iwRing(); });
 }
 // The ring and the trapdoor are only there when you are IT
@@ -48,6 +48,19 @@ function iwTake() {
     iwTalk([[player, 'A golden ring! It is so shiny. It was not here yesterday.'], [null, '(It is warm. There are tiny words inside: NOBODY SEES YOU. ONLY ME.)']], () => caption('💍 Put it on: nobody can see you. But do not wear it for too long!', 300));
 }
 function iwRing() { if (!canPlay() || iw.rest > 0) return; iw.on = !iw.on; if (iw.on) { Sounds.breath(); if (iw.look < 0.05) caption('You are gone. Nobody can see you now...', 170); } else Sounds.pop(); }
+// Owner: "it doesnt make sence if you have the ring on but cody can see you": he looks for you, bumps into you, and only hears the doors. Pluto smells you.
+// A talk takes the ring off, so nobody ever talks to somebody they cannot see
+const iwTalk0 = talk; talk = (lines, then) => { if (iw.on && itMe()) iw.on = false; iwTalk0(lines, then); };
+const iwBlind = () => iw.on && itMe() && partner.here && partner.room === player.room && !twoOn();
+const iwPartner = updatePartner; updatePartner = () => {
+    if (!iwBlind()) { iwPartner(); return; } const M = partner, P = player, R = ROOMS[M.room], s = M.sprite; s.setVisible(true); updateBubble(boss); updateBubble(M); updateBubble(monster); family.forEach(updateBubble); if (!canPlay()) return; M.walkT++;
+    if (!iw.lost) { iw.lost = 1; M.path = []; iw.bump = 90; say(M, 'Hey! Where did you go? I can not see you any more!', 3500); if (pluto.room === P.room && pluto.sprite && pluto.sprite.visible) caption('Nobody sees you. But Pluto can smell you!', 220); }
+    if (!M.path.length && M.walkT % 90 === 0) { const t = randomFreeTile(M.room, 1.5); if (t) M.path = findPath(M, (x, y) => R.x0 + x === Math.floor(t.gx) && R.y0 + y === Math.floor(t.gy)) || []; }
+    if (M.walkT % 200 === 100) floatText(s.scene, s.x, s.y - 80, '❓');
+    if (iw.bump > 0) iw.bump--; else if (Math.hypot(P.gx - M.gx, P.gy - M.gy) < 0.7) { iw.bump = 60 * 6; floatText(s.scene, s.x, s.y - 80, '😱'); say(M, 'Aaah! Something touched me, and there is nobody here!', 3500); }
+    const m = stepPath(M, 0.035); if (m) faceTowards(s, m.dx, m.dy); else if (M.walkT % 45 === 0) s.setFlipX(!s.flipX); s.setFrame(m ? (Math.floor(M.walkT / 10) % 2 ? FRAME.WALK_A : FRAME.WALK_B) : FRAME.STAND); placeSprite(M);
+};
+function iwBack() { const M = partner; if (!iw.lost) return; iw.lost = 0; M.path = []; if (canPlay() && M.here && M.room === player.room) say(M, 'There you are! Please do not do that again.', 3000); }
 // The eye: pale, with a golden ring for a pupil. k = how far it is open, it always looks at you
 function iwEye(g, x, y, w, k, lx, ly) {
     const h = w * 0.62 * k, lid = (s, m) => { const L = []; for (let i = 0; i <= 24; i++) { const u = i / 24 * 2 - 1; L.push({ x: x + u * w / 2 * m, y: y + s * (1 - u * u) * h / 2 * m }); } return L; }, shape = (c, a, m) => g.fillStyle(c, a).fillPoints(lid(-1, m).concat(lid(1, m).reverse()), true);
@@ -61,12 +74,13 @@ function iwRingStep(scene) {
     if (!iw.ring && phase === 'city') iw.ring = true;         // chapter 3 has no basement
     const free = canPlay(); if (iw.rest > 0 && free) iw.rest--;
     if (free) iw.look = Phaser.Math.Clamp(iw.look + (iw.on ? 1 / EYE_TIME() : -1 / 260), 0, 1);
-    if (iw.on) { powSet('unseen', 1); player.sprite.setAlpha(0.35); if (free && Math.floor(iw.look * EYE_TIME()) % Math.round(70 - 35 * iw.look) === 0) Sounds.heartbeat(0.12 + iw.look * 0.3); } else if (iw.was) player.sprite.setAlpha(1);
+    if (iw.on) { powSet('unseen', 1); player.sprite.setAlpha(0.35); if (free && Math.floor(iw.look * EYE_TIME()) % Math.round(70 - 35 * iw.look) === 0) Sounds.heartbeat(0.12 + iw.look * 0.3); } else if (iw.was) { player.sprite.setAlpha(1); iwBack(); }
     iw.was = iw.on;
     if (iw.on && free && !iw.said && iw.look > 0.45) { iw.said = true; const s = 'There is somebody. Come a little closer.'; if (veryScary) speak(UNDER_VOICE, s); caption(veryScary ? `"${s}"` : 'The big eye is waking up!', 170); } if (!iw.look) iw.said = false;
     if (iw.look > 0.02 && !fright) {
-        const k = iw.look, s = player.sprite, cam = scene.cameras.main; if (veryScary) iwTop.fillStyle(0x0a1206, 0.42 * k).fillRect(0, 0, 800, 600);
-        iwTop.setAlpha(0.35 + 0.6 * k); iwEye(iwTop, 400, 150 + 20 * k, (veryScary ? 190 : 130) + (veryScary ? 330 : 60) * k, 0.08 + 0.92 * k * (Math.floor(scene.time.now / 90) % 47 ? 1 : 0.1), Phaser.Math.Clamp((s.x - cam.scrollX - 400) / 300, -1, 1), 0.8);
+        // Owner: "i cant see a thing since its so big": the eye stays small, in the corner under the buttons (not on the captions), and the screen stays bright
+        const k = iw.look, s = player.sprite, cam = scene.cameras.main; if (veryScary) iwTop.fillStyle(0x0a1206, 0.1 * k).fillRect(0, 0, 800, 600);
+        iwTop.setAlpha(0.35 + 0.6 * k); iwEye(iwTop, 715, 104, 70 + (veryScary ? 60 : 30) * k, 0.08 + 0.92 * k * (Math.floor(scene.time.now / 90) % 47 ? 1 : 0.1), Phaser.Math.Clamp((s.x - cam.scrollX - 715) / 300, -1, 1), 0.8);
     }
     if (iw.look >= 1 && iw.on) iwSees(scene);
 }
@@ -176,7 +190,7 @@ function iwHuntStep(scene) {
 // ---- Every frame ----
 const iwFree = () => itMe() && veryScary && canPlay() && !player.hidden && !player.search && !finale && !winT && !seeking && !talkQueue.length && itStart !== 1 && !iw.hunt && !iw.on && iw.look < 0.05 && (phase === 'dream' || (phase === 'house' && runDone) || (phase === 'city' && outsideReady)) && ['away', 'idle', 'walk'].includes(monster.state) && monsterDistance() > 0 && !powOn('lure') && !mummies.some(m => m.room === player.room);
 const iwPowers = updatePowers; updatePowers = scene => {
-    iwPowers(scene); if (!iwG) iwMake(scene); iwG.clear(); if (!(fright && fright.kind === 'iteye')) iwTop.clear(); const me = itMe(); iwThings(); iwBtn.setVisible(me && (iw.ring || phase === 'city') && canPlay() && !player.hidden);
+    iwPowers(scene); if (!iwG) iwMake(scene); iwG.clear(); if (!(fright && fright.kind === 'iteye')) iwTop.clear(); const me = itMe(); iwThings(); iwBtn.setVisible(me && (iw.ring || phase === 'city') && canPlay() && !player.hidden && !trickBits.length);
     if (!me) { if (iw.on) { iw.on = false; player.sprite.setAlpha(1); } return; }
     if (iwWas !== `${itOn}${veryScary}`) { iwWas = `${itOn}${veryScary}`; if (itOn) hauntLines(); }
     if (iw.doorT === undefined) iw.doorT = 60 * 40; if (iw.under === 1 && iw.doorT > 0 && canPlay()) iw.doorT--;
