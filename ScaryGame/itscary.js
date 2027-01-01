@@ -47,14 +47,21 @@ function iwTake() {
     iw.ring = true; Sounds.keyFound(); floatText(player.sprite.scene, player.sprite.x, player.sprite.y - 100, '💍');
     iwTalk([[player, 'A golden ring! It is so shiny. It was not here yesterday.'], [null, '(It is warm. There are tiny words inside: NOBODY SEES YOU. ONLY ME.)']], () => caption('💍 Put it on: nobody can see you. But do not wear it for too long!', 300));
 }
-function iwRing() { if (!canPlay() || iw.rest > 0) return; iw.on = !iw.on; if (iw.on) { Sounds.breath(); if (iw.look < 0.05) caption('You are gone. Nobody can see you now...', 170); } else Sounds.pop(); }
+function iwRing() { if (!canPlay() || iw.rest > 0) return; iw.on = !iw.on; if (iw.on) { Sounds.breath(); if (iw.look < 0.05) caption('You are gone. Nobody can see you now...', 170); iwLose(); } else Sounds.pop(); }
 // Owner: "it doesnt make sence if you have the ring on but cody can see you": he looks for you, bumps into you, and only hears the doors. Pluto smells you.
-// A talk takes the ring off, so nobody ever talks to somebody they cannot see
-const iwTalk0 = talk; talk = (lines, then) => { if (iw.on && itMe()) iw.on = false; iwTalk0(lines, then); };
+// A talk takes the ring off, so nobody ever talks to somebody they cannot see; after it the ring goes back on by itself (owner: "make so that after the ring autimaticlly goes back on")
+const iwTalk0 = talk; talk = (lines, then) => { if (iw.on && itMe()) { iw.on = false; iw.again = true; } iwTalk0(lines, then); };
+function iwAgain() { if (!iw.again || !canPlay() || talkQueue.length) return; iw.again = false; if (iw.rest > 0) return; iw.on = true; iw.lost = 1; iw.bump = 90; partner.path = []; iwLose(); if (captionFrames <= 0) caption('💍 The ring slips back onto your finger.', 150); }
+// Owner: "and suzy cant see you": she loses you at once, and she looks in the wrong places (startLooking would send her straight to your tile)
+const iwLooking = startLooking; startLooking = () => { iwLooking(); if (!iw.on || !itMe()) return; const M = monster, R = ROOMS[M.room]; M.stops = [0, 1].map(() => randomFreeTile(M.room, 2)).filter(Boolean).map(t => [Math.floor(t.gx - R.x0), Math.floor(t.gy - R.y0)]); };
+function iwLose() {
+    const M = monster; if (!['notice', 'chase', 'look'].includes(M.state)) return; const saw = M.state !== 'look';
+    if (M.room === player.room) { startLooking(); if (saw) { const s = 'Huh? I saw you right here, and now there is nobody!'; speak(IT_VOICE, s); caption(`"${s}"`, 200); } } else if (saw && !finale) stopLooking();
+}
 const iwBlind = () => iw.on && itMe() && partner.here && partner.room === player.room && !twoOn();
 const iwPartner = updatePartner; updatePartner = () => {
     if (!iwBlind()) { iwPartner(); return; } const M = partner, P = player, R = ROOMS[M.room], s = M.sprite; s.setVisible(true); updateBubble(boss); updateBubble(M); updateBubble(monster); family.forEach(updateBubble); if (!canPlay()) return; M.walkT++;
-    if (!iw.lost) { iw.lost = 1; M.path = []; iw.bump = 90; say(M, 'Hey! Where did you go? I can not see you any more!', 3500); if (pluto.room === P.room && pluto.sprite && pluto.sprite.visible) caption('Nobody sees you. But Pluto can smell you!', 220); }
+    if (!iw.lost) { iw.lost = 1; M.path = []; iw.bump = 90; say(M, 'Hey! Where did you go? I can not see you any more!', 3500); if (pluto.room === P.room && pluto.sprite && pluto.sprite.visible && captionFrames <= 0) caption('Nobody sees you. But Pluto can smell you!', 220); }
     if (!M.path.length && M.walkT % 90 === 0) { const t = randomFreeTile(M.room, 1.5); if (t) M.path = findPath(M, (x, y) => R.x0 + x === Math.floor(t.gx) && R.y0 + y === Math.floor(t.gy)) || []; }
     if (M.walkT % 200 === 100) floatText(s.scene, s.x, s.y - 80, '❓');
     if (iw.bump > 0) iw.bump--; else if (Math.hypot(P.gx - M.gx, P.gy - M.gy) < 0.7) { iw.bump = 60 * 6; floatText(s.scene, s.x, s.y - 80, '😱'); say(M, 'Aaah! Something touched me, and there is nobody here!', 3500); }
@@ -72,7 +79,7 @@ function iwEye(g, x, y, w, k, lx, ly) {
 }
 function iwRingStep(scene) {
     if (!iw.ring && phase === 'city') iw.ring = true;         // chapter 3 has no basement
-    const free = canPlay(); if (iw.rest > 0 && free) iw.rest--;
+    iwAgain(); const free = canPlay(); if (iw.rest > 0 && free) iw.rest--;
     if (free) iw.look = Phaser.Math.Clamp(iw.look + (iw.on ? 1 / EYE_TIME() : -1 / 260), 0, 1);
     if (iw.on) { powSet('unseen', 1); player.sprite.setAlpha(0.35); if (free && Math.floor(iw.look * EYE_TIME()) % Math.round(70 - 35 * iw.look) === 0) Sounds.heartbeat(0.12 + iw.look * 0.3); } else if (iw.was) { player.sprite.setAlpha(1); iwBack(); }
     iw.was = iw.on;
