@@ -48,7 +48,8 @@ function updateMate(scene) {
     s.setVisible(!P.hidden); if (dreamy()) s.setTint(0xb4c4ff).setAlpha(0.85); else s.clearTint().setAlpha(1); placeSprite(D); if (T.up && !girlWish.on) { s.y -= T.up + Math.sin(D.t / 18) * 6; s.depth += 1.5; }
     if (booked().length >= BOOK_ALL && m && D.t % 7 === 0) starTrail(scene, s);
 }
-const starTrail = (scene, s) => { const t = scene.add.text(s.x + Phaser.Math.Between(-10, 10), s.y - Phaser.Math.Between(4, 26), wPick(['✨', '⭐', '💫']), { fontSize: '13px', padding: { x: 3, y: 4 } }).setOrigin(0.5).setDepth(1306); scene.tweens.add({ targets: t, alpha: 0, y: t.y + 10, duration: 1300, onComplete: () => t.destroy() }); };
+// Owner: "why are the stars coming out of galaxys but": they lagged behind her and fell down. Now they start above her head and back, go UP, and move along with her
+const starTrail = (scene, s) => { const dx = Phaser.Math.Between(-16, 16), o = { up: s.displayHeight * 0.8 + Phaser.Math.Between(0, 8) }, t = scene.add.text(s.x + dx, s.y - o.up, wPick(['✨', '⭐', '💫']), { fontSize: '13px', padding: { x: 3, y: 4 } }).setOrigin(0.5).setDepth(1306); scene.tweens.add({ targets: o, up: o.up + 26, duration: 1000, onUpdate: () => { if (!t.active) return; t.setPosition(s.x + dx, s.y - o.up).setVisible(s.visible); }, onComplete: () => t.destroy() }); scene.tweens.add({ targets: t, alpha: 0, duration: 1000 }); };
 
 // ---- 📖 The animal book ----
 const BOOK_WAIT = 60 * 14, BOOK = {
