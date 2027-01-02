@@ -73,6 +73,24 @@ const MY_STORY = {
         // Owner: "why would scitterbones drop a chandleir on IT if he knows its a monster": it knows you, and wants to win the old game
         'It did not just fall. Look, somebody cut the chain.': 'Skitterbone cut the chain! It knows me. It wants to trap me, because I always win at hide and seek.',
         'Oops. I missed you. I will try again.': 'I know who you are, old friend. A hundred years, and I never caught you. Next time I will win.',
+        // Owner: "it wont really make sence if you are playing as IT and you know the ways of the house so you wondering were cody is if he is
+        // standing next to you": IT knows its house and all the tricks of Skitterbone, so IT never wonders (the frights in frights.js, the secret room)
+        [`That is ${PARTNER_NAME}, shouting from another room...`]: `That is the real ${PARTNER_NAME}, over in another room.`,
+        'So who is standing next to me?': 'So you are not him. I know this trick. Hello, Skitterbone!',
+        'I am right here. I was always right here.': 'You know me too well, old friend. But one day I will trick you.',
+        'Then that was not you, standing next to me...': 'Skitterbone was here, and it looked just like you. But it can not trick me!',
+        'I will take a closer look...': 'You are right. I know all the pictures in my house, and this one is new.',
+        'Somebody is watching us in this house.': 'Skitterbone put it there. It wants me to know that it is close.',
+        'Do not touch them. Just keep walking.': 'They go for a walk every night. They always come back.',
+        'Then who is singing?': 'Then it is Skitterbone. It has heard your song for so many years.',
+        'Somebody who is still looking for us.': 'That was Skitterbone. It is still looking for me.',
+        'Hello? This is the detective speaking.': 'Hello? Nobody has called this house for a hundred years.',
+        'They are helping us. Behind the books? That is the Library!': 'Behind the books? They mean my secret room, in the Library!',
+        'A hidden door? We have to find it.': 'I know that hidden door! It is behind a bookshelf in the Library.',
+        'This bookshelf is moving! There is a door behind it!': 'Here it is! My secret door is behind this bookshelf.',
+        'Then who lit the candle?': 'I have! I light this candle every night.',
+        'It is a letter. And our boss wrote it!': 'It is a letter. And your boss wrote it!',
+        'So he does not want to hurt us. He wants somebody to find him.': 'And the letter is about me. I am still waiting for somebody to find me.',
         'There it is! Just like the doll said!': 'So this is your room? How cosy!', 'Shhh. It is asleep. Find the key quietly.': 'Yes! Now let us find the key, quietly.',
         'Uh oh. It is waking up!': 'Uh oh. I can see a flashlight up there!'
     },
