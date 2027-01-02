@@ -33,7 +33,7 @@ function saveSession(s) {
 }
 function api(what, body) {
     return fetch('mp/' + what, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(8000) })
-        .then(r => r.json().catch(() => ({ error: 'No game server here' })).then(d => { if (!r.ok) { const e = new Error(d.error || 'No game server here'); e.code = d.error ? r.status : 0; throw e; } return d; }));
+        .then(r => r.json().catch(() => null).then(d => { if (!r.ok || !d) { d = d || {}; const e = new Error(d.error || 'No game server here'); e.code = d.error ? r.status : 0; throw e; } return d; }));
 }
 
 // --- who's who (also used by friends.js and cyber.js; works alone too) --------
@@ -322,16 +322,16 @@ function openFriends(scene, depth, code = '') {
             who.setText(online.problem || (names.length ? `With you: ${names.join(', ')}` : `Waiting for friends... (up to ${MAX_FRIENDS} players)`));
             api('info').then(d => {
                 if (!P.open || !onlineSession) return;
-                const base = d.tunnel || (/^(127\.|localhost)/.test(location.hostname) && d.ips.length ? `http://${d.ips[0]}:${d.port}` : location.origin);
+                const base = d.tunnel || (/^(127\.|localhost)/.test(location.hostname) && d.ips.length ? `http://${d.ips[0]}:${d.port}` : location.origin), number = (/\/\/([\d.]+):8000$/.exec(base) || [])[1];
                 url = `${base}/?join=${onlineSession.code}`;
-                where.setText(`Friends open this link:\n${url}\n` + (d.tunnel ? '🌍 Friends in other houses can join!' : '🏠 Only for your house. For other houses, ask a grown-up: make tunnel'));
+                where.setText(`Friends open this link:\n${url}\n` + (number ? `🔢 This computer's number: ${number}\n` : '') + (d.tunnel ? '🌍 Friends in other houses can join!' : '🏠 Only for your house (grown-ups: make tunnel)'));
             }).catch(() => {});
         };
         show(); timer = setInterval(show, 2000);
         return;
     }
     const note = P.text(400, 515, '', '20px');
-    const oops = e => { if (P.open) note.setText('🔴 ' + (e.code ? e.message : 'No game server here. Ask a grown-up: make localserve')); };
+    const oops = e => { if (!P.open) return; if (e.code) note.setText('🔴 ' + e.message); else { const c = code; P.close(); openNumber(scene, depth, c); } };
     P.text(400, 105, 'Play your adventure together:', '20px');
     P.button(400, 165, '🚀 Start a game', () => { note.setText('Starting...'); hostGame().then(() => again(), oops); }, { w: 360, h: 72, fontSize: '26px' });
     P.text(400, 255, "Or type your friend's code:", '20px');
@@ -361,4 +361,23 @@ function openFriends(scene, depth, code = '') {
     };
     window.addEventListener('keydown', typing, true);
     show();
+}
+
+// This page has no game server (the website, or an old copy on another computer;
+// owner: "no game server for my sister"): go to the friend's computer instead.
+// Only numbers of a home network, so a typed address never leads to the internet.
+const homeNumber = t => { const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(t), n = m && m.slice(1).map(Number); return !!n && n.every(x => x < 256) && (n[0] === 10 || (n[0] === 192 && n[1] === 168) || (n[0] === 172 && n[1] > 15 && n[1] < 32)); };
+const numberLink = (t, code) => `http://${t}:8000/${/^[A-Z]{4,6}-\d{4}$/.test(code) ? '?join=' + code : ''}`;
+function openNumber(scene, depth, code) {
+    const P = openPanel(scene, "🏠 Go to your friend's computer", depth);
+    let num = store.get('friendNumber', '');
+    P.text(400, 130, 'This page cannot play with friends by itself.\nYour friend presses ⏸ and 🌐 Friends, and starts a game.\nThen they tell you the computer number 🔢', '19px');
+    const box = P.text(400, 245, '', '38px').setColor('#2e2b27').setBackgroundColor('#ffffff').setPadding(16, 8, 16, 8).setInteractive({ useHandCursor: true }), note = P.text(400, 300, 'Type it here, like 192.168.1.20', '17px');
+    const show = () => box.setText(num + '_'), go = () => { if (!homeNumber(num)) { note.setText('🔴 That is not a computer number. It has 3 dots!'); return; } store.set('friendNumber', num); note.setText('Off we go!'); location.href = numberLink(num, code); };
+    box.on('pointerdown', (p, lx, ly, e) => { e.stopPropagation(); if (!scene.sys.game.device.input.touch) return; const t = window.prompt('Computer number?', num); if (t !== null) { num = t.replace(/[^\d.]/g, '').slice(0, 15); show(); } });
+    P.button(400, 375, '🚀 Go there!', go, { w: 360, h: 70, fontSize: '26px' });
+    P.button(400, 455, '⬅ Back', P.close, { w: 200, h: 48, color: 0x6a6a78 });
+    P.text(400, 530, 'You both need the same Wi-Fi.\nYour friend keeps their computer on.', '17px');
+    const typing = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') go(); else if (e.key === 'Backspace') num = num.slice(0, -1); else if (/^[\d.]$/.test(e.key)) { if (num.length < 15) num += e.key; } else return; e.preventDefault(); e.stopImmediatePropagation(); show(); };
+    window.addEventListener('keydown', typing, true); P.onClose = () => window.removeEventListener('keydown', typing, true); show();
 }

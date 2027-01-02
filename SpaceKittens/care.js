@@ -25,8 +25,9 @@ const naughtyNow = () => !!baby.sin && Date.now() - baby.sin < 40000;
 const mood = () => naughtyNow() ? '😈 Naughty! Scold it!' : baby.tired > 0 ? '😴 Tired' : (baby.good || 0) >= 6 ? '😇 Very good' : (baby.good || 0) >= 3 ? '🙂 Quite good' : '😜 Cheeky';
 
 function openCare(scene) {
-    const P = openPanel(scene, '🧹 Look after your muncher');
-    P.text(400, 100, `It is: ${mood()}`, '24px').setColor('#7dffb0');
+    const P = openPanel(scene, `🧹 Look after ${baby.name || 'your muncher'}`);
+    P.text(245, 104, mood(), '22px').setColor('#7dffb0');
+    P.button(595, 104, baby.name ? birthdayWords() : '🎂 Name and birthday', () => { P.close(); if (baby && !(baby.hatch > 0)) openBirthday(scene); }, { w: 340, h: 48, fontSize: '19px', color: 0xe0609f });
     const inside = inHouse(), rows = inside ? CARE : CARE.filter(([k]) => !CHORES[k]), h = sameHost();          // the chores are in the house (chores.js)
     rows.forEach(([k, icon, name], i) => P.button(150 + (i % 3) * 250, 180 + Math.floor(i / 3) * 94, `${icon} ${name}${CHORES[k] ? (dirty(k) ? ' ❗' : ' ✨') : ''}`, () => { P.close(); doCare(scene, k); }, { w: 234, h: 80, fontSize: '20px', color: CHORES[k] ? 0x3a9a5a : ['bath', 'play', 'nap'].includes(k) ? 0x4a90d9 : 0xc0566a }));
     if (inside) P.text(400, 548, '❗ = needs doing    A chore gives you 2 ⭐', '20px');

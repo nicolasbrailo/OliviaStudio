@@ -131,7 +131,7 @@ function dropBaby() {
     baby.gx = Phaser.Math.Clamp(g.x, R.x0 + 0.3, R.x0 + R.w - 0.3); baby.gy = Phaser.Math.Clamp(g.y, R.y0 + 0.3, R.y0 + R.h - 0.3);
     Sounds.pop();
 }
-function saveBaby() { store.set('baby', { hatch: baby.hatch, fed: baby.fed, as: baby.as, good: baby.good || 0 }); }
+function saveBaby() { store.set('baby', { hatch: baby.hatch, fed: baby.fed, as: baby.as, good: baby.good || 0, name: baby.name, born: baby.born, party: baby.party, years: baby.years }); }
 
 function careForBaby(scene) {
     if (baby.hatch > 0) { Sounds.pop(); showBubble(baby, '*wobble wobble*', 1200); return; }
@@ -154,7 +154,7 @@ function updateBaby(scene) {
         if (player.room === egg.room && player.idle < AUTOPILOT_AFTER && !eaten && !player.up && Math.hypot(egg.gx - player.gx, egg.gy - player.gy) < 0.85) {
             egg.sprite.destroy();
             egg = null;
-            store.set('baby', { hatch: HATCH, fed: 0 });
+            store.set('baby', { hatch: HATCH, fed: 0, born: todayKey(), party: nowDate().getFullYear() });          // its birthday (birthday.js): the first party is next year
             makeBaby(scene);
             Sounds.cheer();
             say(player, 'An egg! It is wobbling! I will look after it!', 3500);
@@ -184,7 +184,7 @@ function updateBaby(scene) {
     if (baby.glow > 0) baby.glow--;
     if (baby.hatch > 0 && --baby.hatch % 120 === 0) {
         saveBaby();
-        if (baby.hatch === 0) { Sounds.cheer(); showBubble(baby, 'Mew... munch! 💕', 2500); say(player, 'It hatched! A baby muncher!', 3500); }
+        if (baby.hatch === 0) { Sounds.cheer(); showBubble(baby, 'Mew... munch! 💕', 2500); say(player, 'It hatched! Press 🧹 and give it a name!', 4000); }
     }
     const isEgg = baby.hatch > 0, size = babySize() * (baby.glow > 0 ? 1 + Math.sin(baby.glow * 0.35) * 0.14 : 1), open = baby.rest > 40 ? baby.rest % 14 < 7 : baby.t > 1800 && baby.t % 60 < 20;
     if (!isEgg && baby.t % 1800 === 0) showBubble(baby, teen ? 'Is there any food? 🍟' : 'Hungry! 🍟?', 3000);
@@ -199,11 +199,11 @@ function updateBaby(scene) {
 
 // --- your friends' munchers (owner: "make it so that you can see echothers munchers") ---
 
-function babyNews() { return baby && baby.room === player.room ? { x: +baby.gx.toFixed(2), y: +baby.gy.toFixed(2), f: babyFed(), s: baby.as === -1 ? 1 : 0, e: baby.hatch > 0, h: !!baby.held } : null; }
+function babyNews() { return baby && baby.room === player.room ? { x: +baby.gx.toFixed(2), y: +baby.gy.toFixed(2), f: babyFed(), s: baby.as === -1 ? 1 : 0, e: baby.hatch > 0, h: !!baby.held, n: baby.name || undefined } : null; }
 function friendBaby(scene, o, N) {
     if (!N || typeof N !== 'object') { if (o.baby) o.baby.sprite.setVisible(false); o.babyAt = null; return; }
-    const fed = Phaser.Math.Clamp(Math.floor(fin(N.f)), 0, BABY_BIG), mini = SHRINK[fin(N.s)] || 1, look = `${!!N.e},${fed},${mini}`;
-    o.babyAt = { x: fin(N.x), y: fin(N.y), h: !!N.h };
+    const fed = Phaser.Math.Clamp(Math.floor(fin(N.f)), 0, BABY_BIG), mini = SHRINK[fin(N.s)] || 1, look = `${!!N.e},${fed},${mini},${ratherText(N.n) || ''}`;
+    o.babyAt = { x: fin(N.x), y: fin(N.y), h: !!N.h }; const nm = (ratherText(N.n) || '').slice(0, 10);
     if (!o.baby) o.baby = { sprite: scene.add.container(0, 0), gx: o.babyAt.x, gy: o.babyAt.y, look: '' };
     if (o.baby.look === look) return;
     o.baby.look = look;
@@ -211,7 +211,8 @@ function friendBaby(scene, o, N) {
     const g = scene.add.graphics();
     if (N.e) { drawEgg(g); o.baby.sprite.add(g).setScale(1); return; }
     drawBabyHat(g, Math.min(ADULT, Math.floor(fed / GROW_EVERY)));
-    o.baby.sprite.add([muncherFace(scene, 0xff8fc8, false), g]).setScale((0.45 + fed * 0.03) * mini);
+    const k = (0.45 + fed * 0.03) * mini; o.baby.sprite.add([muncherFace(scene, 0xff8fc8, false), g]).setScale(k);
+    if (nm) o.baby.sprite.add(scene.add.text(0, 8 / k, nm, { fontSize: '13px', color: '#fff', fontStyle: 'bold', backgroundColor: '#d6458fcc', padding: { x: 5, y: 1 } }).setOrigin(0.5, 0).setScale(1 / k));
 }
 function drawFriendBaby(scene, o, here) {
     const F = o.baby, N = o.babyAt;

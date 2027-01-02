@@ -60,7 +60,7 @@ framework (`make test` drives headless Firefox).
 - `make voices`: real-person voices (Piper), already installed if
   `~/.local/share/gahr-voices` exists. It downloads ~1.4 GB, so ask a
   grown-up first.
-- `make test` (`tools/test/all.sh`): runs 21 parts of `smoke.sh`, 7 at once (~1m35; more at
+- `make test` (`tools/test/all.sh`): runs 22 parts of `smoke.sh`, 7 at once (~1m35; more at
   once makes every browser slow and checks time out), each in its own silent headless Firefox on a
   copy under `~/snap/firefox/common/` (ports 8807+, geckodriver
   4499+). `friends`, `blend2`, `live` and `same` use two browsers in one game. Prints PASS/FAIL, saves `test-shots/*.png` (look at them).
@@ -72,7 +72,7 @@ framework (`make test` drives headless Firefox).
 
 Classic scripts sharing one global scope, loaded in this order by
 `index.html`: `iso.js`, `store.js`, `sound.js`, `voice.js`,
-`ui.js`, `room.js`, `planets.js`, `kitten.js`, `design.js`, `player.js`, `crash.js`, `hunt.js`, `shop.js`, `cyber.js`, `king.js`, `friends.js`, `flight.js`, `house.js`, `games.js`, `photos.js`, `baby.js`, `quests.js`, `moon.js`, `sneak.js`, `finger.js`, `glitch.js`, `radio.js`, `online.js`, `big.js`, `ship.js`, `blend.js`, `places.js`, `care.js`, `chores.js`, `homes.js`, `same.js`, `wish.js`, `rather.js`, `title.js`,
+`ui.js`, `room.js`, `planets.js`, `kitten.js`, `design.js`, `player.js`, `crash.js`, `hunt.js`, `shop.js`, `cyber.js`, `king.js`, `friends.js`, `flight.js`, `house.js`, `games.js`, `photos.js`, `baby.js`, `quests.js`, `moon.js`, `sneak.js`, `finger.js`, `glitch.js`, `radio.js`, `online.js`, `big.js`, `ship.js`, `blend.js`, `places.js`, `care.js`, `chores.js`, `birthday.js`, `homes.js`, `same.js`, `wish.js`, `rather.js`, `title.js`,
 `pause.js`, `game.js`. Add new files before `game.js`. A file can wrap
 an earlier file's global functions to extend them.
 
@@ -112,6 +112,7 @@ an earlier file's global functions to extend them.
 | `places.js` | The 30 Hide-n-Blend places as real places (`ROOMY`: shelves with objects, stalls, beds...), ✏️ draw your own disguise (14 x 14 letters, `extra.bl.d`, store `drawing`), endless taunts. See all: `smoke.sh tour`. |
 | `care.js` | 🧹 menu for the muncher ("make a button were you can scold make them do chores and so on"): `CARE`, chores give 1 ⭐ then it is tired, `baby.good` = behaviour. "sometimes as a baby your muncher eats other people like your friend": `babyEats`; online event `eat`, the friend's own game hides them (`gobbled`), always spat out again. Every age does it except adults. |
 | `chores.js` | 🏠 The house has two floors with furniture (`drawIndoors`, room `upstairs`) and six messes (`MESS`): the chores happen there. In an adventure 🧹 beams you there and back (`away`; the door to the home planet is shut then). |
+| `birthday.js` | 🎂 The muncher's name and real birthday ("actual 1 a year"): 🧹 -> 🎂; party and 10 ⭐ once a year on the day. |
 | `homes.js` | 🔨 Bigger home planet and house (`HOUSE_SIZES`, `HOME_SIZES`, paid in stars, `sizeHome` draws the rooms again), one house for everybody online (the host's; `homeNews`/`friendHome`, the friend's own house stays safe through `FRIEND_KEYS`), and a friend may choose the next planet for all (`wishPlanet`). |
 | `same.js` | 📺 "you see the same screen as the other person hosting the game": a guest follows the host's room, camera, ship and Hide-n-Blend; doors, buckets and the portal are the host's (`sameStops`). Button to turn it off (store `sameScreen`). |
 | `wish.js` | ✨ "whatever you type it actualy happens": `wishOf(text)` makes an effect of the words (`WORDS` = emoji of things, `WISHES` = how you look and move; an unknown word falls from the sky). In Would You Rather and for a minute after (`spell`, `extra.sp`). |

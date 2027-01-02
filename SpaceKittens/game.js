@@ -92,6 +92,7 @@ function update() {
     updateHats(this);
     updateParty(this);
     updateBaby(this);
+    updateBirthday(this);
     updateHouse(this);
     updateHomes();
     updateChores(this);

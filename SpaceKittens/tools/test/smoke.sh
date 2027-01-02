@@ -411,6 +411,18 @@ tour_part() {
     reload; play; js "startBlend(S,online.id);bNewRound()"; sleep 0.4
     for n in $(seq 0 29); do js "Object.assign(blend.G,{n:$n+1,loc:$n,seed:$n,ph:'seek',left:99,ans:0,q:5,seek:online.id});S.cameras.main.setZoom(0.45)"; sleep 0.45; shot place$n; done
 }
+# the muncher's name and its real birthday; a page without a game server
+bday_part() {
+    js "localStorage.setItem(SAVE_PREFIX+'baby',JSON.stringify({hatch:0,fed:3}));store.set('crashed',true)"; reload; play; js "autopilotOn=false;naughtyT=1e9;placeInRoom('crash',6,7);lookAtRoom(S,'crash');nowDate=()=>new Date(2027,4,9,12);window.__s=stars"
+    tap 768 416; sleep 0.4; shot bday-menu; tap 595 104; check "name panel" "$(waitfor "menuOpen")"; for k in M o m o; do key $k; done; tap 325 315; tap 675 315; sleep 0.3; shot bday-panel; tap 400 465
+    check "name and day saved" "$(waitfor "!menuOpen && store.get('baby').name === 'Momo' && store.get('baby').born === '6-10' && daysToBirthday() === 32 && babyTag.visible && babyTag.text === 'Momo'")"
+    js "nowDate=()=>new Date(2027,5,9,23,59)"; sleep 0.5; check "not a day early" "$(q "daysToBirthday() === 1 && stars === __s")"
+    js "player.idle=0;nowDate=()=>new Date(2027,5,10,8)"; check "the party: 10 stars" "$(waitfor "stars === __s + 10 && baby.party === 2027 && baby.years === 1")"; sleep 1.5; shot bday-party; sleep 0.5; check "only once a year" "$(q "stars === __s + 10 && babyTag.text.includes('🎂')")"
+    js "nowDate=()=>new Date(2027,5,11)"; sleep 0.4; check "over the next day" "$(q "daysToBirthday() === 365 && !babyParty.visible")"; js "player.idle=0;nowDate=()=>new Date(2028,5,10)"; check "and again next year" "$(waitfor "stars === __s + 20 && baby.years === 2")"
+    check "29 February" "$(q "(()=>{const b=baby.born,n=nowDate;baby.born='2-29';nowDate=()=>new Date(2027,1,28);const a=daysToBirthday();nowDate=()=>new Date(2028,1,28);const c=daysToBirthday();baby.born=b;nowDate=n;return a===0&&c===1})()")"
+    check "only numbers of a home network" "$(q "homeNumber('10.0.0.5')&&homeNumber('192.168.1.20')&&homeNumber('172.20.1.1')&&!homeNumber('8.8.8.8')&&!homeNumber('10.0.0')&&!homeNumber('10.0.0.999')&&numberLink('10.0.0.5','MEOW-1234')==='http://10.0.0.5:8000/?join=MEOW-1234'")"
+    js "window.fetch=()=>Promise.resolve(new Response('<h1>404</h1>',{status:404}));openFriends(S,5100,'MEOW-1234')"; sleep 0.3; tap 400 430; check "no game server: a way to the friend" "$(waitfor "game.scene.scenes[0].children.list.some(o=>o.text&&o.text.includes('cannot play with friends'))")"; for k in 1 2 .; do key $k; done; sleep 0.3; shot nonumber
+}
 # what you type happens (wish.js)
 wish_part() {
     js "store.set('crashed',true)"; reload; play; js "autopilotOn=false;placeInRoom('crash',6,7);lookAtRoom(S,'crash')"

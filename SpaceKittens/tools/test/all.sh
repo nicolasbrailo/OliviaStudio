@@ -3,7 +3,7 @@
 # (more at once makes every browser slow, and then the checks time out). Longest first.
 cd "$(dirname "$0")/../.." || exit 1
 mkdir -p test-shots
-PARTS="planets1 blend live same blend2 care friends newcity king planets2 extras shop start city fun games rounds wish wyr bigger earth"
+PARTS="planets1 blend live same blend2 care friends newcity king planets2 extras shop start city fun games rounds wish wyr bigger bday earth"
 AT_ONCE=7
 one() {
     T_ID="-$1" T_PORT=$((8807 + $2)) T_GD=$((4499 + $2)) timeout 120 bash tools/test/smoke.sh "$1" > "test-shots/$1.log" 2>&1 || echo "$1" >> test-shots/failed
