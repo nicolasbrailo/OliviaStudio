@@ -6,6 +6,7 @@
 // line, or [[me / doll / pal, line], ...], or null (nobody says it). The old line must be exactly as it is in dream.js or
 // secrets.js: if you change a line there, change it here, too. (IT's side is in itme.js.)
 // Kate's secret: the doll is the half of her that got lost, the family is her own family, and in the end she is whole again.
+// (Skitterbone's side is in skit.js. 'same' = whoever said the old line)
 const MY_STORY = {
     [DOLL_NAME]: {
         [`There is a name sewn on this little blanket. It says ${DOLL_NAME}.`]: `Wait. This is MY blanket! Look, my name is sewn on it: ${DOLL_NAME}.`,
@@ -89,6 +90,8 @@ const MY_STORY = {
         'A hidden door? We have to find it.': 'I know that hidden door! It is behind a bookshelf in the Library.',
         'This bookshelf is moving! There is a door behind it!': 'Here it is! My secret door is behind this bookshelf.',
         'Then who lit the candle?': 'I have! I light this candle every night.',
+        'The missing family is the family of our BOSS!': 'The missing family is the family of my BOSS!', 'I know that face. One of them is our boss!': 'I know that face. One of them is my boss!',
+        'It is a torn page, from the diary of our boss.': 'It is a torn page, from the diary of your boss.', 'So the boss sent us to find their own family...': 'So that is why my boss always looks so sad.',
         'It is a letter. And our boss wrote it!': 'It is a letter. And your boss wrote it!',
         'So he does not want to hurt us. He wants somebody to find him.': 'And the letter is about me. I am still waiting for somebody to find me.',
         'There it is! Just like the doll said!': 'So this is your room? How cosy!', 'Shhh. It is asleep. Find the key quietly.': 'Yes! Now let us find the key, quietly.',
@@ -105,5 +108,5 @@ const MY_STORY = {
 };
 const meTalk = talk; talk = (lines, then) => {
     let my = null; if (!bonus && player && player.sprite && lines.length) { wearSkin(player.sprite.scene); my = player.skinned && MY_STORY[skinNow()]; } if (!my) { meTalk(lines, then); return; }
-    const who = { me: player, doll, pal: partner }; meTalk(lines.flatMap(l => { const t = my[l[1]]; return t === undefined ? [l] : t === null ? [] : typeof t === 'string' ? [[l[0], t, ...l.slice(2)]] : t.map(([w, s]) => [who[w], s]); }), then);
+    const who = { me: player, doll, pal: partner }; meTalk(lines.flatMap(l => { const t = my[l[1]]; return t === undefined ? [l] : t === null ? [] : typeof t === 'string' ? [[l[0], t, ...l.slice(2)]] : t.map(([w, s]) => [w === 'same' ? l[0] : who[w], s]); }), then);
 };

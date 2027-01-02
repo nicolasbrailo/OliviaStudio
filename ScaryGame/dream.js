@@ -29,7 +29,7 @@ const isCity = room => !!ROOMS[room].city;
 const PARTNER_NAME = 'Cody';            // your partner, the owner's choice
 const zoneOf = k => ROOMS[k].extra ? 'extra' : ROOMS[k].city ? 'city' : ROOMS[k].day ? 'day' : 'house';
 const zoneRooms = () => Object.keys(ROOMS).filter(k => !isAlone(k) && zoneOf(k) === zoneOf(player.room));   // rooms IT can roam now
-const dreamy = () => phase === 'dream' && !itIs();      // looks like a dream (for IT nothing is a dream: itme.js)
+const dreamy = () => phase === 'dream' && !itIs() && !skIs();      // looks like a dream (for IT and Skitterbone nothing is a dream: itme.js, skit.js)
 let goal = text => goalText.setText(text).setVisible(!!text);
 
 function createDream(scene) {
