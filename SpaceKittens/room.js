@@ -57,7 +57,12 @@ const ROOMS = {
     home: {
         name: '💜 Home planet', x0: 160, y0: 0, w: 12, h: 10, space: true,
         floor: [0xb98be8, 0xb083e0], wall: 0, edge: 0x6f48a8, outdoor: true,
-        links: {}
+        links: { house: { x: 4, y: 4, out: { x: 0, y: 1 } } }
+    },
+    house: {                                    // walls and floor colours: paintHouse (house.js)
+        name: '🏠 My house', x0: 400, y0: 0, w: 10, h: 9, space: true,
+        floor: [0xffe3f1, 0xffd6ea], wall: 0xffb8dc, edge: 0x8a5a9a, outdoor: false,
+        links: { home: { x: 9, y: 4 } }
     }
 };
 
@@ -133,8 +138,9 @@ function drawBackdrops(scene) {
     const k = skyBack = scene.add.graphics().setScrollFactor(0).setDepth(-10);
     k.fillStyle(PLANET.sky, 1).fillRect(0, 0, 800, 600);
     k.fillStyle(PLANET.sun, 1).fillCircle(700, 130, 38);
-    k.fillStyle(0xffffff, 0.9);
-    for (const [x, y] of [[120, 130], [620, 500], [90, 430], [560, 90]]) k.fillEllipse(x, y, 90, 30).fillEllipse(x - 18, y - 13, 46, 32).fillEllipse(x + 18, y - 9, 40, 26);
+    k.fillStyle(PLANET.cloud || 0xffffff, 0.9);
+    if (PLANET.bubbles) for (let i = 0; i < 26; i++) k.lineStyle(2, 0xffffff, 0.55).strokeCircle((i * 137) % 800, (i * 211) % 600, 5 + (i * 7) % 14);
+    else for (const [x, y] of [[120, 130], [620, 500], [90, 430], [560, 90]]) k.fillEllipse(x, y, 90, 30).fillEllipse(x - 18, y - 13, 46, 32).fillEllipse(x + 18, y - 9, 40, 26);
 }
 
 // A flat iso ellipse on the floor
@@ -176,6 +182,7 @@ function house(scene, R, x, y, w, d, wall, roof) {
 }
 
 const DRAW_PLACE = {
+    house: () => {},                                     // house.js draws it, so it can change
     // arrows, because these files load after this one: cyber.js, shop.js
     cyber: (...a) => drawCyberPlace(...a), cyberUp: (...a) => drawCyberPlace(...a), cyberDown: (...a) => drawCyberPlace(...a),
     shop: (...a) => drawShop(...a), vent: (...a) => drawVent(...a),

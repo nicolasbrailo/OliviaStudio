@@ -1,5 +1,5 @@
 #!/bin/bash
-# One part of the story: smoke.sh start | earth | shop | city | king | extras (make test runs them all, all.sh)
+# One part of the story: smoke.sh start | earth | shop | city | king | extras | fun | games (make test runs them all, all.sh)
 cd "$(dirname "$0")/../.." || exit 1
 . tools/test/lib.sh
 trap down EXIT
@@ -153,7 +153,7 @@ king_part() {
     check "still home after reload" "$(q "player.room === 'home' && player.look.hat === 'crown'")"
     play; sleep 0.3
     tap 400 555; sleep 0.4; shot planets
-    js "window.__old=1"; tap 400 305                       # candy planet
+    js "window.__old=1"; tap 400 250                       # candy planet
     check "new game on the candy planet" "$(waitfor "!window.__old && !!portal && titleOpen && planetKey === 'candy' && hunt.found.length === 0 && hunt.robots.length === 0 && !hunt.king && player.room === 'crash' && hatsFound.includes('crown')" 20)"
 }
 
@@ -165,11 +165,61 @@ extras_part() {
     js "const H=hatThings.find(h=>h.id==='chips');placeInRoom('shop',4,1.2);steerTo(H.gx,H.gy)"
     check "found the chip hat" "$(waitfor "player.look.hat === 'chips'")"
     sleep 0.3; shot hat
-    for P in candy ice; do
+    for P in candy ice lava sea; do
         js "store.set('planet','$P')"; reload; play
         for r in crash forest beach town; do js "placeInRoom('$r',6,6);lookAtRoom(S,'$r')"; sleep 0.3; shot $P-$r; done
         check "$P planet, hat still on" "$(q "planetKey === '$P' && player.look.hat === 'chips'")"
     done
+}
+
+fun_part() {
+    js "store.set('crashed',true);stars=20;addStars(0);savePlayerAs('home')"; reload; play; sleep 0.2
+    tap 768 92; sleep 0.3
+    check "shop opens" "$(q menuOpen)"
+    tap 145 369; tap 485 369; tap 315 257; tap 315 145; sleep 0.3; shot starshop         # plant, sofa, yarn, red ship
+    check "bought 4 things" "$(q "stars === 11 && ['plant','sofa','yarn','ship:red'].every(i=>owned.includes(i)) && store.get('ship') === 'red'")"
+    tap 745 42; check "shop closes" "$(waitfor '!menuOpen && !frozen()')"
+    js "player.gx=164.5;player.gy=6;steerTo(164.5,4.5)"
+    check "into the house" "$(waitfor "player.room === 'house'")"
+    sleep 0.5; tap 690 560; sleep 0.2; shot house
+    check "walls change" "$(q "store.get('wall') === 1")"
+    q "(()=>{const s=decorThings.sofa,v=game.scene.scenes[0].cameras.main.worldView;window.__d={...decor.sofa};return [s.x-v.x,s.y-20-v.y].map(Math.round).join(' ')})()" > "$T_RUN/xy"
+    drag $(python3 -c "import json;print(json.load(open('$T_RUN/xy'))['value'])") -60 90
+    check "sofa moved and is saved" "$(waitfor "store.get('decor').sofa.y > __d.y + 1")"
+    js "window.__s=stars"; tap 768 148; check "photo taken" "$(waitfor "store.get('album',[]).length === 1 && !photoing")"
+    sleep 0.5; tap 768 204; sleep 0.8; shot album; tap 130 165; sleep 0.3; shot photo
+    tap 290 545; tap 745 42; check "album closes" "$(waitfor '!frozen()')"
+    reload; play
+    check "house is saved" "$(q "player.room === 'house' && Object.keys(decorThings).length === 3 && owned.length === 5")"
+    js "goToRoom(S,'home')"; sleep 0.5; check "home again" "$(q "player.room === 'home' && !!againBtn && againBtn.visible")"
+}
+
+games_part() {
+    js "store.set('crashed',true);hunt.found=['forest','beach','town'];hunt.chips=true;hunt.robots=[1];saveHunt();savePlayerAs('shop')"; reload; play; sleep 0.2
+    js "window.__s=stars"; tap 690 560; sleep 0.3; shot cook
+    js "window.__bad=FOODS.findIndex(f=>f!==cook.order[0])"; tap $(q '160+__bad*120' | tr -dc 0-9) 480
+    check "wrong food is fine" "$(q 'cook.step === 0 && menuOpen')"
+    for n in 1 2 3 4; do
+        for k in 0 1 2; do tap $(q "160+FOODS.indexOf(cook.order[$k])*120" | tr -dc 0-9) 480; done
+        waitfor "!cook || (cook.n === $n && !cook.wait)" 5 >/dev/null
+    done
+    check "cooked for 4 robots" "$(waitfor 'stars === __s + 4 && !menuOpen')"
+    js "placeInRoom('cyberDown',8.5,5.2);lookAtRoom(S,'cyberDown');munchers.forEach(m=>{m.full=99999});player.idle=0"; sleep 0.3; shot egg
+    tap_at egg.sprite 15
+    check "found the egg" "$(waitfor "!egg && baby && baby.hatch > 0")"
+    js "baby.hatch=61;player.idle=0"
+    check "it hatches" "$(waitfor "baby.hatch === 0")"
+    sleep 1; tap_at baby.sprite 12
+    check "baby eats" "$(waitfor 'baby.fed === 1')"; sleep 0.3; shot baby
+    js "window.__s=stars"; tap 690 492
+    check "race starts" "$(waitfor '!!film && !!film.race')"
+    waitfor 'film.race.wait === 0' >/dev/null; sleep 0.4; tap 400 300
+    check "jump" "$(waitfor 'film.race.h > 0')"; sleep 1.2; shot race
+    js "film.race.walls.length=0;film.race.pp=RACE_LEN-20;film.race.rp=RACE_LEN-400"
+    check "won 3 stars" "$(waitfor 'stars === __s + 3')"; sleep 0.3; shot won
+    check "back in the city" "$(waitfor "!cutscene && player.room === 'cyberDown'")"
+    js "window.__t=stars;store.wipeGame()"; reload
+    check "baby and stars stay in a new game" "$(q "!!baby && baby.fed === 1 && stars > 0 && player.room === 'crash'")"
 }
 
 ${1}_part

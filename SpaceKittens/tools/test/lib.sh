@@ -74,6 +74,14 @@ tap() {
     curl -s -XPOST "$U/actions" -H Content-Type:application/json -d "{\"actions\":[{\"type\":\"pointer\",\"id\":\"m\",\"parameters\":{\"pointerType\":\"mouse\"},\"actions\":[{\"type\":\"pointerMove\",\"x\":${xy%,*},\"y\":${xy#*,}},{\"type\":\"pointerDown\",\"button\":0},{\"type\":\"pause\",\"duration\":60},{\"type\":\"pointerUp\",\"button\":0}]}]}" >/dev/null
 }
 
+# drag X Y DX DY   press at game coordinates, move by DX DY, let go (the canvas is scaled the same both ways)
+drag() {
+    local p
+    p=$(q "(()=>{const r=document.querySelector('canvas').getBoundingClientRect(),k=r.width/800;return [r.left+$1*k,r.top+$2*k,r.left+($1+$3)*k,r.top+($2+$4)*k].map(Math.round).join(' ')})()" | python3 -c "import sys,json;print(json.load(sys.stdin)['value'])")
+    set -- $p
+    curl -s -XPOST "$U/actions" -H Content-Type:application/json -d "{\"actions\":[{\"type\":\"pointer\",\"id\":\"m\",\"parameters\":{\"pointerType\":\"mouse\"},\"actions\":[{\"type\":\"pointerMove\",\"x\":$1,\"y\":$2},{\"type\":\"pointerDown\",\"button\":0},{\"type\":\"pause\",\"duration\":80},{\"type\":\"pointerMove\",\"duration\":250,\"x\":$3,\"y\":$4},{\"type\":\"pause\",\"duration\":80},{\"type\":\"pointerUp\",\"button\":0}]}]}" >/dev/null
+}
+
 shot() {
     mkdir -p "$T_ROOT/test-shots"
     curl -s "$U/screenshot" | python3 -c "import sys,json,base64;open(sys.argv[1],'wb').write(base64.b64decode(json.load(sys.stdin)['value']))" "$T_ROOT/test-shots/$1.png"

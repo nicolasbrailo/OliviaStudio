@@ -22,7 +22,7 @@ const store = {
         try { localStorage.removeItem(SAVE_PREFIX + key); } catch (e) { /* ignore */ }
     },
     // Wipes the game but keeps the sound setting, your kitten and its hats
-    wipeGame(keep = ['muted', 'kitten', 'hats']) {
+    wipeGame(keep = ['muted', 'kitten', 'hats', 'stars', 'owned', 'ship', 'decor', 'wall', 'album', 'baby']) {
         try {
             for (const k of Object.keys(localStorage)) {
                 if (k.startsWith(SAVE_PREFIX) && !keep.includes(k.slice(SAVE_PREFIX.length))) localStorage.removeItem(k);

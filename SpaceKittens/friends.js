@@ -14,7 +14,7 @@ function robotFriend() { return hunt.robots.length ? robots[hunt.robots[0]] : nu
 
 function updateFriend() {
     const F = robotFriend();
-    if (!F || player.room === 'home') return;
+    if (!F || partying || player.room === 'home' || player.room === 'house') return;
     if (!F.friend) { F.friend = true; F.rest = 0; F.sprite.disableInteractive(); }      // clicks go through it
     if (F.rest > 0) F.rest--;
     const R = ROOMS[player.room];

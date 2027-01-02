@@ -15,7 +15,7 @@ function createPause(scene) {
 }
 
 function togglePause(scene) {
-    if (titleOpen || cutscene) return;
+    if (titleOpen || cutscene || menuOpen) return;
     if (gamePaused) { pauseBits.forEach(b => b.destroy()); pauseBits = []; gamePaused = false; scene.tweens.resumeAll(); return; }
     gamePaused = true;
     scene.tweens.pauseAll();

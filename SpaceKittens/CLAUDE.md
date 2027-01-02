@@ -18,7 +18,9 @@ the ship home yourself -> robot dance party -> 💥 Crash again! on any planet.
 
 From a list of ideas the owner said "all of them mixed": design your kitten,
 robot friend, King Muncher, ghost fish, flying the ship, hats, more planets
-(the dance party was our extra). They like being offered ideas.
+(the dance party was our extra). Then "all of them yes" to the next list: star
+shop, decorating the house, cooking, racing the robot, lava and underwater
+planets, photos, baby muncher. They like being offered ideas.
 
 Don't re-add: **guitar music** (no music at all now) or **other kittens** (the
 player is the only one). The folder (`SpaceKittens`) and `SAVE_PREFIX` keep the
@@ -47,9 +49,9 @@ framework (`make test` drives headless Firefox).
   `~/.local/share/gahr-voices` exists. It downloads ~1.4 GB, so ask a
   grown-up first.
 - `make test` (`tools/test/all.sh`): runs `smoke.sh start`, `earth`,
-  `shop`, `city`, `king` and `extras` side by side (~35 s), each in its own silent headless Firefox on a
-  copy under `~/snap/firefox/common/` (ports 8807-8812, geckodriver
-  4499-4504). Prints PASS/FAIL, saves `test-shots/*.png` (look at them).
+  `shop`, `city`, `king`, `extras`, `fun` and `games` side by side (~45 s), each in its own silent headless Firefox on a
+  copy under `~/snap/firefox/common/` (ports 8807-8814, geckodriver
+  4499-4506). Prints PASS/FAIL, saves `test-shots/*.png` (look at them).
   For your own checks:
   `. tools/test/lib.sh; up; q 'player.room'; tap 400 260; shot x; errs; down`
   (`waitfor 'expr'` polls: use it instead of long sleeps).
@@ -58,14 +60,14 @@ framework (`make test` drives headless Firefox).
 
 Classic scripts sharing one global scope, loaded in this order by
 `index.html`: `iso.js`, `store.js`, `sound.js`, `voice.js`,
-`ui.js`, `room.js`, `planets.js`, `kitten.js`, `design.js`, `player.js`, `crash.js`, `hunt.js`, `shop.js`, `cyber.js`, `king.js`, `friends.js`, `flight.js`, `title.js`,
+`ui.js`, `room.js`, `planets.js`, `kitten.js`, `design.js`, `player.js`, `crash.js`, `hunt.js`, `shop.js`, `cyber.js`, `king.js`, `friends.js`, `flight.js`, `house.js`, `games.js`, `photos.js`, `baby.js`, `title.js`,
 `pause.js`, `game.js`. Add new files before `game.js`. A file can wrap
 an earlier file's global functions to extend them.
 
 | File | What's in it |
 |---|---|
 | `iso.js` | `ISO.toScreen(gx, gy)` / `ISO.toGrid` (floors). Tiles 64×32; grid x goes down-right, y down-left. |
-| `store.js` | `store.get/set/remove(key)` on localStorage with `SAVE_PREFIX` (`'spaceKittens.'`: never change it). `store.wipeGame()` keeps `muted`, `kitten`, `hats`. |
+| `store.js` | `store.get/set/remove(key)` on localStorage with `SAVE_PREFIX` (`'spaceKittens.'`: never change it). `store.wipeGame()` keeps the settings and everything you own (see its `keep` list). |
 | `sound.js` | `Sounds`: Web Audio, started on first click/key (`unlock`). `master` gain (0 when muted = total silence, voices too), `ready(name, gap)` throttle, `tone()`, `click/pop/coin/cheer/meow/beam/fall/bonk/boom/rustle/clank/munch/pulley`, `noise()`. Never reuse a method name in `Sounds`. |
 | `voice.js` | `say(person, text)` = bubble + real voice. `speak()` fetches `tts?v=&t=` (Piper), and `queueSpeech`/`nextSpeech` make people take turns (8 s max wait). `canHear` = same room as the camera. `voiceFor(person)`: same voice every time from `GIRL_VOICES`/`BOY_VOICES` by `sex`; age sets the speed. Set `person.voice = {v, rate}` to choose. `speakable()` strips emojis and squashes "Heyyy". No robot voice, no beeps: missing voice = silent. |
 | `ui.js` | `bigButton(scene, x, y, label, onClick, {w,h,color,depth})`, `iconButton`, `dimScreen`, speech bubbles (`showBubble`, `updateBubble` each frame), `floatText`. |
@@ -76,11 +78,15 @@ an earlier file's global functions to extend them.
 | `hunt.js` | `PIECES` (🔋 forest, ⚙️ beach, 🗺️ town), 4 hiding `SPOTS` per place, one random with the piece. Walking close searches it (only when the player steers, not autopilot). Top bar: pieces + `showGoal()`. Store `'hunt'` `{where, found, chips, robots}`. |
 | `shop.js` | The shop and vent scenery, the old chips to pick up, `mayGo(scene, to)` (the vent needs the 3 pieces, then the chips). |
 | `cyber.js` | Cyber city, rooms `CITY` (`cyberUp`, `cyber` = middle, `cyberDown`). `ROBOTS` in cages (walk up → `freeRobot`), `BUCKETS` (`rideBucket`), `MUNCHERS` (chase within `MUNCH_SEE`, slower than the kitten; `gulp` → spat out at `CITY_START`, nothing lost), `throwChips` (button / Space: chips always come first), `portal`. `safeT` = safe frames after arriving. The kitten wears `'playerCyber'` (`wearRoomLook` in player.js). |
-| `planets.js` | `PLANETS` (earth, candy, ice): colours and names for the outside places, `planetTree`/`planetPalm`, `choosePlanet`. Store `'planet'`; changing it reloads the page. |
+| `planets.js` | `PLANETS` (earth, candy, ice, lava, sea): colours and names for the outside places, `planetTree`/`planetPalm`, `choosePlanet`. Store `'planet'`; changing it reloads the page. |
 | `design.js` | `openDesign` (fur, antennas, spots, eyes, hat, typed name, 🎲), `applyLook`, `HATS` (6 hidden + the king's crown), `paintHat`, `getHat`. Stores `'kitten'`, `'hats'`: both survive a new game. |
 | `king.js` | King Muncher in front of the portal: `KING_WANTS` chips, then gives the crown and sleeps. `hunt.king`. |
 | `friends.js` | Robot friend (first robot freed follows you, `friendHelps` scares a muncher), ghost fish in the shop (`hunt.clue` = ✨ over the right spots), `updateParty` (robots dance at home). |
 | `flight.js` | The flying game inside `portalFilm` (`film.fly`, `updateFlight`): mouse or arrows, rocks only push you back. |
+| `house.js` | ⭐ `addStars`, `SHOP` (ship colours, toys, furniture), `openPanel(scene, title)` for full-screen menus (`menuOpen` → `frozen()`), the `house` room: drag `decorThings`, `WALLS`. |
+| `games.js` | 🍳 `openCook` (click 3 foods in order, in the fish shop), 🏎️ `startRace`/`updateRace` (`film.race`, jump barriers; needs the robot friend). |
+| `photos.js` | 📸 snapshot with the buttons hidden → store `'album'` (12 small JPEGs, this computer only), 📔 `openAlbum`. |
+| `baby.js` | Egg in `cyberDown` → follows you, hatches → baby muncher beside you (always clickable), click to feed, grows. Store `'baby'`. |
 | `title.js` | Title screen (`titleOpen` freezes the game): ▶ Play / ✨ New Game (asks Sure?, `store.wipeGame`, reload) / ⚙️ Options. `openOptions(scene, depth)`: 🔊 Sound, ⛶ Full screen. |
 | `pause.js` | Esc or ⏸ → `gamePaused`: ▶ Resume / ⚙️ Options / 🏠 Title. |
 | `game.js` | `GAME_TITLE`, `currentRoomKey`, Phaser config (800×600, FIT, pixelArt), `preload`/`create`/`update`. |
@@ -91,6 +97,8 @@ an earlier file's global functions to extend them.
 
 - Depth: floor 0, rugs 5, walls 10, door labels 99, boxes/houses 100+middle (`boxDepth`),
   people/pets 100+x+y, bubbles 1450, HUD 1500, films 3500, pause 4000, title 5000.
+- After a tween is cut short (a fade ends first), `killTweensOf` before putting
+  things back: the buckets "disappeared" after one ride because of this.
 - Draw static scenery once. If the world gets big, cull off-screen
   Graphics: see `cull.js` in the old game.
 - Timers in frames, whole numbers, `<= 0` checks.

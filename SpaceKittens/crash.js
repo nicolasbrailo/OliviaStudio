@@ -10,20 +10,27 @@
 
 let cutscene = false, film = null, againBtn = null;
 
-function frozen() { return titleOpen || gamePaused || cutscene; }
+function frozen() { return titleOpen || gamePaused || cutscene || menuOpen; }
 
 // The kitten's flying saucer (a container; centre = the middle of the disc)
 function makeSaucer(scene, withKitten = true) {
     const c = scene.add.container(0, 0), back = scene.add.graphics(), front = scene.add.graphics();
     back.fillStyle(0xa8ecff, 0.35).fillEllipse(0, -16, 52, 50);
-    front.fillStyle(0xd8f8ff, 0.3).fillEllipse(0, -16, 52, 50);
-    front.fillStyle(0x7a58c8, 1).fillEllipse(0, 4, 110, 30);
-    front.fillStyle(0xb79cf5, 1).fillEllipse(0, 0, 98, 18);
-    [-38, -19, 0, 19, 38].forEach((x, i) => front.fillStyle(i % 2 ? 0xffe066 : 0x7dffb0, 1).fillCircle(x, 8, 4));
+    c.front = front;
+    paintShip(c);
     c.add(back);
     if (withKitten) c.add(scene.add.sprite(0, 4, 'playerTex', FRAME.STAND).setOrigin(0.55, 0.95).setScale(1.25));
     c.add(front);
     return c;
+}
+
+// The ship's colour comes from the star shop (house.js)
+function paintShip(c) {
+    const g = c.front.clear(), [dark, light] = shipColours();
+    g.fillStyle(0xd8f8ff, 0.3).fillEllipse(0, -16, 52, 50);
+    g.fillStyle(dark, 1).fillEllipse(0, 4, 110, 30);
+    g.fillStyle(light, 1).fillEllipse(0, 0, 98, 18);
+    [-38, -19, 0, 19, 38].forEach((x, i) => g.fillStyle(i % 2 ? 0xffe066 : 0x7dffb0, 1).fillCircle(x, 8, 4));
 }
 
 function startFilm(scene, onEnd) {

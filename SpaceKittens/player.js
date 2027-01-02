@@ -29,7 +29,7 @@ function createPlayer(scene) {
     player.sprite.setInteractive({ useHandCursor: true });
     player.sprite.on('pointerdown', (p, lx, ly, e) => { e.stopPropagation(); if (!frozen()) waveHello(); });
 
-    keys = scene.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D');
+    keys = scene.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE');
     scene.input.on('pointerdown', p => {
         if (frozen() || p.button !== 0) return;
         const w = scene.cameras.main.getWorldPoint(p.x, p.y), g = worldToGrid(w.x, w.y);

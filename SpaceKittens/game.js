@@ -34,6 +34,10 @@ function create() {
     createKing(scene);
     createGhost(scene);
     createHats(scene);
+    createHouse(scene);
+    createGames(scene);
+    createPhotos(scene);
+    createBaby(scene);
     showGoal();
     createPause(scene);
     iconButton(scene, 720, 30, Sounds.muted ? '🔇' : '🔊', b => { Sounds.setMuted(!Sounds.muted); b.setText(Sounds.muted ? '🔇' : '🔊'); });
@@ -44,6 +48,7 @@ function create() {
 
 function update() {
     if (cutscene && film && film.fly) updateFlight(this);
+    if (cutscene && film && film.race) updateRace(this);
     if (frozen()) return;
     if (!eaten) updatePlayer(this);
     updateHunt(this);
@@ -55,6 +60,9 @@ function update() {
     updateGhost(this);
     updateHats(this);
     updateParty(this);
+    updateBaby(this);
+    updateHouse(this);
+    updateGames();
 }
 
 const game = new Phaser.Game(config);

@@ -3,7 +3,7 @@
 // ===========================
 // Part of portalFilm (crash.js): film.fly exists while you steer. Mouse /
 // finger up and down, or arrows / W S. A rock only bonks you back a bit;
-// you can't lose. ⭐ are just for fun (counted in the bar at the bottom).
+// you can't lose. ⭐ you catch are yours to spend in the star shop (house.js).
 
 const FLY_FRAMES = 60 * 22;
 
@@ -38,7 +38,7 @@ function updateFlight(scene) {
         const T = F.things[i];
         T.o.x -= T.v; T.o.angle += T.star ? 3 : -2;
         const dx = (T.o.x - S.x) / (T.r + 50), dy = (T.o.y - S.y) / (T.r + 26), hit = dx * dx + dy * dy < 1;
-        if (hit && T.star) { F.stars++; Sounds.coin(); film.starT.setText(`⭐ ${F.stars}`); }
+        if (hit && T.star) { F.stars++; addStars(1); film.starT.setText(`⭐ ${F.stars}`); }
         else if (hit && F.dizzy <= 0) { F.dizzy = 50; F.dist = Math.max(0, F.dist - 100); Sounds.bonk(); scene.cameras.main.shake(180, 0.008); }
         if ((hit && (T.star || F.dizzy === 50)) || T.o.x < -60) { T.o.setVisible(false); F.things.splice(i, 1); }
     }

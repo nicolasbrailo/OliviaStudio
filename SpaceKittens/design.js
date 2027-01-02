@@ -140,6 +140,7 @@ function updateHats(scene) {
 function getHat(scene, id, words) {
     if (!hatsFound.includes(id)) hatsFound.push(id);
     store.set('hats', hatsFound);
+    addStars(1);
     player.look.hat = id;
     applyLook(scene);
     savePlayer();

@@ -60,7 +60,7 @@ function piecesLeft() { return Object.keys(PIECES).length - hunt.found.length; }
 function showGoal() {
     for (const h of hudPieces) h.t.setAlpha((h.k === 'crystal' ? robotsLeft() === 0 : hunt.found.includes(h.k)) ? 1 : 0.25);
     const n = piecesLeft(), r = robotsLeft(), at = player.room;
-    goalText.setText(at === 'home' ? 'You are home! 💜'
+    goalText.setText(at === 'home' ? 'You are home! 💜' : at === 'house' ? 'Your house! Drag things! 🏠'
         : n ? `Find ${n} ship piece${n > 1 ? 's' : ''}! 🔎`
         : r === 0 && at === 'cyberUp' && kingHungry() ? 'Feed King Muncher! 👑🍟'
         : r === 0 ? (at === 'cyberUp' ? 'Go into the portal! 🌀' : 'Go to the portal at the top! 🌀')
@@ -125,6 +125,7 @@ function searchSpot(scene, S) {
     const P = PIECES[S.room];
     if (hunt.where[S.room] !== S.i || hunt.found.includes(S.room)) { say(player, S.nope, 2200); return; }
     hunt.found.push(S.room);
+    addStars(1, S.g.x + 40, S.g.y - 60);
     if (S.clue) { scene.tweens.killTweensOf(S.clue); S.clue.destroy(); S.clue = null; }
     saveHunt();
     Sounds.cheer();

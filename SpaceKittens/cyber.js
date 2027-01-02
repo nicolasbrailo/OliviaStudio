@@ -103,17 +103,21 @@ function createCyber(scene) {
 
 function robotsLeft() { return ROBOTS.length - ((hunt && hunt.robots) || []).length; }
 
-function makeRobot(scene, D, i) {
-    const B = cityThing(scene, D, 50, 66, { i, name: 'robot' + i, voice: { v: ['john', 'kusal', 'joe', 'danny', 'sam', 'ryan'][i], rate: 1.12 }, free: hunt.robots.includes(i) });
-    const g = scene.add.graphics();
+function drawRobot(g, colour) {
     g.fillStyle(0x000000, 0.3).fillEllipse(0, 0, 46, 18);
     g.fillStyle(0x59627a, 1).fillRect(-12, -14, 8, 14).fillRect(4, -14, 8, 14);
-    g.fillStyle(D.c, 1).fillRoundedRect(-16, -38, 32, 26, 5).fillRoundedRect(-19, -66, 38, 27, 7);
+    g.fillStyle(colour, 1).fillRoundedRect(-16, -38, 32, 26, 5).fillRoundedRect(-19, -66, 38, 27, 7);
     g.fillStyle(0x59627a, 1).fillRect(-23, -36, 6, 18).fillRect(17, -36, 6, 18).fillRect(-1.5, -76, 3, 10);
     g.fillStyle(0xff5d7a, 1).fillCircle(0, -78, 4);
     g.fillStyle(0x10182c, 1).fillRoundedRect(-15, -61, 30, 17, 4);
     g.fillStyle(0x7dffb0, 1).fillCircle(-7, -54, 4).fillCircle(7, -54, 4).fillRect(-5, -48, 10, 2);
     g.fillStyle(0xffffff, 0.8).fillRect(-8, -32, 16, 4);
+}
+
+function makeRobot(scene, D, i) {
+    const B = cityThing(scene, D, 50, 66, { i, name: 'robot' + i, voice: { v: ['john', 'kusal', 'joe', 'danny', 'sam', 'ryan'][i], rate: 1.12 }, free: hunt.robots.includes(i) });
+    const g = scene.add.graphics();
+    drawRobot(g, D.c);
     B.body = g;
     B.sprite.add(g);
     if (!B.free) {
@@ -178,7 +182,7 @@ function drawPortal(g, on) {
 
 function updateCyber(scene) {
     const here = CITY.includes(player.room);
-    chipBtn.setVisible(here && !!hunt.chips);
+    chipBtn.setVisible(here && !!hunt.chips && !photoing);
     for (const T of [...robots, ...munchers]) updateBubble(T);
     if (!here) return;
     if (safeT > 0) safeT--;
@@ -205,6 +209,7 @@ function freeRobot(scene, B) {
     hunt.robots.push(B.i);
     saveHunt();
     Sounds.clank();
+    addStars(1, B.sprite.x + 40, B.sprite.y - 60);
     Sounds.cheer();
     const c = B.cage;
     scene.tweens.add({ targets: c, y: -160, alpha: 0, duration: 700, ease: 'Quad.in', onComplete: () => c.destroy() });
