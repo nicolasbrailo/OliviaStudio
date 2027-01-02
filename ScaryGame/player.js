@@ -11,7 +11,7 @@ const PLAYER_SPEED = 0.06;            // tiles per frame
 const PLAYER_NAME = 'Suzy';            // the detective you play, the owner's choice
 let player = null, keys = null;
 
-const canPlay = () => !titleOpen && !gamePaused && !runOver && !talking.on && !dreamEndT && !bomb && !fright;
+const canPlay = () => !club.panel && !titleOpen && !gamePaused && !runOver && !talking.on && !dreamEndT && !bomb && !fright;
 
 function createPlayer(scene) {
     const look = { skin: '#f5d0b5', hair: '#6b4a2b', shirt: '#b08a56', pants: '#3f4a5e', sex: 'girl', age: 30 };

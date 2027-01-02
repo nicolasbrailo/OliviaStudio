@@ -19,7 +19,9 @@ const PLAY_AS = [
     [HOUR_NAME, ...inBonus(38)], [HOUSE_NAME, ...inBonus(39)], [CAPTAIN_NAME, ...inBonus(40)], [BEAST_NAME, ...inBonus(40)], [NURSE_NAME, ...inBonus(41)], [BEHIND_NAME, ...inBonus(42)], [FRONT_NAME, ...inBonus(42)], [KID_BELOW, ...inBonus(43)], [FEAR_NAME, ...inBonus(43)], [LODGER_NAME, ...inBonus(45)], [NIGHT_NAME, ...inBonus(46)], [DAWN_NAME, ...inBonus(46)], [RAIN_NAME, ...inBonus(48)], [NORA_NAME, ...inBonus(48)], [CAT_NAME, () => true, ''], [OWL_NAME, ...inBonus(49)], [FOX_NAME, ...inBonus(49)], [REEL_NAME, ...inBonus(50)], [TILDA_NAME, ...inBonus(50)]
 ];
 const skinMask = n => ANIMAL_SKIN[n] ? [ANIMAL_SKIN[n], -1] : [MASKS.find(M => M.n === n), MASKS.findIndex(M => M.n === n)];
-const skinsOpen = () => PLAY_AS.filter(([, ok]) => ok()).map(([n]) => n), skinNow = () => { const n = store.get('skin', PLAYER_NAME), row = PLAY_AS.find(s => s[0] === n); return row && row[1]() ? n : PLAYER_NAME; };
+const skinsOpen = () => PLAY_AS.filter(([, ok]) => ok()).map(([n]) => n), skinNow = () => { if (friendSkin) return friendSkin; const n = store.get('skin', PLAYER_NAME), row = PLAY_AS.find(s => s[0] === n); return row && row[1]() ? n : PLAYER_NAME; };
+
+let friendSkin = null;          // who you are in a game with friends (club.js): also somebody you have not unlocked
 
 // The walking picture of somebody: [texture, size]. Every one has the 4 frames of a person.
 function skinTex(scene, n) {
@@ -47,17 +49,19 @@ const skinsNew = () => { const seen = store.get('skinsSeen', [PLAYER_NAME, PARTN
 const skinLabel = () => { const k = skinsNew().length; return `🎭 Play as\n${skinNow()}${k ? `\n🎁 ${k} new!` : ''}`; };
 function skinButton(scene) { const b = bigButton(scene, 668, 325, skinLabel(), () => openSkins(scene, () => { if (b.active) b.label.setText(skinLabel()); }), { depth: 5001, w: 200, h: 116, color: 0x8a5a1e }); b.label.setAlign('center'); return b; }
 
-function openSkins(scene, closed = () => {}) {
-    const D = 5300, open = skinsOpen(), fresh = skinsNew(), bits = [dimScreen(scene, D, 0.96)], put = (o, d = 2) => { o.setScrollFactor(0).setDepth(D + d); bits.push(o); return o; }, text = (x, y, s, size, col) => put(scene.add.text(x, y, s, { fontSize: size, color: col, fontStyle: 'bold', align: 'center', stroke: '#0a080c', strokeThickness: 4 }).setOrigin(0.5), 3);
+function openSkins(scene, closed = () => {}, pick = null) {
+    const D = 5300, LIST = pick ? PLAY_AS.filter(([n]) => clubChars().includes(n)) : PLAY_AS, open = pick ? clubChars() : skinsOpen(), fresh = pick ? [] : skinsNew(), bits = [dimScreen(scene, D, 0.96)], put = (o, d = 2) => { o.setScrollFactor(0).setDepth(D + d); bits.push(o); return o; }, text = (x, y, s, size, col) => put(scene.add.text(x, y, s, { fontSize: size, color: col, fontStyle: 'bold', align: 'center', stroke: '#0a080c', strokeThickness: 4 }).setOrigin(0.5), 3);
     const g = put(scene.add.graphics(), 1), X = i => 40 + (i % 11) * 72, Y = i => 104 + Math.floor(i / 11) * 104, note = text(270, 552, 'Tap somebody!', '15px', '#eae4d8').setWordWrapWidth(490); let at = 0;
-    text(400, 28, `🎭 Who do you want to be?   ${open.length}/${PLAY_AS.length}`, '22px', '#ffd76a');
-    const boxes = () => { g.clear(); PLAY_AS.forEach(([n], i) => { const on = open.includes(n), me = n === skinNow(); g.fillStyle(me ? 0x2a5a3a : on ? 0x2a2236 : 0x131017, 1).fillRoundedRect(X(i) - 34, Y(i) - 47, 68, 98, 10).lineStyle(me ? 4 : 2, me ? 0x8af0a8 : on ? 0x8a6ab0 : 0x2c2634, 1).strokeRoundedRect(X(i) - 34, Y(i) - 47, 68, 98, 10); }); }; boxes();
+    text(400, 28, `🎭 Who do you want to be?   ${open.length}/${LIST.length}`, '22px', '#ffd76a');
+    const boxes = () => { g.clear(); LIST.forEach(([n], i) => { const on = open.includes(n), me = n === skinNow(); g.fillStyle(me ? 0x2a5a3a : on ? 0x2a2236 : 0x131017, 1).fillRoundedRect(X(i) - 34, Y(i) - 47, 68, 98, 10).lineStyle(me ? 4 : 2, me ? 0x8af0a8 : on ? 0x8a6ab0 : 0x2c2634, 1).strokeRoundedRect(X(i) - 34, Y(i) - 47, 68, 98, 10); }); }; boxes();
     // one picture a frame: painting them all at once takes long
-    const paint = scene.time.addEvent({ delay: 16, loop: true, callback: () => { if (at >= PLAY_AS.length) { paint.remove(); return; } const i = at++, [n] = PLAY_AS[i], on = open.includes(n), [k] = skinTex(scene, n), o = put(scene.add.image(X(i), Y(i) - 8, k, 0)); o.setScale(Math.min(58 / o.width, 70 / o.height)); if (!on) { o.setTint(0x000000).setAlpha(0.75); text(X(i), Y(i) - 6, '🔒', '22px', '#fff'); } text(X(i), Y(i) + 40, on ? n : '???', n.length > 8 ? '9px' : '12px', on ? '#eae4d8' : '#6a6474'); if (fresh.includes(n)) text(X(i) + 18, Y(i) - 40, 'NEW', '12px', '#ffd76a'); } });
-    const close = () => { paint.remove(); bits.forEach(b => b.destroy()); closed(); }; store.set('skinsSeen', open.concat(PLAYER_NAME));
-    PLAY_AS.forEach(([n, , how], i) => { const z = put(scene.add.rectangle(X(i), Y(i), 70, 100, 0xffffff, 0.001).setInteractive({ useHandCursor: true }), 4); z.on('pointerdown', () => { if (!open.includes(n)) { Sounds.pop(); note.setText(`🔒 ${how}\n⚡ ${POWERS[n].what}\n🌟 ${WONDERS[n].what}`); return; } Sounds.coin(); store.set('skin', n); boxes(); note.setText(`You are ${n} now!\n⚡ ${POWERS[n].what}\n🌟 ${WONDERS[n].what}`); }); });
-    bits.push(bigButton(scene, 660, 552, '⬅ Back', close, { depth: D + 5, w: 220, h: 62, color: 0x6a6a78 }));
+    const paint = scene.time.addEvent({ delay: 16, loop: true, callback: () => { if (at >= LIST.length) { paint.remove(); return; } const i = at++, [n] = LIST[i], on = open.includes(n), [k] = skinTex(scene, n), o = put(scene.add.image(X(i), Y(i) - 8, k, 0)); o.setScale(Math.min(58 / o.width, 70 / o.height)); if (!on) { o.setTint(0x000000).setAlpha(0.75); text(X(i), Y(i) - 6, '🔒', '22px', '#fff'); } text(X(i), Y(i) + 40, on ? n : '???', n.length > 8 ? '9px' : '12px', on ? '#eae4d8' : '#6a6474'); if (fresh.includes(n)) text(X(i) + 18, Y(i) - 40, 'NEW', '12px', '#ffd76a'); } });
+    const close = () => { paint.remove(); bits.forEach(b => b.destroy()); closed(); }; if (!pick) store.set('skinsSeen', open.concat(PLAYER_NAME));
+    LIST.forEach(([n, , how], i) => { const z = put(scene.add.rectangle(X(i), Y(i), 70, 100, 0xffffff, 0.001).setInteractive({ useHandCursor: true }), 4); z.on('pointerdown', () => { if (!open.includes(n)) { Sounds.pop(); note.setText(`🔒 ${how}\n⚡ ${POWERS[n].what}\n🌟 ${WONDERS[n].what}`); return; } Sounds.coin(); if (pick) pick(n); else store.set('skin', n); boxes(); note.setText(`You are ${n} now!\n⚡ ${POWERS[n].what}\n🌟 ${WONDERS[n].what}`); }); });
+    bits.push(bigButton(scene, 660, 552, pick ? '✔ Ready!' : '⬅ Back', close, { depth: D + 5, w: 220, h: 62, color: 0x6a6a78 }));
 }
+
+const skinGrid = openSkins;        // this page itself: fun.js puts its party in openSkins later; club.js needs the plain list
 
 // After a bonus part: say who is new
 const plainBonusEnd = bonusEnd;

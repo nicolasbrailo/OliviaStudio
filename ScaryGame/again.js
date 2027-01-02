@@ -10,7 +10,7 @@
 // New Game keeps all three stores. New ones: add to AGAIN. Slow fades only.
 
 let visit = null, copy = null, falseGoal = null, againBits = [];
-const againKey = () => phase === 'bonus' ? (bonus && !bonus.tale ? `b${bonus.n}` : null) : `s${chapterNow()}`;
+const againKey = () => phase === 'bonus' ? (bonus && !bonus.tale && !bonus.club ? `b${bonus.n}` : null) : `s${chapterNow()}`;
 // Chapters finished before this file existed count as played once
 const timesOf = key => { const n = +key.slice(1); return store.get('times', {})[key] || (key[0] === 'b' ? n < store.get('bonusMax', 1) : storyDone()) * 1; };
 

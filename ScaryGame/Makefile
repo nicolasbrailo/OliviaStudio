@@ -2,6 +2,10 @@
 localserve:
 	python3 devserver.py 8000
 
+# Friends in OTHER HOUSES can join (a grown-up must agree; run localserve first)
+tunnel:
+	sh tools/tunnel.sh 8000
+
 # Real-person voices (Piper, ~1.4 GB download; already there if Give A Home, Rehome has them)
 voices:
 	sh tools/get_voices.sh
