@@ -29,7 +29,22 @@ const PET_MAN = {
     hedgehog: [s => humanTex(s, 'hedgehog'), { name: KID_NAME, voice: { v: 'lessac', rate: 1.2 } }, ['Hello, Suzy. I am a boy at school, and a hedgehog at night.', 'Please do not hug me too fast. My hair is very pointy.', 'When I am scared I roll up. It looks strange with trousers on.', 'I can look at you for a whole hour without blinking once.']],
     fox: [s => humanTex(s, 'fox'), { name: FOX_NAME, voice: { v: 'alan', rate: 1.02 } }, ['Good evening. May I walk next to you for a little while?', 'Two legs are not very elegant, but the pockets are wonderful.', 'I have never stolen a chicken. I have only borrowed some.', 'If you see my tail, please pretend that you did not.']]
 };
-function girlOver(puff = true) { if (girlWish.on && puff && mate.sprite.visible) { plutoPuff(mate.sprite); if (petNow()) PETS[petNow()].sound(); } Object.assign(girlWish, { on: false, t: 60 * Phaser.Math.Between(50, 130), said: 0 }); }
+// Owner: "when i wasnt playing as galaxy she turned human in front of cody" (and Cody said nothing at all). So your partner is amazed the first
+// time in every story, and the pet answers. w = girlWish, or wish of Pluto (wonders.js); w.reply = what the pet says next. New pet = new row
+const PET_MET = {
+    [CAT_NAME]: ['Wait, what? The cat has just turned into a girl!', 'You may close your mouth now. I have always been able to do this.'],
+    [OWL_NAME]: ['Wait, what? The owl has just turned into a lady!', 'Please do not stare at me. Staring is what owls do.'],
+    [BUNNY_NAME]: ['Wait, what? The bunny has just turned into a boy!', 'Surprise! Have you got a carrot for me, by any chance?'],
+    [KID_NAME]: ['Wait, what? The hedgehog has just turned into a boy!', 'Yes, that happens to me. I like your face when you are surprised.'],
+    [FOX_NAME]: ['Wait, what? The fox has just turned into a man!', 'I am sorry that I scared you. I should have knocked first.'],
+    [DOG_NAME]: ['Wait, what? Pluto has just turned into a boy!', 'It is still me! You can throw the ball for me any time.']
+};
+let petMet = {};
+function partnerSees(w, name, D) {
+    if (!w.on || petMet[name] || !PET_MET[name] || !canPlay() || speechBusy || !partner.here || partner.room !== D.room || !partner.sprite.visible || player.hidden || iwBlind() || ['notice', 'chase'].includes(monster.state)) return;
+    petMet[name] = true; w.reply = PET_MET[name][1]; w.said = 60 * 6; w.t = Math.max(w.t, 60 * 20); partner.path = []; faceTowards(partner.sprite, D.sprite.x - partner.sprite.x, D.sprite.y - partner.sprite.y); say(partner, PET_MET[name][0], 5000);
+}
+function girlOver(puff = true) { if (girlWish.on && puff && mate.sprite.visible) { plutoPuff(mate.sprite); if (petNow()) PETS[petNow()].sound(); } Object.assign(girlWish, { on: false, t: 60 * Phaser.Math.Between(50, 130), said: 0, reply: null }); }
 
 function updateMate(scene) {
     if (!mate) { mate = { name: 'Pet', room: null, gx: 0, gy: 0, path: [], t: 0, delay: 30, look: 0, happy: 0, sprite: scene.add.sprite(0, 0, animalTex(scene, 'cat'), 0).setOrigin(0.5, 0.92).setScale(1.5).setVisible(false).setInteractive({ useHandCursor: true }) };
@@ -43,7 +58,8 @@ function updateMate(scene) {
     if (!busy && !D.path.length && !P.path.length && (dist(P) < 0.6 || pluto.room === D.room && pluto.sprite.visible && dist(pluto) < 0.5)) D.path = findPath(D, (x, y) => [P, pluto].every(o => o.room !== D.room || Math.hypot(R.x0 + x + 0.5 - o.gx, R.y0 + y + 0.5 - o.gy) >= 1)) || [];
     const m = busy ? null : stepPath(D, 0.055), T = PETS[k]; if (m) faceTowards(s, m.dx, m.dy);
     if (found && !D.path.length && D.t % 200 === 0) { T.sound(); floatText(scene, s.x, s.y - 44, girlWish.on ? 'Look, over there!' : T.call, '#ffd76a'); if (D.told !== D.room) { D.told = D.room; caption(`${T.name} has seen something small in here.`, 200); } }
-    if (canPlay()) { if (--girlWish.t <= 0) { if (girlWish.on) girlOver(); else { Object.assign(girlWish, { on: true, t: 60 * 35, said: 60 * 2 }); plutoPuff(s); } } if (girlWish.on && --girlWish.said <= 0) { girlWish.said = 60 * 15; const l = wPick(PET_MAN[k][2]); if (!speechBusy) speak(PET_MAN[k][1], l); caption(`${T.icon} "${l}"`, 300); } }
+    partnerSees(girlWish, T.name, D);
+    if (canPlay()) { if (--girlWish.t <= 0) { if (girlWish.on) girlOver(); else { Object.assign(girlWish, { on: true, t: 60 * 35, said: 60 * 2 }); plutoPuff(s); } } if (girlWish.on && --girlWish.said <= 0) { girlWish.said = 60 * 15; const l = girlWish.reply || wPick(PET_MAN[k][2]); girlWish.reply = null; if (!speechBusy) speak(PET_MAN[k][1], l); caption(`${T.icon} "${l}"`, 300); } }
     const step = Math.floor(D.t / 7) % 4; if (girlWish.on) s.setTexture(PET_MAN[k][0](scene), m ? 1 + Math.floor(D.t / 8) % 2 : D.happy > 0 ? 3 : 0); else s.setTexture(animalTex(scene, k), T.up ? [2, 3, 2, 4][step] : m ? [2, 3, 2, 4][step] : D.happy > 0 ? (D.t % 20 < 10 ? 1 : 0) : D.t % 260 > 215 ? 6 : 5);
     s.setVisible(!P.hidden); if (dreamy()) s.setTint(0xb4c4ff).setAlpha(0.85); else s.clearTint().setAlpha(1); placeSprite(D); if (T.up && !girlWish.on) { s.y -= T.up + Math.sin(D.t / 18) * 6; s.depth += 1.5; }
     if (booked().length >= BOOK_ALL && m && D.t % 7 === 0) starTrail(scene, s);
@@ -80,7 +96,7 @@ function drawPetEyes(scene) {
         petEyes.fillStyle(0x7dff5a, 0.2).fillCircle(x, yy, 8).fillStyle(0x9cff6a, 1).fillCircle(x, yy, 2.4); }
 }
 const petsPluto = updatePluto; updatePluto = scene => { petsPluto(scene); updateMate(scene); updateBook(scene); drawPetEyes(scene); };
-const petsReset = resetStory; resetStory = scene => { if (mate) { mate.room = null; mate.sprite.setVisible(false); girlOver(false); girlWish.t = 60 * 30; } petsReset(scene); };
+const petsReset = resetStory; resetStory = scene => { petMet = {}; if (mate) { mate.room = null; mate.sprite.setVisible(false); girlOver(false); girlWish.t = 60 * 30; } petsReset(scene); };
 
 // ---- 🐾 on the title screen ----
 const petsLabel = () => `🐾 Pets\n${petNow() ? PETS[petNow()].name : 'Nobody'}`;

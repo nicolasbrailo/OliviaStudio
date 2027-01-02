@@ -125,13 +125,14 @@ function plutoManTex(scene) {
 const HUMAN = { [DOG_NAME]: [s => { plutoManTex(s); return 'plutoMan'; }, '🐶 Be a dog'], [CAT_NAME]: [s => galaxyTex(s), '🐈 Be a cat'] };
 let wish = { on: false, t: 60 * 45, said: 0 };
 const wishTalk = L => { const l = wPick(L); if (!speechBusy) speak(PLUTO_MAN, l); caption(`🐶 "${l}"`, 300); };
-function wishOver(puff = true) { if (wish.on && puff && pluto.sprite.visible) { plutoPuff(pluto.sprite); Sounds.woof(1.1); } Object.assign(wish, { on: false, t: 60 * Phaser.Math.Between(60, 150), said: 0 }); }
+function wishOver(puff = true) { if (wish.on && puff && pluto.sprite.visible) { plutoPuff(pluto.sprite); Sounds.woof(1.1); } Object.assign(wish, { on: false, t: 60 * Phaser.Math.Between(60, 150), said: 0, reply: null }); }
 const plutoPlain = updatePluto;
 updatePluto = scene => {
     const D = pluto, s = D.sprite; if (s.texture.key !== 'dogGolden') s.setTexture('dogGolden', 5); plutoPlain(scene); if (powerWho() === DOG_NAME) { s.setVisible(false); wishOver(false); if (trickBtn) trickBtn.setVisible(false); return; }      // you are Pluto: no second one
     const here = plutoHere() && D.room === player.room && s.visible && powerWho() !== DOG_NAME, asDog = !!D.trick || D.nose > SNIFF - 30;      // digging and sniffing are dog jobs
     if (!here) { if (!plutoHere() || powerWho() === DOG_NAME) wishOver(false); return; }
-    if (canPlay()) { if (--wish.t <= 0) { if (wish.on) wishOver(); else if (!asDog) { Object.assign(wish, { on: true, t: 60 * 35, said: 60 * 3 }); plutoPuff(s); } } if (wish.on && asDog) wishOver(); if (wish.on && --wish.said <= 0) { wish.said = 60 * 14; wishTalk(MAN_LINES.talk); } }
+    partnerSees(wish, DOG_NAME, D);
+    if (canPlay()) { if (--wish.t <= 0) { if (wish.on) wishOver(); else if (!asDog) { Object.assign(wish, { on: true, t: 60 * 35, said: 60 * 3 }); plutoPuff(s); } } if (wish.on && asDog) wishOver(); if (wish.on && --wish.said <= 0) { wish.said = 60 * 14; wishTalk(wish.reply ? [wish.reply] : MAN_LINES.talk); wish.reply = null; } }
     if (wish.on) { plutoManTex(scene); const walk = D.path.length > 0; s.setTexture('plutoMan', walk ? 1 + Math.floor(D.t / 8) % 2 : D.happy > 0 ? 3 : 0); }
 };
 
