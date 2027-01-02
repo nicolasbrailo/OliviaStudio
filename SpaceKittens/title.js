@@ -1,5 +1,5 @@
 // ===========================
-// TITLE SCREEN: ▶ Play / ✨ New Game / ⚙️ Options
+// TITLE SCREEN: ▶ Play / ✨ New Game / 🎨 My kitten / 🌐 Friends / ⚙️ Options
 // ===========================
 // While titleOpen the game world is frozen and keys don't move the player.
 // New Game asks first ("Sure?"), wipes the save (store.wipeGame keeps the
@@ -16,9 +16,10 @@ function openTitle(scene) {
     scene.tweens.add({ targets: t, y: 130, yoyo: true, repeat: -1, duration: 1200, ease: 'Sine.inOut' });
     titleBits.push(bg, t,
         bigButton(scene, 400, 260, '▶ Play', () => closeTitle(), { depth: 5001 }),
-        bigButton(scene, 400, 335, '✨ New Game', () => confirmNewGame(scene), { depth: 5001, color: 0x4a90d9 }),
-        bigButton(scene, 400, 410, '🎨 My kitten', () => openDesign(scene), { depth: 5001, color: 0xe0609f }),
-        bigButton(scene, 400, 485, '⚙️ Options', () => openOptions(scene, 5100), { depth: 5001, color: 0x8a6ad6 }));
+        bigButton(scene, 400, 328, '✨ New Game', () => confirmNewGame(scene), { depth: 5001, color: 0x4a90d9 }),
+        bigButton(scene, 400, 396, '🎨 My kitten', () => openDesign(scene), { depth: 5001, color: 0xe0609f }),
+        bigButton(scene, 400, 464, '🌐 Friends', () => openFriends(scene, 5100), { depth: 5001, color: 0x2f7fd0 }),
+        bigButton(scene, 400, 532, '⚙️ Options', () => openOptions(scene, 5100), { depth: 5001, color: 0x8a6ad6 }));
 }
 
 function closeTitleBits() { titleBits.forEach(b => b.destroy()); titleBits = []; }
@@ -27,7 +28,10 @@ function closeTitle() {
     titleOpen = false;
     // a new game: make your kitten, then crash
     const scene = player.sprite.scene;
-    if (!store.get('crashed', false)) { titleOpen = true; openDesign(scene, () => { titleOpen = false; crashFilm(scene); }); }
+    if (!store.get('crashed', false)) {
+        if (isGuest() && store.get('kitten', null)) { crashFilm(scene); return; }       // joining a friend: quickly
+        titleOpen = true; openDesign(scene, () => { titleOpen = false; crashFilm(scene); });
+    }
 }
 
 function confirmNewGame(scene) {

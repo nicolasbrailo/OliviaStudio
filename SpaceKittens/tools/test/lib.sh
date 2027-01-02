@@ -9,7 +9,7 @@
 #   q 'js expr'   run a JavaScript expression in the page and print the JSON result
 #                 (emoji-safe; runs as a page <script>, so it sees the game's
 #                 top-level let/const like player, ROOMS, coins)
-#   waitfor 'js' [s] poll until the expression is true (default 10 s); prints the last result
+#   waitfor 'js' [s] poll until the expression is true (default 25 s: a busy computer walks slowly); prints the last result
 #   tap X Y       real mouse click at game coordinates (800x600 canvas)
 #   shot NAME     screenshot -> test-shots/NAME.png
 #   errs          JS errors seen so far
@@ -37,15 +37,23 @@ s = s.replace('<script src="https://cdn', spy + '    <script src="https://cdn', 
 open(p, 'w').write(s)
 PY
     (cd "$T_COPY" && exec python3 devserver.py "$T_PORT" >/dev/null 2>&1 & echo $! > "$T_RUN/srv.pid")
-    geckodriver --port "$T_GD" --websocket-port $((T_GD + 100)) >/dev/null 2>&1 & echo $! > "$T_RUN/gd.pid"
-    for _ in $(seq 50); do curl -s "localhost:$T_GD/status" >/dev/null && curl -s "localhost:$T_PORT/" >/dev/null && break; sleep 0.1; done
-    curl -s -XPOST "localhost:$T_GD/session" -H Content-Type:application/json \
+    browser "$T_GD" gd
+    waitfor '(!!player && !!autopilotBtn) || __errs.length > 0' 20 >/dev/null
+}
+
+# A browser with the game open: browser <geckodriver port> <pid name>; U points at it
+browser() {
+    geckodriver --port "$1" --websocket-port $(($1 + 100)) >/dev/null 2>&1 & echo $! > "$T_RUN/$2.pid"
+    for _ in $(seq 50); do curl -s "localhost:$1/status" >/dev/null && curl -s "localhost:$T_PORT/" >/dev/null && break; sleep 0.1; done
+    curl -s -XPOST "localhost:$1/session" -H Content-Type:application/json \
         -d '{"capabilities":{"alwaysMatch":{"moz:firefoxOptions":{"args":["-headless","--width=1000","--height=760"],"prefs":{"media.autoplay.default":0,"media.volume_scale":"0.0"}}}}}' \
-        | python3 -c "import sys,json;print(json.load(sys.stdin)['value']['sessionId'])" > "$T_RUN/sid"
-    U="localhost:$T_GD/session/$(cat "$T_RUN/sid")"
+        | python3 -c "import sys,json;print(json.load(sys.stdin)['value']['sessionId'])" > "$T_RUN/$2.sid"
+    U="localhost:$1/session/$(cat "$T_RUN/$2.sid")"
     curl -s -XPOST "$U/url" -H Content-Type:application/json -d "{\"url\":\"http://127.0.0.1:$T_PORT/\"}" >/dev/null
     waitfor '(!!player && !!autopilotBtn) || __errs.length > 0' 20 >/dev/null
 }
+# A second player (U = the new one; keep the old U to switch back)
+second() { browser $((T_GD + 50)) gd2; waitfor '!!portal' >/dev/null; }
 
 q() {
     local enc
@@ -56,7 +64,7 @@ q() {
 }
 
 waitfor() {
-    local r end=$(( $(date +%s) + ${2:-10} ))
+    local r end=$(( $(date +%s) + ${2:-25} ))
     while :; do
         r=$(q "$1")
         case "$r" in *'"value":true'*) break;; esac
@@ -91,7 +99,9 @@ shot() {
 errs() { q "window.__errs"; }
 
 down() {
-    [ -n "$U" ] && curl -s -XDELETE "$U" >/dev/null
-    for f in srv gd; do [ -f "$T_RUN/$f.pid" ] && kill "$(cat "$T_RUN/$f.pid")" 2>/dev/null; rm -f "$T_RUN/$f.pid"; done
+    [ -f "$T_RUN/gd.sid" ] && curl -s -XDELETE "localhost:$T_GD/session/$(cat "$T_RUN/gd.sid")" >/dev/null
+    [ -f "$T_RUN/gd2.sid" ] && curl -s -XDELETE "localhost:$((T_GD + 50))/session/$(cat "$T_RUN/gd2.sid")" >/dev/null
+    rm -f "$T_RUN"/*.sid
+    for f in srv gd gd2; do [ -f "$T_RUN/$f.pid" ] && kill "$(cat "$T_RUN/$f.pid")" 2>/dev/null; rm -f "$T_RUN/$f.pid"; done
     rm -rf "$T_COPY"
 }

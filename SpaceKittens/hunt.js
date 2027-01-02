@@ -19,7 +19,7 @@ const SPOTS = {
     town: { kind: 'box', at: [[2.5, 4], [5.5, 7.5], [8.5, 3.5], [3, 8]], nope: ['Just an old sock! 🧦', 'An empty box! 📦', 'Just a ball! 🎾'] }
 };
 const SHIP_AT = { x: 3.2, y: 3.2 };        // in the 'crash' room
-let hunt = null, hudPieces = [], goalText = null, earthShip = null, nearShip = false;
+let hunt = null, questText = null, hudPieces = [], goalText = null, earthShip = null, nearShip = false;
 const spots = [];
 
 function createHunt(scene) {
@@ -29,7 +29,8 @@ function createHunt(scene) {
         for (const k of Object.keys(PIECES)) hunt.where[k] = Math.floor(Math.random() * 4);
         saveHunt();
     }
-    for (const [room, S] of Object.entries(SPOTS)) S.at.forEach(([x, y], i) => makeSpot(scene, room, S, x, y, i));
+    for (const k of ['robots', 'radios', 'bolts', 'quest']) if (!hunt[k]) hunt[k] = [];
+    for (const [room, S] of Object.entries(SPOTS)) if (planetKey === 'earth' || room !== 'town') S.at.forEach(([x, y], i) => makeSpot(scene, room, S, x, y, i));
 
     // the broken ship in its crater
     const R = ROOMS.crash, p = gridToWorld(R.x0 + SHIP_AT.x, R.y0 + SHIP_AT.y);
@@ -48,7 +49,8 @@ function createHunt(scene) {
 
     // the pieces you have (top left) and what to do next (top middle)
     scene.add.graphics().setScrollFactor(0).setDepth(1499).fillStyle(0x2c3e50, 0.85).fillRoundedRect(12, 10, 178, 46, 10);
-    hudPieces = [...Object.entries(PIECES), ['crystal', { icon: '💎' }]].map(([k, P], i) =>
+    if (STORY) questText = scene.add.text(100, 33, '', { fontSize: '24px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5).setScrollFactor(0).setDepth(1500);
+    else hudPieces = [...Object.entries(PIECES), ['crystal', { icon: '💎' }]].map(([k, P], i) =>
         ({ k, t: scene.add.text(38 + i * 42, 33, P.icon, { fontSize: '26px' }).setOrigin(0.5).setScrollFactor(0).setDepth(1500) }));
     goalText = scene.add.text(430, 33, '', { fontSize: '17px', color: '#fff', fontStyle: 'bold', backgroundColor: '#2c3e50dd', padding: { x: 10, y: 6 } })
         .setOrigin(0.5).setScrollFactor(0).setDepth(1500);
@@ -59,8 +61,9 @@ function piecesLeft() { return Object.keys(PIECES).length - hunt.found.length; }
 
 function showGoal() {
     for (const h of hudPieces) h.t.setAlpha((h.k === 'crystal' ? robotsLeft() === 0 : hunt.found.includes(h.k)) ? 1 : 0.25);
+    if (STORY) { questText.setText(`${STORY.icon} ${hunt.quest.length}/${STORY.things.length}`); goalText.setText(questGoal()); return; }
     const n = piecesLeft(), r = robotsLeft(), at = player.room;
-    goalText.setText(at === 'home' ? 'You are home! 💜' : at === 'house' ? 'Your house! Drag things! 🏠'
+    goalText.setText(at === 'home' ? 'You are home! 💜' : at === 'upstairs' ? 'Upstairs! 🛏️' : at === 'house' ? 'Your house! Drag things! 🏠'
         : n ? `Find ${n} ship piece${n > 1 ? 's' : ''}! 🔎`
         : r === 0 && at === 'cyberUp' && kingHungry() ? 'Feed King Muncher! 👑🍟'
         : r === 0 ? (at === 'cyberUp' ? 'Go into the portal! 🌀' : 'Go to the portal at the top! 🌀')
@@ -103,14 +106,18 @@ function makeSpot(scene, room, S, x, y, i) {
 
 function updateHunt(scene) {
     if (player.idle > AUTOPILOT_AFTER) return;
+    if (player.z > 20) return;                               // jumping over it
     for (const S of spots) {
         if (S.done || S.room !== player.room || Math.hypot(S.gx - player.gx, S.gy - player.gy) > 0.85) continue;
         S.done = true;
         searchSpot(scene, S);
     }
-    if (player.room === 'crash') {
+    if (player.room === 'crash' && SHIP_AT) {
         const near = Math.hypot(ROOMS.crash.x0 + SHIP_AT.x - player.gx, ROOMS.crash.y0 + SHIP_AT.y - player.gy) < 1.9;
-        if (near && !nearShip) {
+        if (near && !nearShip && STORY) {
+            if (hunt.gift) { portalFilm(scene); return; }
+            say(player, STORY.broken, 4500);
+        } else if (near && !nearShip) {
             const n = piecesLeft();
             say(player, n ? `My ship is broken! I need ${n} more piece${n > 1 ? 's' : ''}!`
                 : 'It only needs a power crystal now! Maybe under the old fish and chip shop?', 4500);
@@ -119,14 +126,16 @@ function updateHunt(scene) {
     }
 }
 
+function dropClue(S) { if (S.clue) { S.clue.scene.tweens.killTweensOf(S.clue); S.clue.destroy(); S.clue = null; } }
+
 function searchSpot(scene, S) {
     Sounds.rustle();
     scene.tweens.add({ targets: S.g, angle: { from: -7, to: 7 }, duration: 70, yoyo: true, repeat: 3, onComplete: () => S.g.setAngle(0) });
     const P = PIECES[S.room];
-    if (hunt.where[S.room] !== S.i || hunt.found.includes(S.room)) { say(player, S.nope, 2200); return; }
+    if (STORY || hunt.where[S.room] !== S.i || hunt.found.includes(S.room)) { say(player, S.nope, 2200); return; }
     hunt.found.push(S.room);
     addStars(1, S.g.x + 40, S.g.y - 60);
-    if (S.clue) { scene.tweens.killTweensOf(S.clue); S.clue.destroy(); S.clue = null; }
+    dropClue(S);
     saveHunt();
     Sounds.cheer();
     player.waveT = 90;

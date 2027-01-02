@@ -24,6 +24,8 @@ function preload() {
 
 function create() {
     const scene = this;
+    growWorld();                                             // big.js
+    sizeRooms();                                             // homes.js
     drawBackdrops(scene);
     for (const key of Object.keys(ROOMS)) drawRoom(scene, key);
     createPlayer(scene);
@@ -38,6 +40,19 @@ function create() {
     createGames(scene);
     createPhotos(scene);
     createBaby(scene);
+    createQuests(scene);
+    createMoon(scene);
+    createSneak(scene);
+    createFinger(scene);
+    createGlitch(scene);
+    createRadios(scene);
+    createOnline(scene);
+    createBlend(scene);
+    createCare(scene);
+    createHomes(scene);
+    createChores(scene);
+    createSame(scene);
+    createRather(scene);
     showGoal();
     createPause(scene);
     iconButton(scene, 720, 30, Sounds.muted ? '🔇' : '🔊', b => { Sounds.setMuted(!Sounds.muted); b.setText(Sounds.muted ? '🔇' : '🔊'); });
@@ -49,20 +64,40 @@ function create() {
 function update() {
     if (cutscene && film && film.fly) updateFlight(this);
     if (cutscene && film && film.race) updateRace(this);
-    if (frozen()) return;
+    if (cutscene && film && film.coast) updateCoaster(this);
+    updateOnline(this);
+    updateShip(this);
+    updateBlend(this);
+    updateWish(this);
+    updateSame(this);
+    updateRather(this);
+    if (frozen()) { glitchStops(); return; }
     if (!eaten) updatePlayer(this);
+    updateSpell();
+    updateGobbled(this);
     updateHunt(this);
     if (!frozen()) updateShop(this);
     if (!frozen()) updateCyber(this);
     if (frozen()) return;
     updateFriend();
+    updateQuests(this);
+    if (frozen()) return;
+    updateMoon(this);
+    updateSneak(this);
+    updateFinger(this);
+    updateGlitch(this);
+    updateRadios(this);
     updateKing(this);
     updateGhost(this);
     updateHats(this);
     updateParty(this);
     updateBaby(this);
     updateHouse(this);
+    updateHomes();
+    updateChores(this);
     updateGames();
+    followCamera(this);
+    updateMiniMap(this);
 }
 
 const game = new Phaser.Game(config);

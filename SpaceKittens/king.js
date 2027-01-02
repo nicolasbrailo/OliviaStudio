@@ -35,19 +35,24 @@ function updateKing(scene) {
         for (const c of chips.filter(c => c.king && c.landed)) {
             if (++c.wait < 15) { open = true; continue; }
             dropChip(c);
+            king.chew = 40;
+            if (!c.mine) continue;                           // a friend's chip: their game counts it
             hunt.king = (hunt.king || 0) + 1;
             saveHunt();
-            king.chew = 40;
             Sounds.munch();
-            scene.tweens.add({ targets: king.big, scale: 1.9 + hunt.king * 0.07, duration: 300, ease: 'Back.out' });
-            if (kingHungry()) showBubble(king, `More! More! ${hunt.king}/${KING_WANTS} 🍟`, 2000); else kingFull(scene);
+            kingGrows(scene);
         }
         if (king.chew > 0) { king.chew--; open = king.chew % 14 < 7; }
         else if (d < 3 && king.t % 40 < 20) open = true;
-        if (d < 1.25 && safeT <= 0 && !eaten && player.idle < AUTOPILOT_AFTER) gulp(king);
+        if (d < 1.25 && tasty()) gulp(king);
     }
     king.open.setVisible(open); king.shut.setVisible(!open);
     king.big.y = Math.sin(king.t * 0.05) * 2;
+}
+
+function kingGrows(scene) {
+    scene.tweens.add({ targets: king.big, scale: 1.9 + hunt.king * 0.07, duration: 300, ease: 'Back.out' });
+    if (kingHungry()) showBubble(king, `More! More! ${hunt.king}/${KING_WANTS} 🍟`, 2000); else kingFull(scene);
 }
 
 function kingFull(scene) {

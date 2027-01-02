@@ -22,6 +22,16 @@ robot friend, King Muncher, ghost fish, flying the ship, hats, more planets
 shop, decorating the house, cooking, racing the robot, lava and underwater
 planets, photos, baby muncher. They like being offered ideas.
 
+Then "all and make it like in give a home rehome were you can have up to 4
+players and a code but what if they are at different houses" (moon planet,
+robot disguise, Giant Fish Finger, magnet paws, bucket roller coaster, the
+Glitch, messages from home, online play) and "it is kinnda boring if the same
+stoire happens again in a different world dont ya think": **every planet has
+its own story** (`quests.js` STORIES); a new planet needs a new one. Then:
+drag the baby muncher ("and THE BABY MUNCHER ONLY"), type what to say ("my dad
+said yes"), "go in the same space ship", "the map is super big when other
+players are there".
+
 Don't re-add: **guitar music** (no music at all now) or **other kittens** (the
 player is the only one). The folder (`SpaceKittens`) and `SAVE_PREFIX` keep the
 first name so saves are not lost. The owner plays this folder live: build and
@@ -45,13 +55,15 @@ framework (`make test` drives headless Firefox).
   them to (Ctrl+C, `make localserve`) when `devserver.py` changes.
 - Scripts load with `?v=<timestamp>`; still, when the owner says "it
   didn't work", check they did a hard reload (Ctrl+Shift+R) first.
+- `make tunnel` (`tools/tunnel.sh`): friends in OTHER HOUSES. Puts the server
+  on the internet while it runs: only a grown-up starts it. Not tried yet.
 - `make voices`: real-person voices (Piper), already installed if
   `~/.local/share/gahr-voices` exists. It downloads ~1.4 GB, so ask a
   grown-up first.
-- `make test` (`tools/test/all.sh`): runs `smoke.sh start`, `earth`,
-  `shop`, `city`, `king`, `extras`, `fun` and `games` side by side (~45 s), each in its own silent headless Firefox on a
-  copy under `~/snap/firefox/common/` (ports 8807-8814, geckodriver
-  4499-4506). Prints PASS/FAIL, saves `test-shots/*.png` (look at them).
+- `make test` (`tools/test/all.sh`): runs 21 parts of `smoke.sh`, 7 at once (~1m35; more at
+  once makes every browser slow and checks time out), each in its own silent headless Firefox on a
+  copy under `~/snap/firefox/common/` (ports 8807+, geckodriver
+  4499+). `friends`, `blend2`, `live` and `same` use two browsers in one game. Prints PASS/FAIL, saves `test-shots/*.png` (look at them).
   For your own checks:
   `. tools/test/lib.sh; up; q 'player.room'; tap 400 260; shot x; errs; down`
   (`waitfor 'expr'` polls: use it instead of long sleeps).
@@ -60,7 +72,7 @@ framework (`make test` drives headless Firefox).
 
 Classic scripts sharing one global scope, loaded in this order by
 `index.html`: `iso.js`, `store.js`, `sound.js`, `voice.js`,
-`ui.js`, `room.js`, `planets.js`, `kitten.js`, `design.js`, `player.js`, `crash.js`, `hunt.js`, `shop.js`, `cyber.js`, `king.js`, `friends.js`, `flight.js`, `house.js`, `games.js`, `photos.js`, `baby.js`, `title.js`,
+`ui.js`, `room.js`, `planets.js`, `kitten.js`, `design.js`, `player.js`, `crash.js`, `hunt.js`, `shop.js`, `cyber.js`, `king.js`, `friends.js`, `flight.js`, `house.js`, `games.js`, `photos.js`, `baby.js`, `quests.js`, `moon.js`, `sneak.js`, `finger.js`, `glitch.js`, `radio.js`, `online.js`, `big.js`, `ship.js`, `blend.js`, `places.js`, `care.js`, `chores.js`, `homes.js`, `same.js`, `wish.js`, `rather.js`, `title.js`,
 `pause.js`, `game.js`. Add new files before `game.js`. A file can wrap
 an earlier file's global functions to extend them.
 
@@ -86,7 +98,24 @@ an earlier file's global functions to extend them.
 | `house.js` | ⭐ `addStars`, `SHOP` (ship colours, toys, furniture), `openPanel(scene, title)` for full-screen menus (`menuOpen` → `frozen()`), the `house` room: drag `decorThings`, `WALLS`. |
 | `games.js` | 🍳 `openCook` (click 3 foods in order, in the fish shop), 🏎️ `startRace`/`updateRace` (`film.race`, jump barriers; needs the robot friend). |
 | `photos.js` | 📸 snapshot with the buttons hidden → store `'album'` (12 small JPEGs, this computer only), 📔 `openAlbum`. |
-| `baby.js` | Egg in `cyberDown` → follows you, hatches → baby muncher beside you (always clickable), click to feed, grows. Store `'baby'`. |
+| `baby.js` | Egg in `cyberDown` → follows you, hatches → baby muncher beside you (always clickable), click to feed, drag it, and it grows up ("make the baby muncher grow up"): every 6 snacks the next of five ages (baby, child, tween, teenager, adult); 🤏 makes it a baby and then older again (`baby.as`; it acts that age, a teenager like a teenager); next of `BABY_AGES` (the adult, with a top hat, chases munchers away: `babyHelps`). A click on it wins from a cage in front of it (`babyUnder`). Friends see it (`babyNews`, `friendBaby`). `updateBaby` drops it when no button is down: a mouse let go outside the window gives no `dragend`. Store `'baby'`. |
+| `quests.js` | The story of every planet but Earth (`STORIES`; `STORY` is null on Earth): candy = catch jelly beans, ice = carry fire to penguins, lava = lead baby dragons to Mum, sea = copy clam songs, moon = jump for cheese. Then the helper in town gives the gift and you fly home. Saved `hunt.quest`, `hunt.gift`. |
+| `moon.js` | Giant jumps, the cheese cave (`ROOMS.cave`) and mice, only on the moon. |
+| `sneak.js` | 🧲 magnet paws (walk on the ceiling, 🔩 bolts) and 🤖 robot disguise (slow, sometimes a sneeze). |
+| `finger.js` | The Giant Fish Finger in the vent; 5 × ketchup makes a sandwich (`hunt.finger`). |
+| `glitch.js` | The Glitch: does silly things until it is a friend (`hunt.glitch`; no clicks before that, it stole them from robots), then the bucket roller coaster (`coasterFilm`). |
+| `radio.js` | 📻 Messages from home (`hunt.radios`). |
+| `online.js` | 🌐 Friends: up to 4 with a code (`/mp/*` in devserver.py), shared progress (`applyTeam`; the server adds it up in `merge_hunt`), friends drawn, 💬 typed or ready-made words, jump to a friend. `amBoss()` = whose game moves the munchers. A guest's own adventure stays safe (store.js, sessionStorage). `safeWords` (here) and `safe_words` (server) hide phone numbers, e-mail and web addresses: keep both the same. |
+| `big.js` | Super big places when online (`BIG`, `growWorld`, `moreScenery`, `followCamera`) and the small map. `BIG` is decided at loading, so host/join/leave reload the page. |
+| `ship.js` | Fly home together: the pilot waits (`BOARD`), 🚀 Get in!, the same rocks (seed), steering = the middle of what everybody wants. |
+| `blend.js` | 🙈 Hide-n-Blend ("ultamite game of hide-n-blend": disguise and hide, 1 min to hide, 2 min to seek, a wheel with 30 places, a would-you-rather one person picks each round). `PLACES` (30 × 8 emoji things), `RATHER` + `FX_SAYS` (each answer changes the round), `BLEND_T` times. The leader's `G` goes through `extra.bl` (`blendNews`/`cleanBlend`), no server change. Alone: 3 robots. `blend` set = `frozen()`. Hiders are small and see-through (`bHideSize`, `bHideAlpha`, colour 4 = camouflage), a third of the things too. |
+| `places.js` | The 30 Hide-n-Blend places as real places (`ROOMY`: shelves with objects, stalls, beds...), ✏️ draw your own disguise (14 x 14 letters, `extra.bl.d`, store `drawing`), endless taunts. See all: `smoke.sh tour`. |
+| `care.js` | 🧹 menu for the muncher ("make a button were you can scold make them do chores and so on"): `CARE`, chores give 1 ⭐ then it is tired, `baby.good` = behaviour. "sometimes as a baby your muncher eats other people like your friend": `babyEats`; online event `eat`, the friend's own game hides them (`gobbled`), always spat out again. Every age does it except adults. |
+| `chores.js` | 🏠 The house has two floors with furniture (`drawIndoors`, room `upstairs`) and six messes (`MESS`): the chores happen there. In an adventure 🧹 beams you there and back (`away`; the door to the home planet is shut then). |
+| `homes.js` | 🔨 Bigger home planet and house (`HOUSE_SIZES`, `HOME_SIZES`, paid in stars, `sizeHome` draws the rooms again), one house for everybody online (the host's; `homeNews`/`friendHome`, the friend's own house stays safe through `FRIEND_KEYS`), and a friend may choose the next planet for all (`wishPlanet`). |
+| `same.js` | 📺 "you see the same screen as the other person hosting the game": a guest follows the host's room, camera, ship and Hide-n-Blend; doors, buckets and the portal are the host's (`sameStops`). Button to turn it off (store `sameScreen`). |
+| `wish.js` | ✨ "whatever you type it actualy happens": `wishOf(text)` makes an effect of the words (`WORDS` = emoji of things, `WISHES` = how you look and move; an unknown word falls from the sky). In Would You Rather and for a minute after (`spell`, `extra.sp`). |
+| `rather.js` | 🤔 Would You Rather ("you take turns in writing the thing for both sides and one side is blue the other is red"): write -> walk to a side -> show; `extra.wr`; typed words through `safeWords`; alone with two robots. Not the one inside Hide-n-Blend. |
 | `title.js` | Title screen (`titleOpen` freezes the game): ▶ Play / ✨ New Game (asks Sure?, `store.wipeGame`, reload) / ⚙️ Options. `openOptions(scene, depth)`: 🔊 Sound, ⛶ Full screen. |
 | `pause.js` | Esc or ⏸ → `gamePaused`: ▶ Resume / ⚙️ Options / 🏠 Title. |
 | `game.js` | `GAME_TITLE`, `currentRoomKey`, Phaser config (800×600, FIT, pixelArt), `preload`/`create`/`update`. |

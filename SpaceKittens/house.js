@@ -29,15 +29,15 @@ function addStars(n, x, y) {
 }
 
 // A full-screen menu. menuOpen freezes the game (frozen()). Returns helpers.
-function openPanel(scene, title) {
+function openPanel(scene, title, D = 3600) {
     menuOpen = true;
     player.path = [];
     const bits = [], P = { open: true };
-    P.add = o => { o.setScrollFactor(0); if (o.depth < 3600) o.setDepth(3601); bits.push(o); return o; };
+    P.add = o => { o.setScrollFactor(0); if (o.depth < D) o.setDepth(D + 1); bits.push(o); return o; };
     P.text = (x, y, t, size = '20px') => P.add(scene.add.text(x, y, t, { fontSize: size, color: '#fff', fontStyle: 'bold', align: 'center' }).setOrigin(0.5));
-    P.button = (x, y, label, fn, o = {}) => { const b = bigButton(scene, x, y, label, fn, { depth: 3602, ...o }); bits.push(b); return b; };
+    P.button = (x, y, label, fn, o = {}) => { const b = bigButton(scene, x, y, label, fn, { depth: D + 2, ...o }); bits.push(b); return b; };
     P.close = () => { if (!P.open) return; P.open = false; bits.forEach(b => { scene.tweens.killTweensOf(b); b.destroy(); }); menuOpen = false; if (P.onClose) P.onClose(); };
-    P.add(dimScreen(scene, 3600, 0.93));
+    P.add(dimScreen(scene, D, 0.93));
     P.text(400, 42, title, '32px').setColor('#ffe066');
     P.button(745, 42, '✖', P.close, { w: 60, h: 50, color: 0xc0566a });
     return P;
@@ -82,22 +82,21 @@ function createHouse(scene) {
     houseG = scene.add.graphics().setDepth(12);
     houseG.floor = scene.add.graphics().setDepth(4);
     paintHouse();
-    wallBtn = bigButton(scene, 690, 560, '🎨 Walls', () => { if (frozen()) return; store.set('wall', (store.get('wall', 0) + 1) % WALLS.length); paintHouse(); }, { depth: 1500, w: 180, color: 0xe0609f });
+    wallBtn = bigButton(scene, 690, 560, '🎨 Walls', () => { if (frozen()) return; const k = (store.get('wall', 0) + 1) % WALLS.length; store.set('wall', k); paintHouse(); homeEdit({ wall: k }); }, { depth: 1500, w: 180, color: 0xe0609f });
     for (const id of owned) if (!id.startsWith('ship:')) makeDecor(scene, id);
 }
 
-function paintHouse() {
-    const R = ROOMS.house, [wall, f1, f2] = WALLS[store.get('wall', 0)] || WALLS[0], W = 90;
+function paintHouse() { houseG.clear(); houseG.floor.clear(); paintFloor(ROOMS.house); paintFloor(ROOMS.upstairs); }
+function paintFloor(R) {
+    const [wall, f1, f2] = WALLS[store.get('wall', 0)] || WALLS[0], W = 90;
     const p = (x, y, h = 0) => { const q = gridToWorld(R.x0 + x, R.y0 + y); return { x: q.x, y: q.y - h }; };
-    houseG.floor.clear();
     for (let x = 0; x < R.w; x++) for (let y = 0; y < R.h; y++) {
-        if (x === R.links.home.x && y === R.links.home.y) continue;
+        if (Object.values(R.links).some(L => x === L.x && y === L.y)) continue;
         houseG.floor.fillStyle((x + y) % 2 ? f1 : f2, 1); tilePoly(houseG.floor, R.x0 + x, R.y0 + y);
     }
-    houseG.clear();
     houseG.fillStyle(wall, 1).fillPoints([p(0, 0), p(R.w, 0), p(R.w, 0, W), p(0, 0, W)], true);
     houseG.fillStyle(Phaser.Display.Color.ValueToColor(wall).darken(10).color, 1).fillPoints([p(0, 0), p(0, R.h), p(0, R.h, W), p(0, 0, W)], true);
-    for (const x of [2.5, 6.5]) {                          // paw prints on the wall
+    for (let x = 2.5; x < R.w - 1; x += 4) {                          // paw prints on the wall
         const c = p(x, 0, 50);
         houseG.fillStyle(0xffffff, 0.75).fillEllipse(c.x, c.y + 5, 20, 16);
         for (const [dx, dy] of [[-11, -6], [-4, -12], [4, -12], [11, -6]]) houseG.fillCircle(c.x + dx, c.y + dy, 4);
@@ -115,15 +114,14 @@ function makeDecor(scene, id) {
     if (!decor[id]) { decor[id] = { x: 1.5 + (i % 4) * 2, y: 1.3 + (Math.floor(i / 4) - 1) * 2 }; store.set('decor', decor); }
     const s = decorThings[id] = scene.add.text(0, 0, icon, { fontSize: toy ? '34px' : '58px' }).setOrigin(0.5, 0.85);
     const put = () => { const D = decor[id], p = gridToWorld(R.x0 + D.x, R.y0 + D.y); s.setPosition(p.x, p.y).setDepth(100 + D.x + D.y); };
-    put();
+    put(); s.put = put;
     s.setInteractive({ draggable: true, useHandCursor: true });
     s.on('pointerdown', (p, lx, ly, e) => e.stopPropagation());
     s.on('drag', (p, x, y) => { if (!frozen()) { s.moved = true; s.setPosition(x, y).setDepth(1440); } });
     s.on('dragend', () => {
         const g = worldToGrid(s.x, s.y);
-        decor[id] = { x: Phaser.Math.Clamp(g.x - R.x0, 0.4, R.w - 0.5), y: Phaser.Math.Clamp(g.y - R.y0, 0.4, R.h - 0.5) };
-        store.set('decor', decor);
-        put();
+        moveDecor(id, g.x - R.x0, g.y - R.y0);             // homes.js
+        homeEdit({ id, x: decor[id].x, y: decor[id].y });
         Sounds.pop();
     });
     s.on('pointerup', () => {
@@ -138,6 +136,6 @@ function makeDecor(scene, id) {
 
 function updateHouse(scene) {
     if (player.room === 'home') showAgain(scene);           // also when the game was loaded inside the house
-    wallBtn.setVisible(player.room === 'house' && !photoing);
+    wallBtn.setVisible(inHouse() && !photoing);
     if (againBtn) againBtn.setVisible(player.room === 'home' && !photoing);
 }

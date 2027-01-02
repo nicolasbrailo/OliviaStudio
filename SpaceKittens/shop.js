@@ -19,12 +19,13 @@ function createShop(scene) {
     scene.tweens.add({ targets: chipBag, scale: 1.12, yoyo: true, repeat: -1, duration: 600 });
 }
 
+function dropChipBag(scene) { if (chipBag) { scene.tweens.killTweensOf(chipBag); chipBag.destroy(); chipBag = null; } }
+
 function updateShop(scene) {
     if (!chipBag || player.room !== 'shop') return;
     const R = ROOMS.shop;
     if (Math.hypot(R.x0 + CHIPS_AT.x - player.gx, R.y0 + CHIPS_AT.y - player.gy) > 0.8) return;
-    scene.tweens.killTweensOf(chipBag);
-    chipBag.destroy(); chipBag = null;
+    dropChipBag(scene);
     hunt.chips = true;
     saveHunt();
     Sounds.cheer();
@@ -34,6 +35,8 @@ function updateShop(scene) {
 
 // May the kitten use this door? (if not, it says why, now and then)
 function mayGo(scene, to) {
+    if (sameStops(scene)) return false;                     // same.js
+    if (away && to === 'home') { if (scene.time.now - blockedAt > 4000) { blockedAt = scene.time.now; say(player, 'My adventure is not over yet! 🚀', 2600); } return false; }
     if (to !== 'vent' || player.room !== 'shop') return true;
     const why = piecesLeft() ? 'I must find my ship pieces first!' : !hunt.chips ? 'I will take those old chips first!' : '';
     if (why && scene.time.now - blockedAt > 4000) { blockedAt = scene.time.now; say(player, why, 3000); }

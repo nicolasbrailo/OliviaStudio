@@ -80,7 +80,7 @@ function cityThing(scene, D, w, h, extra) {
 // Clicking it walks the kitten there (hit box stands on the floor point)
 function clickToWalk(T, w, h, dx = 0, dy = 0) {
     T.sprite.setInteractive({ hitArea: new Phaser.Geom.Rectangle(T.sprite.width / 2 - w / 2, T.sprite.height / 2 - h, w, h + 6), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
-    T.sprite.on('pointerdown', (q, lx, ly, e) => { e.stopPropagation(); if (!frozen() && !eaten) { T.near = false; steerTo(T.gx + dx, T.gy + dy); } });
+    T.sprite.on('pointerdown', (q, lx, ly, e) => { e.stopPropagation(); if (frozen() || eaten) return; if (T !== baby && babyUnder(q)) careForBaby(T.sprite.scene); else { T.near = false; steerTo(T.gx + dx, T.gy + dy); } });
 }
 
 function createCyber(scene) {
@@ -131,16 +131,20 @@ function makeRobot(scene, D, i) {
     return B;
 }
 
-function makeBucket(scene, D) {
-    const B = cityThing(scene, D, 60, 60, { to: D.to, dir: D.dir });
-    const rope = scene.add.graphics(), g = scene.add.graphics();
-    rope.lineStyle(3, 0xd9c08a, 1).lineBetween(0, -62, 0, -700);
+function drawBucket(g, dir) {
     g.lineStyle(3, 0xdfe6ec, 1).beginPath().arc(0, -34, 26, Math.PI, 0).strokePath();
     g.fillStyle(0x6a7486, 1).fillEllipse(0, -34, 54, 18);
     g.fillStyle(0x2a3040, 1).fillEllipse(0, -34, 46, 13);
     g.fillStyle(0x8f9bb0, 1).fillPoints([{ x: -27, y: -33 }, { x: -18, y: -26 }, { x: 0, y: -24 }, { x: 18, y: -26 }, { x: 27, y: -33 }, { x: 19, y: 2 }, { x: 8, y: 6 }, { x: -8, y: 6 }, { x: -19, y: 2 }], true);
     g.fillStyle(0xffe066, 1);
-    if (D.dir < 0) g.fillTriangle(-9, -8, 9, -8, 0, -20); else g.fillTriangle(-9, -18, 9, -18, 0, -6);
+    if (dir < 0) g.fillTriangle(-9, -8, 9, -8, 0, -20); else g.fillTriangle(-9, -18, 9, -18, 0, -6);
+}
+
+function makeBucket(scene, D) {
+    const B = cityThing(scene, D, 60, 60, { to: D.to, dir: D.dir });
+    const rope = scene.add.graphics(), g = scene.add.graphics();
+    rope.lineStyle(3, 0xd9c08a, 1).lineBetween(0, -62, 0, -700);
+    drawBucket(g, D.dir);
     B.sprite.add([rope, g]);
     clickToWalk(B, 60, 66);
     const R = ROOMS[D.room], p = gridToWorld(R.x0 + D.x, R.y0 + D.y);
@@ -189,11 +193,12 @@ function updateCyber(scene) {
     if (eaten) updateEaten(scene);
     for (const M of munchers) if (M.room === player.room) updateMuncher(scene, M);
     for (const B of robots) if (B.free && B.room === player.room) B.body.y = -Math.abs(Math.sin(scene.time.now / 220 + B.i)) * 8;     // happy hops
-    if (eaten || player.idle > AUTOPILOT_AFTER) return;
+    for (const c of [...chips]) if (++c.age > 900) dropChip(c);
+    if (eaten || player.mag || player.idle > AUTOPILOT_AFTER) return;
 
     const far = T => Math.hypot(T.gx - player.gx, T.gy - player.gy);
     for (const B of robots) if (B.room === player.room && !B.free && far(B) < 0.95) { freeRobot(scene, B); break; }
-    for (const B of buckets) if (B.room === player.room && far(B) < 0.6) { rideBucket(scene, B); return; }
+    for (const B of buckets) if (B.room === player.room && far(B) < 0.6) { if (sameStops(scene)) return; if (!glitchSteals(scene, B)) rideBucket(scene, B); return; }
     if (player.room === 'cyberUp') {
         const near = far(portal) < 0.9;
         if (near && !portal.near) {
@@ -204,15 +209,19 @@ function updateCyber(scene) {
     }
 }
 
+function openCage(scene, B) {
+    const c = B.cage;
+    B.free = true; B.cage = null;
+    if (c) scene.tweens.add({ targets: c, y: -160, alpha: 0, duration: 700, ease: 'Quad.in', onComplete: () => c.destroy() });
+}
+
 function freeRobot(scene, B) {
-    B.free = true;
     hunt.robots.push(B.i);
     saveHunt();
     Sounds.clank();
     addStars(1, B.sprite.x + 40, B.sprite.y - 60);
     Sounds.cheer();
-    const c = B.cage;
-    scene.tweens.add({ targets: c, y: -160, alpha: 0, duration: 700, ease: 'Quad.in', onComplete: () => c.destroy() });
+    openCage(scene, B);
     if (robotsLeft() === 0) {
         drawPortal(portal.ring, true);
         say(B, 'We are all free! Take this power crystal! The portal is on, go up!', 6000);
@@ -236,8 +245,8 @@ function rideBucket(scene, B) {
     cam.once('camerafadeoutcomplete', () => {
         scene.tweens.killTweensOf([s, B.sprite]);          // or it flies off again after we put it back
         B.sprite.setPosition(home.x, home.y).setDepth(home.d);
-        const back = BUCKETS.find(b => b.room === B.to && b.to === B.room), [cx, cy] = back.x > 6 ? [-1.9, 0.3] : [1.9, -0.3];      // beside it, so the kitten never covers the bucket
-        placeInRoom(B.to, back.x + cx, back.y + cy);
+        const back = BUCKETS.find(b => b.room === B.to && b.to === B.room), [bx, by] = besideBucket(back);
+        placeInRoom(B.to, bx, by);
         calmFloor(B.to);
         const w = gridToWorld(player.gx, player.gy);
         s.setPosition(w.x, w.y);
@@ -251,13 +260,14 @@ function rideBucket(scene, B) {
 // Arriving: a few safe seconds, and the munchers go back to their places
 function calmFloor(room) {
     safeT = 150;
+    if (friendsIn(room).length) return;                      // a friend is playing with them (online.js)
     for (const M of munchers) if (M.room === room) { const D = MUNCHERS[M.i]; M.gx = ROOMS[room].x0 + D.x; M.gy = ROOMS[room].y0 + D.y; M.path = []; M.wait = 60; }
 }
 
 // --- munchers ----------------------------------------------------------------
 
 function throwChips(scene) {
-    if (frozen() || eaten || chips.length >= 3) return;
+    if (frozen() || eaten || chips.filter(c => c.mine).length >= 3) return;
     player.idle = 0;
     const R = ROOMS[player.room], far = T => Math.hypot(T.gx - player.gx, T.gy - player.gy);
     const forKing = player.room === 'cyberUp' && kingHungry() && far(king) < 5.5;       // he comes first
@@ -266,22 +276,29 @@ function throwChips(scene) {
     // over the muncher's head, away from the kitten
     const d = far(M) || 1, k = forKing ? (d - 0.7) / d : Math.min(d + 1.5, 4.5) / d;
     const gx = Phaser.Math.Clamp(player.gx + (M.gx - player.gx) * k, R.x0 + 0.6, R.x0 + R.w - 0.6), gy = Phaser.Math.Clamp(player.gy + (M.gy - player.gy) * k, R.y0 + 0.6, R.y0 + R.h - 0.6);
-    const p = gridToWorld(gx, gy), c = { gx, gy, room: player.room, king: forKing, wait: 0, landed: false };
-    c.s = scene.add.text(player.sprite.x, player.sprite.y - 30, '🍟', { fontSize: '28px' }).setOrigin(0.5, 0.8).setDepth(1440);
-    scene.tweens.add({ targets: c.s, x: p.x, y: p.y, angle: 360, duration: 450, onComplete: () => { c.landed = true; if (c.s.active) c.s.setDepth(99 + gx - R.x0 + gy - R.y0); } });
-    chips.push(c);
+    flyChip(scene, player, gx, gy, forKing, true);
+    emitEvent('chip', { gx, gy, k: forKing ? 1 : 0 });
     player.waveT = 25;
     Sounds.pop();
+}
+function flyChip(scene, from, gx, gy, forKing, mine) {
+    const R = ROOMS[player.room], p = gridToWorld(gx, gy), c = { gx, gy, room: player.room, king: forKing, mine, wait: 0, age: 0, landed: false };
+    c.s = scene.add.text(from.sprite.x, from.sprite.y - 30, '🍟', { fontSize: '28px' }).setOrigin(0.5, 0.8).setDepth(1440);
+    scene.tweens.add({ targets: c.s, x: p.x, y: p.y, angle: 360, duration: 450, onComplete: () => { c.landed = true; if (c.s.active) c.s.setDepth(99 + gx - R.x0 + gy - R.y0); } });
+    chips.push(c);
 }
 function dropChip(c) { c.s.scene.tweens.killTweensOf(c.s); c.s.destroy(); chips.splice(chips.indexOf(c), 1); }
 
 function updateMuncher(scene, M) {
     const s = M.sprite, R = ROOMS[M.room];
     M.t++;
+    if (!amBoss()) { followMuncher(scene, M); return; }       // a friend's game moves them (online.js)
     let sp = MUNCH_WALK, goal = null, open = false;
     for (const c of [...chips]) if (c.room !== player.room) dropChip(c);
     const chip = chips.filter(c => c.landed && !c.king).sort((a, b) => Math.hypot(a.gx - M.gx, a.gy - M.gy) - Math.hypot(b.gx - M.gx, b.gy - M.gy))[0];
-    const d = Math.hypot(player.gx - M.gx, player.gy - M.gy);
+    // the nearest kitten it can see: you, or a friend
+    const prey = [...(tasty() ? [player] : []), ...friendsIn(player.room).filter(o => !o.safe)]
+        .map(who => ({ who, d: Math.hypot(who.gx - M.gx, who.gy - M.gy) })).sort((a, b) => a.d - b.d)[0], d = prey ? prey.d : 99;
     if (M.chew > 0) {                                       // munch munch
         M.chew--;
         open = M.chew % 16 < 8;
@@ -294,11 +311,11 @@ function updateMuncher(scene, M) {
         if (Math.hypot(chip.gx - M.gx, chip.gy - M.gy) < 0.3) { dropChip(chip); M.chew = 200; M.path = []; showBubble(M, 'Nom nom nom! 🍟', 2800); }
     } else if (M.full > 0) {
         M.full--;
-    } else if (d < MUNCH_SEE && safeT <= 0 && player.idle < AUTOPILOT_AFTER) {
-        goal = player; sp = MUNCH_RUN; open = M.t % 24 < 12;
+    } else if (d < (alarmT > 0 ? 20 : MUNCH_SEE)) {           // alarmT: you sneezed! (sneak.js)
+        goal = prey.who; sp = MUNCH_RUN; open = M.t % 24 < 12;
         if (!M.saw) { M.saw = true; showBubble(M, 'Food?! 😋', 1200); Sounds.munch(); }
-        if (d < 1.1 && friendHelps(M)) return;
-        if (d < 0.55) { gulp(M); return; }
+        if (prey.who === player && d < 1.1 && friendHelps(M)) return;
+        if (prey.who === player && d < 0.55) { gulp(M); return; }
     }
     if (d > MUNCH_SEE + 1) M.saw = false;
     if (!goal && M.chew <= 0 && !eaten) {                   // wander, one axis at a time, tasting things
@@ -322,6 +339,9 @@ function updateMuncher(scene, M) {
     s.setPosition(w.x, w.y - (goal ? Math.abs(Math.sin(M.t * 0.18)) * 6 : 0)).setDepth(100 + M.gx - R.x0 + M.gy - R.y0);
 }
 
+// May a muncher (or the king) eat you now?
+function tasty() { return safeT <= 0 && !eaten && !player.up && !player.dis && player.idle < AUTOPILOT_AFTER; }
+
 // Gulp! ... ptooey! (silly, never scary: you only go back to the start of the floor)
 function gulp(M) {
     eaten = { by: M, t: 75 };
@@ -336,6 +356,7 @@ function updateEaten(scene) {
     eaten = null;
     showBubble(M, 'Bleh! Too furry! 🤢', 2000);
     M.full = 240;
+    if (M !== king) emitEvent('full', { i: M.i, len: 240 });
     Sounds.pop();
     player.sprite.setVisible(true);
     player.idle = 0;

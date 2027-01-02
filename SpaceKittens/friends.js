@@ -1,7 +1,8 @@
 // ===========================
 // FRIENDS: the robot friend, the ghost fish, and the party at home
 // ===========================
-// 🤖 The first robot you free follows you everywhere, and scares a muncher
+// 🤖 The first robot you free follows you everywhere (with friends, online.js:
+//    the 1st robot follows player 1, the 2nd player 2 ...), and scares a muncher
 //    away when one gets too close (then it needs a rest: FRIEND_REST frames).
 // 🐟 A friendly ghost fish floats in the old shop. Come close: it puts
 //    sparkles on the spots where the ship pieces hide (hunt.clue).
@@ -10,19 +11,27 @@
 const FRIEND_REST = 900, GHOST_AT = { x: 3, y: 6.3 };
 let ghost = null, partyLights = null, partying = false;
 
-function robotFriend() { return hunt.robots.length ? robots[hunt.robots[0]] : null; }
+function robotFriend() { return robots[hunt.robots[mySlot()]] || null; }
 
 function updateFriend() {
-    const F = robotFriend();
-    if (!F || partying || player.room === 'home' || player.room === 'house') return;
+    if (partying || atHome(player.room)) return;
+    const busy = team().map((who, slot) => { const F = robots[hunt.robots[slot]]; if (F && who && who.room) followMe(F, who); return F; });
+    for (const B of robots) if (B.friend && !busy.includes(B)) {          // that friend left: back to its place
+        const D = ROBOTS[B.i], p = gridToWorld(ROOMS[D.room].x0 + D.x, ROOMS[D.room].y0 + D.y);
+        Object.assign(B, { friend: false, room: D.room, gx: ROOMS[D.room].x0 + D.x, gy: ROOMS[D.room].y0 + D.y });
+        B.sprite.setPosition(p.x, p.y).setDepth(100 + D.x + D.y);
+    }
+}
+
+function followMe(F, who) {
     if (!F.friend) { F.friend = true; F.rest = 0; F.sprite.disableInteractive(); }      // clicks go through it
     if (F.rest > 0) F.rest--;
-    const R = ROOMS[player.room];
-    if (F.room !== player.room) {
-        F.room = player.room;
-        F.gx = Phaser.Math.Clamp(player.gx - 0.9, R.x0 + 0.3, R.x0 + R.w - 0.3); F.gy = player.gy;
+    const R = ROOMS[who.room];
+    if (F.room !== who.room) {
+        F.room = who.room;
+        F.gx = Phaser.Math.Clamp(who.gx - 0.9, R.x0 + 0.3, R.x0 + R.w - 0.3); F.gy = who.gy;
     }
-    const dx = player.gx - F.gx, dy = player.gy - F.gy, sp = 0.055;
+    const dx = who.gx - F.gx, dy = who.gy - F.gy, sp = 0.055 * WALK;
     if (Math.hypot(dx, dy) > 1.3) {
         if (Math.abs(dx) > Math.abs(dy)) F.gx += Math.sign(dx) * sp; else F.gy += Math.sign(dy) * sp;
     }
@@ -33,9 +42,10 @@ function updateFriend() {
 // A muncher is very close: does the robot friend save you?
 function friendHelps(M) {
     const F = robotFriend();
-    if (!F || F.rest > 0 || F.room !== player.room) return false;
+    if (!F || F.rest > 0 || F.room !== player.room) return babyHelps(M);
     F.rest = FRIEND_REST;
     M.full = 260;
+    emitEvent('full', { i: M.i, len: 260 });
     const R = ROOMS[M.room];
     M.path = [{ gx: Phaser.Math.Clamp(M.gx + Math.sign(M.gx - player.gx || 1) * 3, R.x0 + 1.5, R.x0 + R.w - 1.5), gy: M.gy }];
     say(F, 'Beep beep! Leave my friend alone!', 2500);
@@ -79,6 +89,7 @@ function showClues(scene) {
 // All the robots came along: dance party!
 function updateParty(scene) {
     if (player.room !== 'home') return;
+    if (STORY) { storyParty(scene); return; }                // this planet's friends dance instead (quests.js)
     const R = ROOMS.home, t = scene.time.now;
     if (!partying) {
         partying = true;

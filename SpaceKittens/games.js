@@ -11,10 +11,10 @@ let cook = null, cookBtn = null, raceBtn = null;
 
 function createGames(scene) {
     cookBtn = bigButton(scene, 690, 560, '🍳 Cook!', () => { if (!frozen()) openCook(scene); }, { depth: 1500, w: 180, color: 0x3a9a5a });
-    raceBtn = bigButton(scene, 690, 492, '🏎️ Race!', () => { if (!frozen() && !eaten && robotFriend()) startRace(scene); }, { depth: 1500, w: 180, color: 0x4a90d9 });
+    raceBtn = bigButton(scene, 643, 492, '🏎️', () => { if (!frozen() && !eaten && robotFriend()) startRace(scene); }, { depth: 1500, w: 86, fontSize: '30px', color: 0x4a90d9 });
 }
 function updateGames() {
-    cookBtn.setVisible(player.room === 'shop' && !photoing);
+    cookBtn.setVisible(player.room === 'shop' && !fingerAwake() && !photoing);
     raceBtn.setVisible(CITY.includes(player.room) && !!robotFriend() && !photoing);
 }
 

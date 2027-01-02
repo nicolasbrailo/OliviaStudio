@@ -62,7 +62,12 @@ const ROOMS = {
     house: {                                    // walls and floor colours: paintHouse (house.js)
         name: '🏠 My house', x0: 400, y0: 0, w: 10, h: 9, space: true,
         floor: [0xffe3f1, 0xffd6ea], wall: 0xffb8dc, edge: 0x8a5a9a, outdoor: false,
-        links: { home: { x: 9, y: 4 } }
+        links: { home: { x: 9, y: 4 }, upstairs: { x: 6, y: 1, out: { x: 0, y: 1 } } }
+    },
+    upstairs: {                                 // chores.js
+        name: '🛏️ Upstairs', x0: 440, y0: 0, w: 10, h: 9, space: true,
+        floor: [0xffe3f1, 0xffd6ea], wall: 0xffb8dc, edge: 0x8a5a9a, outdoor: false,
+        links: { house: { x: 6, y: 1, out: { x: 0, y: 1 } } }
     }
 };
 
@@ -84,8 +89,10 @@ function tilePoly(g, gx, gy) {
     g.fillPoints([a, b, c, d], true);
 }
 
+const roomBits = {};                   // everything drawRoom made: only the room you look at is shown (much faster)
+let shownRoom = null;
 function drawRoom(scene, key) {
-    const R = ROOMS[key], g = scene.add.graphics().setDepth(0);
+    const before = scene.children.list.length, R = ROOMS[key], g = scene.add.graphics().setDepth(0);
     for (let x = 0; x < R.w; x++) for (let y = 0; y < R.h; y++) {
         g.fillStyle(R.floor[(x + y) % 2], 1);
         tilePoly(g, R.x0 + x, R.y0 + y);
@@ -104,6 +111,7 @@ function drawRoom(scene, key) {
     g.fillStyle(C.darken(15).color, 1).fillPoints([p1, p3, { x: p3.x, y: p3.y + T }, { x: p1.x, y: p1.y + T }], true);
     // door mats
     for (const [to, L] of Object.entries(R.links)) {
+        if (L.hidden) continue;                     // a secret way (moon.js)
         g.fillStyle(0x7dffb0, 1);
         tilePoly(g, R.x0 + L.x, R.y0 + L.y);
         const m = gridToWorld(R.x0 + L.x + 0.5, R.y0 + L.y + 0.5);
@@ -114,6 +122,9 @@ function drawRoom(scene, key) {
     scene.add.text(t.x, t.y - (R.outdoor ? 50 : 110), R.name, { fontSize: '18px', color: '#fff', backgroundColor: '#3b2f2fcc', padding: { x: 8, y: 3 } })
         .setOrigin(0.5).setDepth(1400);
     DRAW_PLACE[key](scene, R, key);
+    if (key === 'home') homeExtras(scene, R);              // homes.js
+    moreScenery(scene, R, key);                            // big.js
+    roomBits[key] = scene.children.list.slice(before);
 }
 
 // Behind everything, fixed on screen: space (home planet) or Earth's sky.
@@ -139,7 +150,8 @@ function drawBackdrops(scene) {
     k.fillStyle(PLANET.sky, 1).fillRect(0, 0, 800, 600);
     k.fillStyle(PLANET.sun, 1).fillCircle(700, 130, 38);
     k.fillStyle(PLANET.cloud || 0xffffff, 0.9);
-    if (PLANET.bubbles) for (let i = 0; i < 26; i++) k.lineStyle(2, 0xffffff, 0.55).strokeCircle((i * 137) % 800, (i * 211) % 600, 5 + (i * 7) % 14);
+    if (PLANET.stars) drawStarDots(k, 'moon');
+    else if (PLANET.bubbles) for (let i = 0; i < 26; i++) k.lineStyle(2, 0xffffff, 0.55).strokeCircle((i * 137) % 800, (i * 211) % 600, 5 + (i * 7) % 14);
     else for (const [x, y] of [[120, 130], [620, 500], [90, 430], [560, 90]]) k.fillEllipse(x, y, 90, 30).fillEllipse(x - 18, y - 13, 46, 32).fillEllipse(x + 18, y - 9, 40, 26);
 }
 
@@ -182,7 +194,8 @@ function house(scene, R, x, y, w, d, wall, roof) {
 }
 
 const DRAW_PLACE = {
-    house: () => {},                                     // house.js draws it, so it can change
+    cave: (...a) => drawCave(...a),                       // moon.js
+    house: (...a) => drawIndoors(...a), upstairs: (...a) => drawIndoors(...a),          // chores.js; walls and floor: house.js, so they can change
     // arrows, because these files load after this one: cyber.js, shop.js
     cyber: (...a) => drawCyberPlace(...a), cyberUp: (...a) => drawCyberPlace(...a), cyberDown: (...a) => drawCyberPlace(...a),
     shop: (...a) => drawShop(...a), vent: (...a) => drawVent(...a),
@@ -216,7 +229,7 @@ const DRAW_PLACE = {
         house(scene, R, 0.6, 0.4, 2.4, 2, 0xffd9a0, 0xd9534f);
         house(scene, R, 4.4, 0.4, 2.4, 2, 0x8fa09c, 0x5a6a72);                  // the old fish and chip shop
         const f = gridToWorld(R.x0 + 5.6, R.y0 + 2.4);
-        scene.add.text(f.x, f.y - 62, '🐟 Fish & Chips', { fontSize: '13px', color: '#ffe9b0', fontStyle: 'bold', backgroundColor: '#8a3b3b', padding: { x: 5, y: 3 } })
+        if (planetKey === 'earth') scene.add.text(f.x, f.y - 62, '🐟 Fish & Chips', { fontSize: '13px', color: '#ffe9b0', fontStyle: 'bold', backgroundColor: '#8a3b3b', padding: { x: 5, y: 3 } })
             .setOrigin(0.5).setAngle(-8).setDepth(boxDepth(4.4, 0.4, 2.4, 2) + 0.02);
         house(scene, R, 8.2, 0.4, 2.4, 2, 0xffc9dd, 0x8a6ad6);
         standing(scene, R, 10.5, 8.8, planetTree);
@@ -262,6 +275,9 @@ function inRoom(key, gx, gy) {
 function lookAtRoom(scene, key) {
     const R = ROOMS[key], c = gridToWorld(R.x0 + R.w / 2, R.y0 + R.h / 2);
     scene.cameras.main.centerOn(c.x, c.y - 40);
+    shownRoom = key;
+    for (const [k, bits] of Object.entries(roomBits)) bits.forEach(b => b.setVisible(k === key));
+    followCamera(scene, true);
     spaceBack.setVisible(!!R.space);
     cyberBack.setVisible(!!(R.cyber || R.dark));
     skyBack.setVisible(!R.space && !R.cyber && !R.dark);

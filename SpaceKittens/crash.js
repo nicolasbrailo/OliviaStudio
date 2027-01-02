@@ -10,7 +10,7 @@
 
 let cutscene = false, film = null, againBtn = null;
 
-function frozen() { return titleOpen || gamePaused || cutscene || menuOpen; }
+function frozen() { return titleOpen || gamePaused || cutscene || menuOpen || !!blend; }
 
 // The kitten's flying saucer (a container; centre = the middle of the disc)
 function makeSaucer(scene, withKitten = true) {
@@ -19,7 +19,10 @@ function makeSaucer(scene, withKitten = true) {
     c.front = front;
     paintShip(c);
     c.add(back);
-    if (withKitten) c.add(scene.add.sprite(0, 4, 'playerTex', FRAME.STAND).setOrigin(0.55, 0.95).setScale(1.25));
+    if (withKitten) {                                        // you, and the friends who fly with you (ship.js)
+        const crew = ['playerTex', ...shipMates().map(o => o.key)], n = crew.length;
+        crew.reverse().forEach((k, i) => c.add(scene.add.sprite((i - (n - 1) / 2) * 15, 4, k, FRAME.STAND).setOrigin(0.55, 0.95).setScale(n > 1 ? 1 : 1.25)));
+    }
     c.add(front);
     return c;
 }
@@ -36,6 +39,7 @@ function paintShip(c) {
 function startFilm(scene, onEnd) {
     cutscene = true;
     player.path = [];
+    glitchStops();
     film = { bits: [], timers: [], onEnd };
     const bg = dimScreen(scene, 3500, 1);
     bg.fillStyle(0x0b0a1f, 1).fillRect(0, 0, 800, 600);
@@ -75,7 +79,7 @@ function crashFilm(scene) {
         store.set('crashed', true);
         Sounds.boom();
         scene.cameras.main.shake(400, 0.01);
-        say(player, `Ouch! I crashed on ${PLANET.name}! I want to go home!`, 4500);
+        say(player, `Ouch! I crashed on ${PLANET.name}! ${STORY ? STORY.start : 'I want to go home!'}`, 5000);
     });
     const earth = filmAdd(scene.add.graphics().setPosition(600, 480));
     drawEarth(earth);
@@ -113,7 +117,8 @@ function crashFilm(scene) {
 }
 
 // 💎 Out of the cyber portal with the power crystal, into the fixed ship, and home
-function portalFilm(scene) {
+function portalFilm(scene) { if (!sameStops(scene) && !waitForFriends(scene)) flyHome(scene); }
+function flyHome(scene) {
     startFilm(scene, () => {
         placeInRoom('home', 6, 6);
         lookAtRoom(scene, 'home');
@@ -131,7 +136,7 @@ function portalFilm(scene) {
     home.fillStyle(0x9b6ad6, 1).fillCircle(0, 0, 130);
     home.fillStyle(0xff9ecb, 1).fillEllipse(-40, -40, 90, 40).fillEllipse(50, 30, 80, 50).fillEllipse(-30, 70, 70, 26);
     const ship = filmAdd(makeSaucer(scene)).setPosition(190, 380).setScale(0.3);
-    filmSay(`The crystal works! Bye bye, ${PLANET.name}!`);
+    filmSay(STORY ? STORY.fly : `The crystal works! Bye bye, ${PLANET.name}!`);
     Sounds.beam();
     filmTween(scene, { targets: ship, x: 330, y: 330, scale: 1.4, duration: 2600, ease: 'Sine.inOut' });
     filmAt(scene, 2700, () => {

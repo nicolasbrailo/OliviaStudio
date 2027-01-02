@@ -75,7 +75,11 @@ function paintKitten(ctx, ox, L, f) {
     dot(18, 19, KIT_OUTLINE); dot(23, 19, KIT_OUTLINE);      // smile
     if (f === FRAME.WAVE) { box(26, 20, 3, 5, L.fur); box(26, 19, 3, 2, L.light); box(20, 24, 7, 2, L.fur); }
 
-    if (L.hat) paintHat(L.hat, box);                         // design.js
+    if (L.robot) {                                           // the cardboard robot disguise (sneak.js)
+        box(6, 19, 13, 9, '#9aa6b8'); box(8, 21, 4, 3, '#ff5d7a'); box(13, 21, 4, 1, '#25e6ff'); box(13, 23, 4, 1, '#ffe066');
+        box(12, 8, 17, 4, '#c3ccd9'); box(12, 12, 3, 9, '#c3ccd9'); box(27, 12, 2, 9, '#c3ccd9'); box(12, 20, 17, 2, '#9aa6b8');
+        box(19, 3, 2, 5, '#9aa6b8'); box(18, 1, 4, 3, '#ff5d7a');
+    } else if (L.hat) paintHat(L.hat, box);                         // design.js
 
     // outline: empty pixels touching the kitten
     for (let y = 0; y < KIT; y++) for (let x = 0; x < KIT; x++) {

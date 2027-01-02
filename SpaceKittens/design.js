@@ -38,7 +38,7 @@ function paintHat(hat, box) {
 function applyLook(scene) {
     const L = player.look;
     player.sprite.setVisible(false);
-    for (const [key, look] of [['playerTex', L], ['playerCyber', neonLook(L)]]) makeKittenTexture(scene, key, look);
+    for (const [key, look] of [['playerTex', L], ['playerCyber', neonLook(L)], ['playerRobot', { ...L, robot: true }]]) makeKittenTexture(scene, key, look);
     player.sprite.setVisible(true);
     wearRoomLook();
     store.set('kitten', { name: player.name, look: L });
@@ -130,7 +130,7 @@ function createHats(scene) {
 function updateHats(scene) {
     for (let i = hatThings.length - 1; i >= 0; i--) {
         const T = hatThings[i];
-        if (T.room !== player.room || Math.hypot(T.gx - player.gx, T.gy - player.gy) > 0.75) continue;
+        if (T.room !== player.room || player.up || player.z > 20 || Math.hypot(T.gx - player.gx, T.gy - player.gy) > 0.75) continue;
         scene.tweens.killTweensOf(T.s);
         T.s.destroy();
         hatThings.splice(i, 1);

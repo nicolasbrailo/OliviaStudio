@@ -97,5 +97,6 @@ function nextSpeech() {
 // Bubble + voice
 function say(person, text, ms = 2600) {
     if (typeof showBubble === 'function') showBubble(person, text, ms);
+    if (person === player) onlineSaid(text);                 // friends see it too (online.js)
     speak(person, text);
 }
