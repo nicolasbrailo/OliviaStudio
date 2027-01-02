@@ -1,0 +1,57 @@
+// ===========================
+// PLANETS: Earth, the candy planet and the ice planet
+// ===========================
+// Owner asked for "all of them mixed" (ideas list). The same story, with the
+// outside places (crash, forest, beach, town) in another style. Chosen when
+// you press 💥 Crash again! or ✨ New Game; store 'planet'. The page reloads,
+// so PLANET never changes while playing.
+
+const PLANETS = {
+    earth: { name: 'Earth', icon: '🌍', sky: 0x8fd3f7, sun: 0xffe066, ocean: 0x3d8fe0, land: 0x58b85c, button: 0x3a9a5a,
+        sea: [0x4db5e6, 0x57bdec], bush: [0x2e7d3a, 0x46a552, 0xff6f8f], pile: [0xc99f5a, 0xe0b970], rooms: {} },
+    candy: { name: 'the candy planet', icon: '🍭', sky: 0xffd3ec, sun: 0xffa6d2, ocean: 0xff8cc6, land: 0xfff0b8, button: 0xe0609f,
+        sea: [0x7a4526, 0x86502f], bush: [0xe884c0, 0xffb0dc, 0xffffff], pile: [0xe8b8d8, 0xfff2fa],
+        rooms: { crash: ['💥 Crash!', 0xffc4e1, 0xffb6d9, 0xa8623e], forest: ['🍭 Lollipop forest', 0xc9f2d0, 0xbcebc5, 0xa8623e], beach: ['🍫 Chocolate beach', 0xfbe3b8, 0xf6d9a6, 0xa8623e], town: ['🧁 Cake town', 0xf7e6ff, 0xeddaf8, 0xb58ad0] } },
+    ice: { name: 'the ice planet', icon: '❄️', sky: 0xb9dcf2, sun: 0xfdfdff, ocean: 0xa9d8f5, land: 0xffffff, button: 0x3f9fd0,
+        sea: [0xbfe9fb, 0xb0e0f6], bush: [0xa9cfe2, 0xeaf7ff, 0x5aa7d8], pile: [0xbcd9ea, 0xf6fcff],
+        rooms: { crash: ['💥 Crash!', 0xf4fbff, 0xe6f4fc, 0x86b4d0], forest: ['🌨️ Snowy forest', 0xe3f2fa, 0xd6ebf6, 0x86b4d0], beach: ['🧊 Frozen beach', 0xeef6fa, 0xe2eff6, 0x8fb9d2], town: ['⛄ Snow town', 0xdde7f0, 0xd0dde9, 0x7f9cb5] } }
+};
+const planetKey = PLANETS[store.get('planet', 'earth')] ? store.get('planet', 'earth') : 'earth';
+const PLANET = PLANETS[planetKey];
+for (const [k, [name, a, b, edge]] of Object.entries(PLANET.rooms)) Object.assign(ROOMS[k], { name, floor: [a, b], edge });
+
+// Pick a planet, then start again there
+function choosePlanet(scene, depth) {
+    const bits = [dimScreen(scene, depth, 0.9),
+        scene.add.text(400, 120, 'Where will you crash?', { fontSize: '36px', color: '#ffe066', fontStyle: 'bold', stroke: '#2e2b27', strokeThickness: 7 }).setOrigin(0.5).setScrollFactor(0).setDepth(depth + 1)];
+    [['earth', '🌍 Earth'], ['candy', '🍭 Candy planet'], ['ice', '❄️ Ice planet']].forEach(([k, label], i) =>
+        bits.push(bigButton(scene, 400, 220 + i * 85, label, () => { store.wipeGame(); store.set('planet', k); location.reload(); }, { depth: depth + 1, w: 320, h: 66, fontSize: '26px', color: PLANETS[k].button })));
+    bits.push(bigButton(scene, 400, 510, '⬅ Back', () => bits.forEach(b => b.destroy()), { depth: depth + 1, color: 0x6a6a78 }));
+}
+
+// Trees of each planet (standing things: 0,0 = the foot)
+function planetTree(g) {
+    if (planetKey === 'candy') {
+        g.fillStyle(0x000000, 0.15).fillEllipse(0, 0, 40, 15);
+        g.fillStyle(0xffffff, 1).fillRect(-4, -62, 8, 62);
+        const c = [0xff5d9a, 0x8fd0ff, 0xffd84d, 0x9be37a][Math.abs(Math.round(g.x)) % 4];
+        [30, 23, 16, 9].forEach((r, i) => g.fillStyle(i % 2 ? 0xffffff : c, 1).fillCircle(0, -82, r));
+        return;
+    }
+    pineTree(g);
+    if (planetKey === 'ice') for (const [y, w, h] of [[0, 34, 50], [-26, 28, 44], [-50, 21, 38]])
+        g.fillStyle(0xffffff, 1).fillTriangle(-w * 0.5, y - 18 - h * 0.5, w * 0.5, y - 18 - h * 0.5, 0, y - 18 - h);
+}
+function planetPalm(g) {
+    if (planetKey === 'earth') return palmTree(g);
+    g.fillStyle(0x000000, 0.15).fillEllipse(0, 0, 40, 15);
+    if (planetKey === 'candy') {                              // a candy cane
+        g.lineStyle(12, 0xffffff, 1).beginPath().moveTo(0, 0).lineTo(0, -75).arc(16, -75, 16, Math.PI, 0).strokePath();
+        for (let y = -6; y > -76; y -= 16) g.lineStyle(7, 0xff4d6d, 1).lineBetween(-6, y, 6, y - 7);
+        g.fillStyle(0xff4d6d, 1).fillCircle(16, -91, 6).fillCircle(32, -75, 6);
+    } else {                                                  // ice crystals
+        g.fillStyle(0x8fd0f0, 1).fillTriangle(-24, 0, -2, 0, -18, -60).fillTriangle(4, 0, 26, 0, 20, -48);
+        g.fillStyle(0xc8efff, 1).fillTriangle(-12, 4, 14, 4, 2, -96);
+        g.fillStyle(0xffffff, 0.8).fillTriangle(-6, 0, 0, 0, 1, -80);
+    }
+}

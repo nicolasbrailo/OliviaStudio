@@ -1,0 +1,11 @@
+# Play: make localserve, then open http://127.0.0.1:8000/
+localserve:
+	python3 devserver.py 8000
+
+# Real-person voices (Piper, ~1.4 GB download; already there if Give A Home, Rehome has them)
+voices:
+	sh tools/get_voices.sh
+
+# Headless Firefox check: loads the game, reports JS errors, saves a screenshot
+test:
+	bash tools/test/all.sh
