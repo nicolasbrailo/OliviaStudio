@@ -11,7 +11,7 @@ const SEEK_LINES = ['Come out, come out! I have got my flashlight.', 'I am not s
 let itOn = false, itVoiceWas = null;
 function itSwap(scene) {
     const on = itMe(), s = monster.sprite; if (on !== itOn) { itOn = on; if (on) { itVoiceWas = IT_VOICE.voice; IT_VOICE.voice = { ...MY_VOICE }; } else { IT_VOICE.voice = itVoiceWas; } plainHauntLines(); if (on) itLines(); if (['ask', 'locked'].includes(monster.state)) monster.voice = IT_VOICE.voice; }
-    const key = on ? 'playerTex' : 'itTex'; if (s.texture.key !== key) s.setTexture(key, 0);
+    const key = on ? 'playerTex' : skGrimTex(s.scene); if (s.texture.key !== key) s.setTexture(key, 0);
 }
 const itLines = () => { IT_LINES.splice(0, IT_LINES.length, ...SEEK_LINES); IT_VOICE.voice.rate = MY_VOICE.rate; };
 const plainHauntLines = hauntLines; hauntLines = () => { plainHauntLines(); if (itOn) itLines(); };

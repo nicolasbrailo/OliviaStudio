@@ -7,11 +7,14 @@
 //   door IT giggles and only comes out for a real team, so you go out of the front door and find Cody in the city.
 // - There is only ONE Skitterbone: no second one crawls around (crawlerVisit), and you know who plays the music, who counted
 //   with the boss, whom the family hid from, and who hangs on the chandelier (SKIT below, lines as in MY_STORY in me.js).
-// - IT is still IT: later IT wakes up and wants to be the seeker. In the secret end you have found IT at last.
+// - Owner: "if you are skitterbone why would IT want to get you": IT does not. The one who chases you is your big sister RATTLEGRIM, who wants to
+//   lock you in the toy box (she stays bad). IT is afraid of her, and that is why IT does not come out. She is the monster object whenever it is
+//   awake (skGrim); IT is only the one who sleeps ('locked') and who asks you to play ('ask'). In the secret end you have found IT at last.
+// - Owner: "if you are on the ceiling then nobody can get you": skUp(), 🌟 Ceiling.
 // skHome: 1 = in the secret room, 2 = on the way to the front door, 3 = at home again (chapter 2 from the menu), 0 = the story goes on
 const skIs = () => !bonus && skinNow() === 'Skitterbone';
 const skMe = () => skIs() && !titleOpen && !!player && !!player.sprite;
-const SK_IT = { name: 'It', get voice() { return IT_VOICE.voice; } };
+const SK_IT = { name: 'It', voice: { v: 'joe', rate: 0.92 } };
 let skHome = 0, skKeys = [], skDoor = false, skJump = false;
 
 // Lines that are the same as when you are IT (the house is your home, nothing is a dream)
@@ -30,7 +33,14 @@ const SKIT = MY_STORY.Skitterbone = {
     'So there really is a monster in the basement.': [['pal', 'And who is giggling down there in the basement?'], ['me', 'That is IT. I have been looking for IT for a hundred years.']],
     'There it is! Just like the doll said!': 'There is IT! Is that who you have been looking for?',
     'Shhh. It is asleep. Find the key quietly.': 'Yes! But IT is asleep, and that would be cheating. Let us find the key, quietly.',
-    'And it is following us! It is shy of bright light.': 'And now IT wants to be the seeker, so WE have to hide! But IT is shy of bright light.',
+    'And it is following us! It is shy of bright light.': 'And my big sister Rattlegrim is following us! But she is shy of bright light.',
+    'Uh oh. It is waking up!': [['pal', 'Uh oh. What is that rattling noise? And IT has run away!'], ['me', 'That is my big sister Rattlegrim! She wants to lock me in the toy box. RUN!']],
+    'The sun is coming up! It ran away!': 'The sun is coming up! Rattlegrim ran away!',
+    'There you are! Will you play hide and seek with me?': 'There you are! And you have got a real team now. Will you play hide and seek with me?',
+    'No! We are tired. We want to go home.': 'Not now! Listen, something is rattling. My big sister is coming!',
+    'You will not play?!': 'Oh no, not Rattlegrim! Then I will hide, and you have to run!',
+    'Then I will CHASE you!': [['sis', 'There you are, little brother! You are coming home with me!']],
+    'It is gone! We lost it! We are safe now.': 'She is gone! We lost her! We are safe now.',
     // the music is yours
     'Yes. But the whole city is empty. Who is playing it?': 'That is only me. My music box never stops playing.',
     'The music stopped. Did it hear us?': 'It stopped! Did you switch it off?',
@@ -90,6 +100,35 @@ const skVisit = crawlerVisit; crawlerVisit = (kind, line, then) => {
     });
 };
 
+// ---- 🔔 Rattlegrim looks for her little brother ----
+const SK_LINES = ['Ten. Nine. Eight. Where is my little brother?', 'I can hear your music box, little brother.', 'The toy box is open. It is waiting for you.', 'You can crawl, but I can crawl faster.', 'Rattle, rattle. Who is hiding in here?', 'Nobody leaves the toy box without asking me.'];
+const SK_SAID = { 'It saw you! Run!': 'Rattlegrim saw you! Run!', '...it is leaving.': '...she is leaving.', 'Uh oh, it saw you hide!': 'Uh oh, she saw you hide!', 'Someone is playing hide and seek...': 'Rattle, rattle... Somebody is looking for her little brother.', 'The light is on! It is running home!': 'The light is on! Rattlegrim is running home!', 'It is still in the house. And so are you.': 'Rattlegrim is still in the house. And so are you.' };
+const skGrim = () => skMe() && !['locked', 'ask'].includes(monster.state);
+let skOn = false, skVoice = null;
+// The crawler's picture, bigger and red, as large as IT's so that every power can still change its size
+function skGrimTex(scene) {
+    if (!skGrim()) return 'itTex'; const key = 'grimTex' + veryScary, T = scene.textures; if (T.exists(key)) return key; const Z = 1.8, W = Math.round(84 * Z), H = Math.round(46 * Z), t = T.createCanvas(key, W * 3, H), c = t.getContext(); c.imageSmoothingEnabled = false;
+    c.drawImage(T.get('crawlTex').getSourceImage(), 0, 0, 252, 46, 0, 0, W * 3, H); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(190,20,50,.3)'; c.fillRect(0, 0, W * 3, H); for (let f = 0; f < 3; f++) t.add(f, 0, f * W, 0, W, H); t.refresh(); return key;
+}
+function skSwap(want = skGrim()) {
+    if (want === skOn) return; skOn = want; const M = monster; if (want) { skVoice = IT_VOICE.voice; IT_VOICE.voice = { ...SISTER.voice }; if (M.room === player.room) plutoPuff(M.sprite); } else IT_VOICE.voice = skVoice; hauntLines(); if (['ask', 'locked'].includes(M.state)) M.voice = IT_VOICE.voice;
+}
+const skHauntLines = hauntLines; hauntLines = () => { skHauntLines(); if (!skOn) return; IT_LINES.splice(0, IT_LINES.length, ...SK_LINES); IT_VOICE.voice.rate = SISTER.voice.rate; };
+const skEyes = drawItEyes; drawItEyes = (M, angry) => { if (!skGrim()) { skEyes(M, angry); return; } const s = M.sprite, k = s.flipX ? -1 : 1; M.eyes.clear(); for (const [x, y] of [[65, 20], [71, 22]]) { const ex = s.x + k * (x - 42) * 2.7, ey = s.y - (44.6 - y) * 2.7; M.eyes.fillStyle(0xff2a2a, 0.3).fillCircle(ex, ey, angry ? 11 : 8).fillStyle(0xff4a3a, 1).fillCircle(ex, ey, angry ? 4.6 : 3.6); } };
+const skNames = realNames; realNames = text => skNames(typeof text === 'string' && SK_SAID[text] && skMe() ? SK_SAID[text] : text);
+// IT asks, so IT needs its own voice at once
+const skWontPlay = wontPlay; wontPlay = () => { if (skMe()) skSwap(false); skWontPlay(); };
+const skFound = foundHim; foundHim = () => { if (skMe()) skSwap(false); skFound(); };
+// Her face when she has caught you
+const skFace = makeFace; makeFace = (scene, depth) => { if (!skMe() || veryScary) return skFace(scene, depth); const c = scene.add.container(0, 0).setScrollFactor(0).setDepth(depth); c.add([scene.add.image(0, 50, 'crawlTex', 0).setScale(7).setTint(0xffa8b8), scene.add.text(0, -190, '🔔 Found you, little brother!', { fontSize: '38px', color: '#ffd76a', fontStyle: 'bold', stroke: '#000', strokeThickness: 8 }).setOrigin(0.5)]); return c; };
+const skShow = showFace; showFace = (scene, key, ...a) => skShow(scene, key === 'it' && skMe() ? 'rattle' : key, ...a);
+
+// ---- 🕸️ On the ceiling nobody can get you ----
+const skUp = () => !!won.now && won.now.n === 'Skitterbone';
+function skClimb() { if (bonus || monster.room !== player.room || !['notice', 'chase', 'look'].includes(monster.state)) return; startLooking(); caption(skGrim() ? '🕸️ "Come down!" Rattlegrim is too heavy for the ceiling!' : '🕸️ Nobody can get you up here!', 220); }
+const skCaught = caught; caught = scene => { if (!skUp()) skCaught(scene); };
+const skMummies = updateMummies; updateMummies = scene => { const up = skUp() && !player.hidden; if (up) player.hidden = { room: player.room }; try { skMummies(scene); } finally { if (up) player.hidden = null; } };
+
 // ---- From chapter 1 on ----
 function skAtHome(scene, step, lines, words) {
     hushTalk(); skHome = step; skDoor = false; clearMummies(); appearIn(scene, 'secret', 4.5, 2.5, 1600); partner.here = false; partner.sprite.setVisible(false); doll.g.setVisible(false); skipBtn.setVisible(false); redEyes.setVisible(true);
@@ -114,9 +153,9 @@ const skUse = storyUse; storyUse = S => {
 const skShut = doorShut; doorShut = to => skHome && to === 'basement' ? 'Hee hee! IT holds the door shut, from the other side.' : skShut(to);
 function skHall() {          // (each frame) behind the basement door
     if (!skHome) return; doll.g.setVisible(false); if (skHome !== 2 || skDoor || player.room !== 'hall' || !canPlay()) return; skDoor = true; Sounds.knock(2);
-    talk([[null, '(Somebody is giggling behind the basement door.)'], [player, 'Found you! Now open the door and come out.'], [SK_IT, 'No! You are all alone. Hide and seek is only fun with a real team!'], [player, 'A team? But everybody always runs away from me...'], [player, 'Then I will go outside, and I will find a friend!']], () => goal('🚪 Go out of the front door'));
+    talk([[null, '(Somebody is giggling behind the basement door.)'], [player, 'Found you! Now open the door and come out.'], [SK_IT, 'No! Your big sister Rattlegrim is looking for you, and I am scared of her!'], [player, 'Oh no. She wants to lock me in the toy box again.'], [SK_IT, 'Then find a real team! I will only come out if you are not alone.'], [player, 'A team? But everybody always runs away from me...'], [player, 'Then I will go outside, and I will find a friend!']], () => goal('🚪 Go out of the front door'));
 }
-const skUpdate = updateMonster; updateMonster = scene => { skHall(); skUpdate(scene); };
+const skUpdate = updateMonster; updateMonster = scene => { skSwap(); skHall(); skUpdate(scene); };
 // Chapter 2: your own house again, with your partner
 const skHouseDoor = dreamHouseDoor; dreamHouseDoor = () => {
     if (!skIs() || !warned) { skHouseDoor(); return; } const scene = player.sprite.scene; Sounds.knock(3); houseEyes.setVisible(true); goal('');
@@ -130,4 +169,7 @@ const skLeaveDoor = leaveDoor; leaveDoor = scene => {
 const skChapter = startChapter; startChapter = (scene, n) => { if (skIs() && n > 1 && n < 5) n = 5; skJump = true; try { skChapter(scene, n); } finally { skJump = false; } };
 const skHud = updateHud; updateHud = () => { skHud(); if (skHome) hud.setText('🏚️ My house'); };
 const skReset = resetStory; resetStory = scene => { skHome = 0; skKeys = []; skDoor = false; skReset(scene); };
-const skEnd = endScreen; endScreen = (scene, title, color, line, ...a) => skEnd(scene, title, color, skMe() && title === 'THE SECRET END' ? line.replace('Somebody finally found him.', 'You finally found IT, after a hundred years.') : line, ...a);
+const skEnd = endScreen; endScreen = (scene, title, color, line, ...a) => {
+    if (skMe()) { if (title === 'THE SECRET END') line = line.replace('Somebody finally found him.', 'You finally found IT, after a hundred years.'); if (title === 'IT FOUND YOU') title = 'RATTLEGRIM FOUND YOU'; line = line.replace('It is still in the house.', 'Rattlegrim is still in the house.').replace('if you say YES to him?', 'if you say YES to IT?'); }
+    skEnd(scene, title, color, line, ...a);
+};

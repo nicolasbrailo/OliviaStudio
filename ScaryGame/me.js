@@ -108,5 +108,5 @@ const MY_STORY = {
 };
 const meTalk = talk; talk = (lines, then) => {
     let my = null; if (!bonus && player && player.sprite && lines.length) { wearSkin(player.sprite.scene); my = player.skinned && MY_STORY[skinNow()]; } if (!my) { meTalk(lines, then); return; }
-    const who = { me: player, doll, pal: partner }; meTalk(lines.flatMap(l => { const t = my[l[1]]; return t === undefined ? [l] : t === null ? [] : typeof t === 'string' ? [[l[0], t, ...l.slice(2)]] : t.map(([w, s]) => [w === 'same' ? l[0] : who[w], s]); }), then);
+    const who = { me: player, doll, pal: partner, sis: SISTER }; meTalk(lines.flatMap(l => { const t = my[l[1]]; return t === undefined ? [l] : t === null ? [] : typeof t === 'string' ? [[l[0], t, ...l.slice(2)]] : t.map(([w, s]) => [w === 'same' ? l[0] : who[w], s]); }), then);
 };
